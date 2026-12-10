@@ -136,7 +136,7 @@ describe('carrying a widget along the row', () => {
     dockRef.current.firstChild.addEventListener('pointerdown', under)
     dockRef.current.firstChild.addEventListener('click', under)
     const { result } = renderHook(() => useDockPlacement({ dockRef, setDock }))
-    act(() => result.current.startAdd('watchlist', { clientX: 900, clientY: 300 }))
+    act(() => result.current.startAdd('trades', { clientX: 900, clientY: 300 }))
     act(() => {
       const target = dockRef.current.firstChild
       target.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 1500, clientY: 40 }))
@@ -144,7 +144,7 @@ describe('carrying a widget along the row', () => {
       target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: 1500, clientY: 40 }))
     })
     expect(under).not.toHaveBeenCalled()
-    expect(setDock.mock.calls[0][0](['chart', 'book'])).toEqual(['chart', 'book', 'watchlist'])
+    expect(setDock.mock.calls[0][0](['chart', 'book'])).toEqual(['chart', 'book', 'trades'])
   })
 
   // Signed out, the desk is not the reader's to arrange: a drag that gets
@@ -159,7 +159,7 @@ describe('carrying a widget along the row', () => {
       fire('pointermove', 100, 300)
       fire('pointerup', 100, 300)
     })
-    act(() => result.current.startAdd('watchlist', { clientX: 900, clientY: 300 }))
+    act(() => result.current.startAdd('trades', { clientX: 900, clientY: 300 }))
     expect(onLocked).toHaveBeenCalledTimes(2)
     expect(setDock).not.toHaveBeenCalled()
     expect(result.current.session).toBeNull()
@@ -169,7 +169,7 @@ describe('carrying a widget along the row', () => {
     const dockRef = { current: row() }
     const setDock = vi.fn()
     const { result } = renderHook(() => useDockPlacement({ dockRef, setDock }))
-    act(() => result.current.startAdd('watchlist', { clientX: 900, clientY: 300 }))
+    act(() => result.current.startAdd('trades', { clientX: 900, clientY: 300 }))
     act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
     expect(result.current.session).toBeNull()
     expect(setDock).not.toHaveBeenCalled()

@@ -4,6 +4,7 @@
 import { T } from '../../lib/theme'
 import { compactNum } from '../geometry.js'
 import { LEG_H, SUB_GAP } from '../layout.js'
+import { crisp } from '../../lib/crisp.js'
 
 export function paintOscillatorPanes(g, S) {
   const {
@@ -124,10 +125,10 @@ export function paintOscillatorPanes(g, S) {
     }
 
     g.strokeStyle = T.line
-    g.lineWidth = 1
+    g.lineWidth = crisp(g, 0, 1).width
     g.setLineDash([3, 3])
     for (const lvl of spec.guides || []) {
-      const y = Math.round(sy(lvl)) + 0.5
+      const y = crisp(g, sy(lvl), 1).at
       g.beginPath()
       g.moveTo(rect.x, y)
       g.lineTo(rect.x + rect.w, y)
@@ -135,7 +136,7 @@ export function paintOscillatorPanes(g, S) {
     }
     if (spec.zero) {
       g.setLineDash([])
-      const y = Math.round(sy(0)) + 0.5
+      const y = crisp(g, sy(0), 1).at
       g.beginPath()
       g.moveTo(rect.x, y)
       g.lineTo(rect.x + rect.w, y)

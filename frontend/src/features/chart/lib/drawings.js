@@ -1,4 +1,5 @@
 import { T } from './theme'
+import { crisp } from './crisp.js'
 import { bandStyle } from './vwap.js'
 import { isRangeTf } from './rangespan.js'
 import { fmt } from '../../../shared/lib/format.js'
@@ -657,23 +658,8 @@ export function paint(g, d, m, opts = {}) {
   }
 }
 
-// Where a level line goes, and how wide it is, so that both its edges fall on
-// whole device pixels.
-//
-// The canvas is scaled by devicePixelRatio, so a CSS pixel is 1.25 device
-// pixels at 125%. A 1.5px line there is 1.875 device pixels, and drawn where
-// its price fell it covered two rows at one price and three faint ones at the
-// next: lines of one colour and one width read as different weights. Snapped
-// here, a width is the same whole number of device pixels wherever the line
-// is, and never less than one.
-//
-// `at` and the width come back in CSS pixels, the units the context draws in.
-export function crisp(g, at, width) {
-  const k = g.getTransform?.()?.a || 1
-  const w = Math.max(1, Math.round(width * k))
-  const start = Math.round(at * k - w / 2)
-  return { at: (start + w / 2) / k, width: w / k }
-}
+// crisp() lives in ./crisp.js, shared with the rest of the chart.
+export { crisp }
 
 function stroke(g, A, B) {
   g.beginPath()
@@ -725,9 +711,9 @@ function paintFib(g, d, A, B, m, colour, width = 1) {
   }
   g.restore()
 
-  g.lineWidth = width
+  g.lineWidth = crisp(g, 0, width).width
   for (let i = 0; i < FIBS.length; i++) {
-    const y = Math.round(ys[i]) + 0.5
+    const y = crisp(g, ys[i], width).at
     g.strokeStyle = FIBS[i].colour
     g.beginPath()
     g.moveTo(x0, y)

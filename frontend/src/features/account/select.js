@@ -183,6 +183,9 @@ export function chartPosition(positions, orders, venue, symbol, propose = null, 
       mark: p.mark || 0,
       upnl: p.upnl || 0,
       margin: p.margin || 0,
+      // The fill that opened it, where the venue said; see enteredFrom. The
+      // chart draws a dotted path from that candle to the one forming now.
+      enteredAt: p.entered_ms || 0,
       pending: false,
       venue,
       symbol,

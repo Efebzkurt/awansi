@@ -4,6 +4,7 @@
 import { T } from '../../lib/theme'
 import { barIndexAt } from '../../lib/barindex'
 import { fmtSigned } from '../geometry.js'
+import { crisp } from '../../lib/crisp.js'
 
 export function paintClosedTrades(g, S) {
   const {
@@ -37,9 +38,10 @@ export function paintClosedTrades(g, S) {
       const x1 = Math.max(toX(i1) + bw / 2, x0 + 1)   // a trade closed in its own bar
       const seg = (price, colour, width) => {
         g.strokeStyle = colour
-        g.lineWidth = width
+        const c = crisp(g, toY(price), width)
+        g.lineWidth = c.width
         g.beginPath()
-        const y = Math.round(toY(price)) + 0.5
+        const y = c.at
         g.moveTo(x0, y)
         g.lineTo(x1, y)
         g.stroke()

@@ -30,19 +30,6 @@ function Book() {
   )
 }
 
-function Watchlist() {
-  const rows = [['BTC', '63,115', '+1.24%', true], ['ETH', '1,812.4', '-0.42%', false], ['SOL', '74.91', '+3.05%', true], ['HYPE', '68.97', '+0.88%', true]]
-  return rows.map(([coin, px, pct, up], i) => (
-    <g key={coin} transform={`translate(0 ${8 + i * 26})`}>
-      <rect className="pv-row" x="4" y="0" width={W - 8} height="21" rx="4" />
-      <circle className="pv-coin" cx="18" cy="10.5" r="5" />
-      <text className="pv-text" x="30" y="14.5">{coin}</text>
-      <text className="pv-text" x="128" y="14.5" textAnchor="end">{px}</text>
-      <text className={up ? 'pv-bid' : 'pv-ask'} x={W - 12} y="14.5" textAnchor="end">{pct}</text>
-    </g>
-  ))
-}
-
 function Trades() {
   const rows = [
     ['63,118', '$24.7K', true], ['63,117', '$1.2K', true], ['63,115', '$68.0K', false],
@@ -85,7 +72,7 @@ function Funding() {
   )
 }
 
-const DRAWN = { book: Book, watchlist: Watchlist, trades: Trades, funding: Funding }
+const DRAWN = { book: Book, trades: Trades, funding: Funding }
 
 /** The picture of widget `id`, or nothing for a widget without one. */
 export default function WidgetPreview({ id }) {

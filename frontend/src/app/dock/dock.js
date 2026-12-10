@@ -42,10 +42,6 @@ export const WIDGETS = {
     id: 'book', title: 'Order book', icon: 'book', removable: true,
     width: { key: 'tb.side.width.v1', min: 232, max: 400, initial: 300 },
   },
-  watchlist: {
-    id: 'watchlist', title: 'Watchlist', icon: 'markets', removable: true,
-    width: { key: 'tb.watch.width.v1', min: 272, max: 480, initial: 372 },
-  },
   trades: {
     id: 'trades', title: 'Trades', icon: 'tape', removable: true,
     width: { key: 'tb.trades.width.v1', min: 220, max: 360, initial: 260 },
@@ -57,7 +53,7 @@ export const WIDGETS = {
 }
 
 /** The kinds the add menu offers, in the order it offers them. */
-export const ADDABLE = ['book', 'watchlist', 'trades', 'funding']
+export const ADDABLE = ['book', 'trades', 'funding']
 
 /** Whether widget `id` may share a column with others. See WIDGETS. */
 export const stackable = (id) => Boolean(WIDGETS[id]?.removable)
@@ -129,9 +125,11 @@ export function fits(dock, id, room, gap = 0) {
 }
 
 // What a new account starts with, and what anybody signed out sees: the chart,
-// the ticket against its right edge, the book, and the watchlist at the right
-// edge of the window.
-export const DEFAULT_DOCK = ['chart', 'ticket', 'book', 'watchlist']
+// the ticket against its right edge, and the book. The watchlist is not a
+// widget: it opens from its button in the header, see WatchlistButton. A dock
+// saved while it was one drops it, as normalizeDock drops any id it does not
+// know.
+export const DEFAULT_DOCK = ['chart', 'ticket', 'book']
 
 /**
  * A stored dock made safe to draw: unknown ids and repeats dropped, what
@@ -178,11 +176,11 @@ export function normalizeDock(raw) {
 
 /**
  * The dock a screen saved before widgets existed comes back as: the chart and
- * its ticket, the book, and the watchlist at the right edge if its column was
- * open.
+ * its ticket, and the book. Whether its watchlist column was open no longer
+ * matters; the watchlist opens from the header.
  */
-export function dockFromLegacy(showWatch) {
-  return normalizeDock(showWatch ? ['chart', 'book', 'watchlist'] : ['chart', 'book'])
+export function dockFromLegacy() {
+  return normalizeDock(['chart', 'book'])
 }
 
 const clampGap = (dock, gap) => Math.max(0, Math.min(dock.length, Math.trunc(gap) || 0))

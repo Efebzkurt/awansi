@@ -26,6 +26,7 @@ import { paintDrawings } from './paint/drawings.js'
 import { paintLivePrice } from './paint/livePrice.js'
 import { paintClosedTrades } from './paint/trades.js'
 import { paintOpenPosition } from './paint/position.js'
+import { paintEntryPath } from './paint/entryPath.js'
 import { paintRestingOrders } from './paint/resting.js'
 import { paintOscillatorPanes } from './paint/oscillators.js'
 import { paintCrosshair } from './paint/crosshair.js'
@@ -51,6 +52,8 @@ export function paintChart(g, S) {
   paintLivePrice(g, S)
   // --- closed trades ---
   paintClosedTrades(g, S)
+  // --- entry path, under the position's lines ---
+  paintEntryPath(g, S)
   // --- open position ---
   paintOpenPosition(g, S)
   // --- other resting orders ---

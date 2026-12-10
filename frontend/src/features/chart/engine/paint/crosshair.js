@@ -7,6 +7,7 @@ import { barTime } from '../../../market/series.ts'
 import { nearestOHLC, tag, steadyWidth } from '../geometry.js'
 import { TIME_H } from '../layout.js'
 import { candleColumns } from './candles.js'
+import { crisp } from '../../lib/crisp.js'
 
 /**
  * Where the crosshair's horizontal goes and the price its tag reads: the
@@ -79,10 +80,11 @@ export function paintCrosshair(g, S) {
     g.globalAlpha = 0.45
     g.setLineDash([2, 5])
     g.strokeStyle = T.cross
-    g.lineWidth = 1
+    const c = crisp(g, y, 1)
+    g.lineWidth = c.width
     g.beginPath()
-    g.moveTo(plot.x, Math.round(y) + 0.5)
-    g.lineTo(plot.x + plot.w, Math.round(y) + 0.5)
+    g.moveTo(plot.x, c.at)
+    g.lineTo(plot.x + plot.w, c.at)
     g.stroke()
 
     // Down the middle of the candle, placed by the same arithmetic the candle

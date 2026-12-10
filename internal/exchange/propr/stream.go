@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
+	"sort"
 	"sync"
 	"time"
 
@@ -81,14 +83,26 @@ type stream struct {
 	t    *Trader
 	sink func(domain.AccountEvent)
 
-	mu        sync.Mutex
-	held      map[string]wirePosition // open positions by Propr id
+	mu   sync.Mutex
+	held map[string]wirePosition // open positions by Propr id
+	// entered is when each market's position was entered, see noteTrades.
+	entered   map[domain.Symbol]int64
 	account   wireAccount
 	marksSent time.Time
 }
 
 func (s *stream) emit(e domain.AccountEvent) {
 	e.Venue = domain.Propr
+	if e.Kind == domain.AccountPosition && e.Position != nil && e.Position.Qty != 0 {
+		s.mu.Lock()
+		at := s.entered[e.Position.Symbol]
+		s.mu.Unlock()
+		if at > 0 {
+			p := *e.Position
+			p.EnteredMS = at
+			e.Position = &p
+		}
+	}
 	if e.AtMS == 0 {
 		e.AtMS = time.Now().UnixMilli()
 	}
@@ -113,6 +127,12 @@ func (s *stream) snapshot(ctx context.Context) {
 	b := a.Account.balance()
 	s.emit(domain.AccountEvent{Kind: domain.AccountBalance, Balance: &b})
 
+	// When each open position was entered, from the latest trades, before the
+	// positions are said. One page: a position opened further back than that
+	// is drawn without its entry path.
+	if trs, err := s.t.recentTrades(ctx, a.AccountID); err == nil {
+		s.noteTrades(trs)
+	}
 	raw, err := s.t.openPositions(ctx, a.AccountID)
 	if err == nil {
 		s.mu.Lock()
@@ -184,6 +204,20 @@ func (s *stream) onMessage(raw []byte, atMS int64) {
 		}
 		d := tr.domain()
 		s.emit(domain.AccountEvent{Kind: domain.AccountFill, Fill: &d, AtMS: atMS})
+		// Propr says the position opened before the trade that opened it, so
+		// a new entry time is said again on what is held.
+		if s.noteTrades([]wireTrade{tr}) {
+			s.mu.Lock()
+			raw := make([]wirePosition, 0, len(s.held))
+			for _, p := range s.held {
+				raw = append(raw, p)
+			}
+			s.mu.Unlock()
+			for _, p := range netPositions(raw, nil) {
+				p := p
+				s.emit(domain.AccountEvent{Kind: domain.AccountPosition, Position: &p, AtMS: atMS})
+			}
+		}
 
 	case "position.opened", "position.updated", "position.closed", "position.liquidated":
 		var p wirePosition
@@ -303,4 +337,58 @@ func formatPnl(p wirePosition) string {
 func jsonNum(v float64) string {
 	b, _ := json.Marshal(v)
 	return string(b)
+}
+
+// noteTrades carries when each market's position was entered over trades, in
+// any order, and says whether any time changed. Entered is the trade that
+// opened the position from flat or flipped it to the other side; one that
+// adds or trims leaves it, one that closes it forgets the market. A trade
+// that does not say what the position was before it is passed over.
+func (s *stream) noteTrades(trs []wireTrade) bool {
+	sorted := append([]wireTrade(nil), trs...)
+	sort.SliceStable(sorted, func(i, j int) bool { return ms(sorted[i].ExecutedAt) < ms(sorted[j].ExecutedAt) })
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.entered == nil {
+		s.entered = map[domain.Symbol]int64{}
+	}
+	changed := false
+	for _, tr := range sorted {
+		before := signedBefore(tr.PositionSide, tr.PositionSizeBefore)
+		if before == "" {
+			continue
+		}
+		start := num(before)
+		qty := num(tr.Quantity)
+		if sideOf(tr.Side) == domain.Sell {
+			qty = -qty
+		}
+		end := start + qty
+		sym := symbolOf(tr.Asset)
+		flat := func(q float64) bool { return math.Abs(q) < 1e-12 }
+		switch {
+		case flat(end):
+			if _, ok := s.entered[sym]; ok {
+				delete(s.entered, sym)
+				changed = true
+			}
+		case flat(start) || math.Signbit(start) != math.Signbit(end):
+			if at := ms(tr.ExecutedAt); s.entered[sym] != at {
+				s.entered[sym] = at
+				changed = true
+			}
+		}
+	}
+	return changed
+}
+
+// recentTrades is the account's latest page of trades, newest first.
+func (t *Trader) recentTrades(ctx context.Context, acct string) ([]wireTrade, error) {
+	cctx, cancel := t.call(ctx)
+	defer cancel()
+	var resp page[wireTrade]
+	if err := t.api.do(cctx, "GET", fmt.Sprintf("/accounts/%s/trades?limit=%d&offset=0", acct, pageRows), nil, &resp); err != nil {
+		return nil, err
+	}
+	return resp.Data, nil
 }

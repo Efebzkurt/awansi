@@ -4,6 +4,7 @@
 import { T, candleUp } from '../../lib/theme'
 import { fmt } from '../../../../shared/lib/format.js'
 import { tag } from '../geometry.js'
+import { crisp } from '../../lib/crisp.js'
 
 export function paintLivePrice(g, S) {
   const {
@@ -42,12 +43,13 @@ export function paintLivePrice(g, S) {
         ? (candleUp(bars, bars.formingIndex ?? bars.n - 1) ? T.up : T.down)
         : T.dim
       if (livePinned) {
-        const ly = Math.round(y) + 0.5
+        const c = crisp(g, y, 1)
+        const ly = c.at
         g.save()
         g.beginPath()
         g.rect(plot.x, plot.y, plot.w, plot.h)
         g.clip()
-        g.lineWidth = 1
+        g.lineWidth = c.width
         g.setLineDash([2, 4])
         g.strokeStyle = colour
         g.beginPath()

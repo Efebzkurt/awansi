@@ -7,7 +7,7 @@ import { useSeries } from '../features/market/useSeries.js'
 import { MarketContext } from '../features/market/store.js'
 import { activeMarket } from '../features/market/active.js'
 import {
-  LiveBlotter, LiveFundingStats, LiveOrderBook, LiveTradesTape, LiveWatchlist,
+  LiveBlotter, LiveFundingStats, LiveOrderBook, LiveTradesTape,
 } from '../features/market/live.jsx'
 import { useStored } from '../shared/lib/useStored.js'
 import { useTicket } from '../features/ticket/useTicket.js'
@@ -707,9 +707,6 @@ export default function App({ view = 'terminal', phone = false }) {
   const [bookWidth, onBookGrip] = useColumnWidth({
     ...WIDGETS.book.width, edge: gripEdge(shownDock, 'book'),
   })
-  const [watchWidth, onWatchGrip] = useColumnWidth({
-    ...WIDGETS.watchlist.width, edge: gripEdge(shownDock, 'watchlist'),
-  })
   const [tapeWidth, onTapeGrip] = useColumnWidth({
     ...WIDGETS.trades.width, edge: gripEdge(shownDock, 'trades'),
   })
@@ -1036,7 +1033,6 @@ export default function App({ view = 'terminal', phone = false }) {
   const widthOf = {
     ticket: [ticketWidth, onTicketGrip],
     book: [bookWidth, onBookGrip],
-    watchlist: [watchWidth, onWatchGrip],
     trades: [tapeWidth, onTapeGrip],
     funding: [fundingWidth, onFundingGrip],
   }
@@ -1117,18 +1113,6 @@ export default function App({ view = 'terminal', phone = false }) {
     if (id === 'book') {
       return <LiveOrderBook key="book" frame={frameFor('book')} {...sideProps} />
     }
-    if (id === 'watchlist') {
-      /* Outside `.grid`, so it keeps the terminal's own shades whatever
-         palette the chart is wearing. */
-      return (
-        <LiveWatchlist
-          key="watchlist"
-          frame={frameFor('watchlist')}
-          width={watchWidth}
-          {...watchProps}
-        />
-      )
-    }
     if (id === 'trades') {
       return (
         <LiveTradesTape
@@ -1192,6 +1176,7 @@ export default function App({ view = 'terminal', phone = false }) {
     balanceDetails,
     view,
     onBack: () => go(PAGES.terminal),
+    watchProps,
   }
 
   return (
@@ -1213,6 +1198,7 @@ export default function App({ view = 'terminal', phone = false }) {
         tipFor={tipFor}
         balanceDetails={balanceDetails}
         view={view}
+        watchProps={watchProps}
         onBack={() => go(PAGES.terminal)}
       />
       )}

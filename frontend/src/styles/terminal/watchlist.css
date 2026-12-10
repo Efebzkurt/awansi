@@ -254,3 +254,15 @@
 }
 .watch-row.carried .watch-grip { opacity: 1; color: var(--text); }
 
+
+/* Opened from the header, see app/WatchlistButton. The frame fills the panel,
+   and its list scrolls inside it rather than the panel scrolling. */
+.watch-anchor { display: inline-flex; }
+.float-panel.watch-panel {
+  width: 372px;
+  height: min(640px, calc(100vh - 72px));
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+}
+.watch-panel > .wf { flex: 1 1 auto; min-height: 0; width: 100%; }

@@ -3,6 +3,7 @@
 
 import { T } from '../../lib/theme'
 import { isSessionStart, bandStyle, BAND_PICKED } from '../../lib/vwap'
+import { crisp } from '../../lib/crisp.js'
 
 export function paintVwap(g, S) {
   const {
@@ -29,22 +30,29 @@ export function paintVwap(g, S) {
     // print would draw a slope through prices the level never had, and so does a
     // gap in the values, which is what a session too young to have a dispersion
     // yet leaves behind in the bands.
+    // Each point on whole device pixels, see lib/crisp.js: a band runs flat
+    // for bars at a time, and a flat run at a fraction of a pixel is drawn
+    // faint, then heavy once the chart is dragged a little.
     const line = (values, colour, width) => {
+      const c = crisp(g, 0, width)
+      g.save()
+      g.globalAlpha *= c.ink
       g.strokeStyle = colour
-      g.lineWidth = width
+      g.lineWidth = c.width
       g.beginPath()
       let pen = false
       for (let i = firstVisible; i <= lastVisible && i < bars.n; i++) {
         const v = values[i - vwap.from]
         if (!isFinite(v) || isSessionStart(bars, i)) pen = false
         if (!isFinite(v)) continue
-        const x = toX(i) + bw / 2
-        const y = toY(v)
+        const x = crisp(g, toX(i) + bw / 2, width).at
+        const y = crisp(g, toY(v), width).at
         if (pen) g.lineTo(x, y)
         else g.moveTo(x, y)
         pen = true
       }
       g.stroke()
+      g.restore()
     }
 
     g.save()
@@ -93,16 +101,18 @@ export function paintIndicatorOverlays(g, S) {
   // window is full. That gap is the point, see the head of features/chart/lib/indicators.js.
   const overlay = (values, colour, width, dash) => {
     g.save()
+    const c = crisp(g, 0, width)
+    g.globalAlpha *= c.ink
     g.strokeStyle = colour
-    g.lineWidth = width
+    g.lineWidth = c.width
     if (dash) g.setLineDash(dash)
     g.beginPath()
     let pen = false
     for (let i = firstVisible; i <= lastVisible && i < bars.n; i++) {
       const v = values[i]
       if (!isFinite(v)) { pen = false; continue }
-      const x = toX(i) + bw / 2
-      const y = toY(v)
+      const x = crisp(g, toX(i) + bw / 2, width).at
+      const y = crisp(g, toY(v), width).at
       if (pen) g.lineTo(x, y)
       else g.moveTo(x, y)
       pen = true

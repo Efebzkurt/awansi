@@ -10,11 +10,11 @@ afterEach(cleanup)
 // exactly as it will once the widget is there.
 describe('the place held open for a new widget', () => {
   it('is the widget\'s width, with its floor under it', () => {
-    const { container } = render(<DockGhost id="watchlist" width={400} />)
+    const { container } = render(<DockGhost id="trades" width={400} />)
     const el = container.querySelector('.dock-ghost')
     expect(el.style.width).toBe('400px')
-    expect(el.style.minWidth).toBe(`${WIDGETS.watchlist.width.min}px`)
-    expect(el.textContent).toContain('Watchlist')
+    expect(el.style.minWidth).toBe(`${WIDGETS.trades.width.min}px`)
+    expect(el.textContent).toContain('Trades')
   })
 
   it('is the widget\'s first width when it has never been dragged', () => {

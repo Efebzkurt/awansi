@@ -5,6 +5,7 @@ import { T } from '../../lib/theme'
 import { fmt } from '../../../../shared/lib/format.js'
 import { clamp } from '../geometry.js'
 import { STUB_W } from '../layout.js'
+import { crisp } from '../../lib/crisp.js'
 
 export function paintRestingOrders(g, S) {
   const {
@@ -44,7 +45,7 @@ export function paintRestingOrders(g, S) {
     for (const o of resting) {
       const at = o.price || o.trigger_price || 0
       if (!(at > 0)) continue
-      const y = Math.round(toY(at)) + 0.5
+      const y = toY(at)
       if (y < plot.y || y > plot.y + plot.h) continue
       const long = o.side === 'buy'
       const colour = long ? T.bid : T.ask
@@ -67,10 +68,11 @@ export function paintRestingOrders(g, S) {
         g.save()
         g.setLineDash([5, 4])
         g.strokeStyle = colour
-        g.lineWidth = 1
+        const c = crisp(g, y, 1)
+        g.lineWidth = c.width
         g.beginPath()
-        g.moveTo(plot.x, y)
-        g.lineTo(plot.x + plot.w, y)
+        g.moveTo(plot.x, c.at)
+        g.lineTo(plot.x + plot.w, c.at)
         g.stroke()
         g.restore()
         g.fillStyle = colour
@@ -87,11 +89,12 @@ export function paintRestingOrders(g, S) {
       // you point at it.
       g.save()
       g.strokeStyle = colour
-      g.lineWidth = lit ? 2 : 1
+      const stub = crisp(g, y, lit ? 2 : 1)
+      g.lineWidth = stub.width
       g.globalAlpha = lit ? 1 : 0.72
       g.beginPath()
-      g.moveTo(plot.x + plot.w - STUB_W, y)
-      g.lineTo(plot.x + plot.w, y)
+      g.moveTo(plot.x + plot.w - STUB_W, stub.at)
+      g.lineTo(plot.x + plot.w, stub.at)
       g.stroke()
       g.globalAlpha = 1
       // The size, over the stub rather than beside it: the axis is a couple

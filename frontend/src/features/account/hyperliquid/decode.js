@@ -121,6 +121,40 @@ export function fillOf(f) {
 }
 
 /**
+ * What one fill did to the position: the signed size before it (short is
+ * below zero) and after. The venue states the size before on every fill, and
+ * it is the only way to tell the fill that opened a position from one that
+ * added to it. Null for a fill that does not say. Kept apart from fillOf,
+ * whose shape is the daemon's.
+ */
+export function moveOf(f) {
+  if (f?.startPosition === undefined || f?.startPosition === null) return null
+  const start = parseF(f.startPosition)
+  const qty = parseF(f.sz)
+  return { symbol: symbolOf(f.coin), at_ms: f.time || 0, start, end: start + (sideOf(f.side) === 'buy' ? qty : -qty) }
+}
+
+/**
+ * When each position was entered: `held` (symbol to ms) carried forward over
+ * `moves` (see moveOf), in any order.
+ *
+ * Entered is the fill that opened the position from flat, or flipped it to the
+ * other side. A fill that adds to it or trims it leaves the time alone, and one
+ * that closes it forgets the market. A fill that does not say what it started
+ * from is passed over: nothing can be told from it.
+ */
+export function enteredFrom(held, moves) {
+  const next = { ...held }
+  const flat = (q) => Math.abs(q) < 1e-12
+  const known = moves.filter(Boolean).sort((a, b) => a.at_ms - b.at_ms)
+  for (const { symbol, at_ms: at, start, end } of known) {
+    if (flat(end)) delete next[symbol]
+    else if (flat(start) || Math.sign(start) !== Math.sign(end)) next[symbol] = at
+  }
+  return next
+}
+
+/**
  * The open positions on one exchange's state. The mark is the position's
  * value over its size, the only place the venue states it; isolated margin is
  * the margin in use less its profit, which is what was put in.
@@ -224,13 +258,13 @@ export class Refused extends Error {}
 /**
  * What one account frame said. Pure: a parsed frame in, facts out.
  *
- * {ack, snapshot, changed, dex, fills, orders, openOrdersSeen, openOrders,
+ * {ack, snapshot, changed, dex, fills, moves, orders, openOrdersSeen, openOrders,
  * spotSeen, spotUSDC, state}. Throws Refused on the venue's error frame.
  */
 export function decodeAccount(frame) {
   const f = typeof frame === 'string' ? JSON.parse(frame) : frame
   const out = {
-    ack: false, snapshot: false, changed: false, dex: '', fills: [], orders: [],
+    ack: false, snapshot: false, changed: false, dex: '', fills: [], moves: [], orders: [],
     openOrdersSeen: false, openOrders: [], spotSeen: false, spotUSDC: 0, state: null,
   }
   const data = f?.data
@@ -246,6 +280,7 @@ export function decodeAccount(frame) {
       out.snapshot = !!data?.isSnapshot
       out.changed = !out.snapshot && fills.length > 0
       out.fills = fills.map(fillOf)
+      out.moves = fills.map(moveOf).filter(Boolean)
       return out
     }
     case 'clearinghouseState':

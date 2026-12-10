@@ -12,24 +12,35 @@ const RECTS = [
 
 describe('the dock', () => {
   it('cleans a stored dock: unknown ids, repeats, and a missing chart', () => {
-    expect(normalizeDock(['book', 'nope', 'book', 'ticket', 'watchlist'])).toEqual(['chart', 'book', 'ticket', 'watchlist'])
-    expect(normalizeDock(['watchlist', 'ticket', 'chart'])).toEqual(['watchlist', 'ticket', 'chart'])
+    expect(normalizeDock(['book', 'nope', 'book', 'ticket', 'trades'])).toEqual(['chart', 'book', 'ticket', 'trades'])
+    expect(normalizeDock(['trades', 'ticket', 'chart'])).toEqual(['trades', 'ticket', 'chart'])
     expect(normalizeDock(null)).toEqual(DEFAULT_DOCK)
-    expect(DEFAULT_DOCK).toEqual(['chart', 'ticket', 'book', 'watchlist'])
+    expect(DEFAULT_DOCK).toEqual(['chart', 'ticket', 'book'])
     expect(normalizeDock('chart')).toEqual(DEFAULT_DOCK)
   })
 
   // A dock saved while the ticket was a column inside the chart has no ticket
   // in it. Drawn as saved, that desk would have no way to size an order.
   it("puts the ticket back against the chart's right edge in a dock saved without one", () => {
-    expect(normalizeDock(['chart', 'book', 'watchlist'])).toEqual(['chart', 'ticket', 'book', 'watchlist'])
+    expect(normalizeDock(['chart', 'book', 'trades'])).toEqual(['chart', 'ticket', 'book', 'trades'])
     expect(normalizeDock(['book', 'chart'])).toEqual(['book', 'chart', 'ticket'])
-    expect(normalizeDock(['watchlist'])).toEqual(['chart', 'ticket', 'watchlist'])
+    expect(normalizeDock(['trades'])).toEqual(['chart', 'ticket', 'trades'])
+  })
+
+  // The watchlist opens from its button in the header now, not as a widget.
+  // A desk saved with it as a column, alone or in a stack, comes back without
+  // it, and the add menu does not offer it.
+  it('drops the watchlist from a desk saved while it was a widget', () => {
+    expect(normalizeDock(['chart', 'ticket', 'book', 'watchlist'])).toEqual(['chart', 'ticket', 'book'])
+    expect(normalizeDock(['chart', 'ticket', { stack: ['book', 'watchlist'], sizes: [0.5, 0.5] }]))
+      .toEqual(['chart', 'ticket', 'book'])
+    expect(ADDABLE).not.toContain('watchlist')
+    expect(WIDGETS.watchlist).toBeUndefined()
   })
 
   it('brings a screen from before widgets back as it was', () => {
     expect(dockFromLegacy(false)).toEqual(['chart', 'ticket', 'book'])
-    expect(dockFromLegacy(true)).toEqual(['chart', 'ticket', 'book', 'watchlist'])
+    expect(dockFromLegacy(true)).toEqual(['chart', 'ticket', 'book'])
   })
 
   it('keeps the ticket out of the add menu and on the desk', () => {
@@ -48,8 +59,8 @@ describe('the dock', () => {
 
   it('moves the book to the left of the chart, and between the chart and the list', () => {
     expect(moveTo(['chart', 'book'], 'book', 0)).toEqual(['book', 'chart'])
-    expect(moveTo(['chart', 'watchlist', 'book'], 'book', 1)).toEqual(['chart', 'book', 'watchlist'])
-    expect(moveTo(['book', 'chart', 'watchlist'], 'book', 3)).toEqual(['chart', 'watchlist', 'book'])
+    expect(moveTo(['chart', 'funding', 'book'], 'book', 1)).toEqual(['chart', 'book', 'funding'])
+    expect(moveTo(['book', 'chart', 'funding'], 'book', 3)).toEqual(['chart', 'funding', 'book'])
   })
 
   it('leaves the dock alone when a widget is dropped beside itself', () => {
@@ -60,9 +71,9 @@ describe('the dock', () => {
   })
 
   it('puts a new widget into the gap it was dropped in, once', () => {
-    expect(insertAt(['chart', 'book'], 'watchlist', 1)).toEqual(['chart', 'watchlist', 'book'])
-    expect(insertAt(['chart', 'book'], 'watchlist', 0)).toEqual(['watchlist', 'chart', 'book'])
-    expect(insertAt(['chart', 'book'], 'watchlist', 99)).toEqual(['chart', 'book', 'watchlist'])
+    expect(insertAt(['chart', 'book'], 'funding', 1)).toEqual(['chart', 'funding', 'book'])
+    expect(insertAt(['chart', 'book'], 'funding', 0)).toEqual(['funding', 'chart', 'book'])
+    expect(insertAt(['chart', 'book'], 'funding', 99)).toEqual(['chart', 'book', 'funding'])
     const dock = ['chart', 'book']
     expect(insertAt(dock, 'book', 0)).toBe(dock)
     expect(insertAt(dock, 'nope', 0)).toBe(dock)
@@ -104,17 +115,17 @@ describe('the dock', () => {
   it('fits a widget only where every widget at its floor still fits', () => {
     expect(CHART_MIN).toBe(480)
     expect(floorOf('chart')).toBe(480)
-    expect(floorOf('watchlist')).toBe(WIDGETS.watchlist.width.min)
-    const five = ['chart', 'ticket', 'trades', 'book', 'watchlist']
-    expect(fits(five, 'funding', 1524, 6)).toBe(false)
-    expect(fits(five, 'funding', 1646, 6)).toBe(true)
+    expect(floorOf('trades')).toBe(WIDGETS.trades.width.min)
+    const four = ['chart', 'ticket', 'trades', 'book']
+    expect(fits(four, 'funding', 1367, 6)).toBe(false)
+    expect(fits(four, 'funding', 1368, 6)).toBe(true)
     expect(fits(['chart', 'ticket'], 'book', 1524, 6)).toBe(true)
   })
 
   // A column of widgets one under another, sharing its height.
   describe('a column of several widgets', () => {
     const col = { stack: ['book', 'trades'], sizes: [0.5, 0.5] }
-    const docked = ['chart', 'ticket', col, 'watchlist']
+    const docked = ['chart', 'ticket', col, 'funding']
 
     it('reads back from a saved dock, and takes out what cannot share a column', () => {
       expect(normalizeDock(docked)).toEqual(docked)
@@ -130,7 +141,7 @@ describe('the dock', () => {
       // The few desks saved while these were tabs come back as a column.
       expect(normalizeDock(['chart', 'ticket', { tabs: ['book', 'trades'], on: 'trades' }]))
         .toEqual(['chart', 'ticket', col])
-      expect(dockIds(docked)).toEqual(['chart', 'ticket', 'book', 'trades', 'watchlist'])
+      expect(dockIds(docked)).toEqual(['chart', 'ticket', 'book', 'trades', 'funding'])
     })
 
     it('puts a widget above or below the one it is let go on, sharing the height evenly', () => {
@@ -151,18 +162,18 @@ describe('the dock', () => {
     })
 
     it('closes up behind a widget taken off, the rest taking its share', () => {
-      expect(removeWidget(docked, 'trades')).toEqual(['chart', 'ticket', 'book', 'watchlist'])
+      expect(removeWidget(docked, 'trades')).toEqual(['chart', 'ticket', 'book', 'funding'])
       const three = [{ stack: ['book', 'trades', 'funding'], sizes: [0.5, 0.25, 0.25] }]
       expect(removeWidget(three, 'trades')).toEqual([{ stack: ['book', 'funding'], sizes: [2 / 3, 1 / 3] }])
     })
 
     it('lets a widget out into a column of its own just after it', () => {
-      expect(detach(docked, 'book')).toEqual(['chart', 'ticket', 'trades', 'book', 'watchlist'])
-      expect(detach(docked, 'watchlist')).toBe(docked)
+      expect(detach(docked, 'book')).toEqual(['chart', 'ticket', 'trades', 'book', 'funding'])
+      expect(detach(docked, 'funding')).toBe(docked)
     })
 
     it('moves and faces its grip as one column, and keeps the height it is given', () => {
-      expect(moveTo(docked, 'trades', 0)).toEqual([col, 'chart', 'ticket', 'watchlist'])
+      expect(moveTo(docked, 'trades', 0)).toEqual([col, 'chart', 'ticket', 'funding'])
       expect(gripEdge(docked, 'book')).toBe('left')
       expect(insertAt(docked, 'trades', 0)).toBe(docked)
       expect(setSizes(docked, 'trades', [0.7, 0.3])[2]).toEqual({ stack: ['book', 'trades'], sizes: [0.7, 0.3] })
@@ -172,7 +183,7 @@ describe('the dock', () => {
     // for the trades.
     it('takes the room of its widest widget, once', () => {
       expect(colFloor(col)).toBe(232)
-      const need = 480 + 180 + 232 + 272 + 3 * 6
+      const need = 480 + 180 + 232 + 232 + 3 * 6
       expect(fitsRow(docked, need, 6)).toBe(true)
       expect(fitsRow(docked, need - 1, 6)).toBe(false)
     })

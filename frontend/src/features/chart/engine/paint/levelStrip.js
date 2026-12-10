@@ -3,6 +3,7 @@
 
 import { fmt } from '../../../../shared/lib/format.js'
 import { inkOn } from '../geometry.js'
+import { crisp } from '../../lib/crisp.js'
 
 export function paintLevelStrip(g, S) {
   const {
@@ -49,10 +50,10 @@ export function paintLevelStrip(g, S) {
     g.beginPath()
     g.rect(plot.x, plot.y, plot.w, plot.h)
     g.clip()
-    g.lineWidth = 1
+    g.lineWidth = crisp(g, 0, 1).width
     g.setLineDash([2, 4])
     for (const pill of pinned) {
-      const y = Math.round(toY(pill.price)) + 0.5
+      const y = crisp(g, toY(pill.price), 1).at
       if (!isFinite(y) || y < plot.y || y > plot.y + plot.h) continue
       g.strokeStyle = pill.colour
       g.beginPath()

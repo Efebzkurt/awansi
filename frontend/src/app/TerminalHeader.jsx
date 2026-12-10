@@ -18,6 +18,7 @@ import Account from '../features/auth/Account.jsx'
 import Balance from '../features/account/Balance.jsx'
 import logo from '../assets/awansi-logo.png'
 import AddWidget from './dock/AddWidget.jsx'
+import WatchlistButton from './WatchlistButton.jsx'
 import { href, go, PAGES } from './router.js'
 
 export default function TerminalHeader({
@@ -31,6 +32,9 @@ export default function TerminalHeader({
   // 'terminal' or 'profile'. The header is the same strip on both; the one
   // thing that changes is the add-widget button, see below.
   view = 'terminal', onBack,
+  // The watchlist's rows and handlers; it opens from a button here. See
+  // WatchlistButton.
+  watchProps,
 }) {
   return (
     <header className="bar head">
@@ -169,6 +173,11 @@ export default function TerminalHeader({
           onSelect={account.setVenue}
           tipFor={tipFor}
         />
+        {/* Last, at the far right: the watchlist, opened over the desk under
+            its button. Not on the profile, which has no chart to pick for. */}
+        {view !== 'profile' && watchProps && (
+          <WatchlistButton watchProps={watchProps} tipFor={tipFor} />
+        )}
       </div>
     </header>
   )

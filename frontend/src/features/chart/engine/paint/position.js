@@ -6,6 +6,7 @@ import { fmt } from '../../../../shared/lib/format.js'
 import { carriedLevels, blendEntry } from '../../../ticket/position'
 import { tag, inkOn, clamp, fmtSigned } from '../geometry.js'
 import { captionY } from '../layout.js'
+import { crisp } from '../../lib/crisp.js'
 import { levelShown } from '../scalePills.js'
 import { limitPrice } from '../../../propr/challenge.js'
 
@@ -137,10 +138,11 @@ export function paintOpenPosition(g, S) {
       g.save()
       if (dashed) g.setLineDash([5, 4])
       g.strokeStyle = colour
-      g.lineWidth = picked ? 2 : 1
+      const c = crisp(g, y, picked ? 2 : 1)
+      g.lineWidth = c.width
       g.beginPath()
-      g.moveTo(plot.x, Math.round(y) + 0.5)
-      g.lineTo(plot.x + plot.w, Math.round(y) + 0.5)
+      g.moveTo(plot.x, c.at)
+      g.lineTo(plot.x + plot.w, c.at)
       g.stroke()
       g.restore()
     }

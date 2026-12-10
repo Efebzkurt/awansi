@@ -197,11 +197,17 @@ describe('saving the settings a double click opens', () => {
 })
 
 // A canvas that remembers the style each stroke was made in.
+//
+// Lines on the chart are drawn whole device pixels wide (see lib/crisp.js),
+// so a thickness is checked on a canvas at 2x, where 1.5 and 0.6 and 2.6 are
+// 3, 1.2 and 5.2 device pixels: 3, 1 and 5. `ink` is the alpha a line under
+// one device pixel is drawn at, so a hairline keeps its weight.
 function canvas() {
   const strokes = []
-  const g = new Proxy({ strokeStyle: '', lineWidth: 1 }, {
+  const g = new Proxy({ strokeStyle: '', lineWidth: 1, globalAlpha: 1 }, {
     get: (t, k) => {
-      if (k === 'stroke') return () => strokes.push({ colour: t.strokeStyle, width: t.lineWidth })
+      if (k === 'getTransform') return () => ({ a: 2, d: 2 })
+      if (k === 'stroke') return () => strokes.push({ colour: t.strokeStyle, width: t.lineWidth, ink: t.globalAlpha })
       if (k in t) return t[k]
       if (k === 'measureText') return (s) => ({ width: String(s).length * 6 })
       return () => {}
@@ -234,6 +240,7 @@ describe('an indicator with a thickness of its own', () => {
     const { g, strokes } = canvas()
     paintIndicatorOverlays(g, S({ ma1: {} }))
     expect(strokes[0].width).toBe(1.5)
+    expect(strokes[0].ink).toBe(1)
   })
 })
 
@@ -243,19 +250,19 @@ describe('a drawing with a style of its own', () => {
   it('is drawn in its colour and thickness', () => {
     const { g, strokes } = canvas()
     paint(g, { ...line, colour: '#ff9800', width: 3 }, map)
-    expect(strokes[0]).toEqual({ colour: '#ff9800', width: 3 })
+    expect(strokes[0]).toEqual({ colour: '#ff9800', width: 3, ink: 1 })
   })
 
   it('keeps its colour while selected, and says so by thickness', () => {
     const { g, strokes } = canvas()
     paint(g, { ...line, colour: '#ff9800', width: 3 }, map, { selected: true })
-    expect(strokes[0]).toEqual({ colour: '#ff9800', width: 3.5 })
+    expect(strokes[0]).toEqual({ colour: '#ff9800', width: 3.5, ink: 1 })
   })
 
   it('is drawn as it always was without one', () => {
     const { g, strokes } = canvas()
     paint(g, line, map)
-    expect(strokes[0]).toEqual({ colour: T.draw, width: 1.5 })
+    expect(strokes[0]).toEqual({ colour: T.draw, width: 1.5, ink: 1 })
   })
 })
 
@@ -279,19 +286,20 @@ describe('a VWAP\'s bands', () => {
     paintVwap(a.g, S(DEFAULT_INDICATORS.vwap))
     const b = canvas()
     paintVwap(b.g, S(DEFAULT_INDICATORS.vwap, 'vwap'))
-    expect(bands(a.strokes)).toEqual(Array(6).fill(0.6))
-    expect(bands(b.strokes)).toEqual(Array(6).fill(1.6))
+    // 0.6 is 1.2 device pixels, drawn as one; 1.6 is 3.2, drawn as three.
+    expect(bands(a.strokes)).toEqual(Array(6).fill(0.5))
+    expect(bands(b.strokes)).toEqual(Array(6).fill(1.5))
     expect(b.strokes.at(-1).width).toBe(3.5)
   })
 
   it('are drawn at a thickness of their own, and at the old weight when saved before one', () => {
     const a = canvas()
     paintVwap(a.g, S({ ...DEFAULT_INDICATORS.vwap, bandWidth: 2.6 }))
-    expect(bands(a.strokes)).toEqual(Array(6).fill(2.6))
+    expect(bands(a.strokes)).toEqual(Array(6).fill(2.5))
     const b = canvas()
     const { bandWidth: _bandWidth, ...saved } = DEFAULT_INDICATORS.vwap
     paintVwap(b.g, S(saved))
-    expect(bands(b.strokes)).toEqual(Array(6).fill(0.6))
+    expect(bands(b.strokes)).toEqual(Array(6).fill(0.5))
   })
 
   it('take their thickness from a weight in the VWAP\'s gear, and the reset puts it back', () => {

@@ -41,6 +41,10 @@ type Position struct {
 	TakeProfit float64 `json:"tp,omitempty"`
 	StopLoss   float64 `json:"sl,omitempty"`
 	AtMS       int64   `json:"at_ms"`
+	// EnteredMS is when the position was opened from flat or flipped to its
+	// side, told from the venue's trades; zero when they do not reach back that
+	// far. The chart draws its entry path from that candle.
+	EnteredMS int64 `json:"entered_ms,omitempty"`
 }
 
 // The two ways a position can be margined.

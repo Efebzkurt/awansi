@@ -23,7 +23,7 @@
 // end nobody heard, leaves the screen when the list no longer has it.
 
 import {
-  decodeAccount, headlineAll, isDone, parseF, positionsOf, SETTLE, subscriptions, unified, VENUE,
+  decodeAccount, enteredFrom, headlineAll, isDone, parseF, positionsOf, SETTLE, subscriptions, unified, VENUE,
 } from './decode.js'
 
 // How long without a word before the figures are called stale. The socket is
@@ -79,9 +79,16 @@ export function openAccount(source, emit, {
   let sent = {}
   const ended = new Map()
   let spot = { usdc: 0, known: false }
+  // When each position was entered, by symbol, told from the fills: the
+  // replay on subscribe and every live one after it. See enteredFrom.
+  let entered = {}
   let mode = { value: '', at: 0 }
 
   const say = (m) => emit({ venue, ...m })
+  const sayPosition = (p) => {
+    const at = entered[p.symbol]
+    say({ t: 'position', symbol: p.symbol, position: at ? { ...p, entered_ms: at } : p })
+  }
   const alive = () => { liveAt = now() }
 
   const state = () => {
@@ -138,6 +145,14 @@ export function openAccount(source, emit, {
     if (!fr.snapshot) {
       for (const f of fr.fills) say({ t: 'fill', symbol: f.symbol, fill: f })
     }
+    // The fills can land before or after the state that lists the position,
+    // so a change in when one was entered is said again on what is held.
+    if (fr.moves.length) {
+      const next = enteredFrom(entered, fr.moves)
+      const moved = JSON.stringify(next) !== JSON.stringify(entered)
+      entered = next
+      if (moved) for (const st of Object.values(states)) for (const p of positionsOf(st)) sayPosition(p)
+    }
     for (const o of fr.orders) {
       if (isDone(o.status)) noteEnded(o.venue_order_id)
       say({ t: 'order', symbol: o.symbol, order: o })
@@ -168,7 +183,7 @@ export function openAccount(source, emit, {
       const now_ = {}
       for (const p of positionsOf(fr.state)) {
         now_[p.symbol] = true
-        say({ t: 'position', symbol: p.symbol, position: p })
+        sayPosition(p)
       }
       // A position this exchange's last frame listed and this one does not
       // has closed.
