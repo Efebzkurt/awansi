@@ -1,0 +1,16 @@
+/* The phone's arrangement of the terminal and the profile.
+
+   Every rule under phone/ hangs off :root[data-device="phone"], which
+   shared/lib/phone.js sets only while the window is a phone. The desk never
+   carries that attribute, so nothing here can reach it: the desk's own rules
+   are not edited for the phone, they are outranked on it.
+
+   Order matters the way it does in terminal.css: the shell first, the sheets
+   that every dialog becomes last. */
+@import "./phone/shell.css";
+@import "./phone/chart.css";
+@import "./phone/trade.css";
+@import "./phone/blotter.css";
+@import "./phone/markets.css";
+@import "./phone/profile.css";
+@import "./phone/sheets.css";

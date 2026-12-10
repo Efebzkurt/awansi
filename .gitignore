@@ -1,0 +1,33 @@
+# Every .env variant, not just the one: .env.local holds the master key every
+# connected exchange key is sealed under, and a backup copy (.env.bak,
+# .env.local.old) is the same secret. The template carries no values, so it is
+# the one exception.
+.env
+.env.*
+!.env.local.example
+# Terminal runtime state. The icon cache lives under the OS cache directory,
+# not here; anything a local run writes into this one is its own.
+/var/
+
+# Go
+/awansid
+/awansictl
+/bin/
+*.exe
+
+# Editor-local settings.
+/.vscode/
+
+# The local daemon writes these when run by hand from the checkout.
+/awansid.log
+/awansid.err
+
+# What the Go toolchain leaves beside a rebuilt binary on Windows.
+*.exe~
+
+# The built page of docs/codebase.md, published as an artifact
+docs/page/codebase.html
+
+# The vitest cache a run from the repo root leaves behind. The frontend keeps
+# its own node_modules under frontend/.
+/node_modules/

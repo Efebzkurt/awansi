@@ -1,0 +1,151 @@
+/* ---- the connect dialog --------------------------------------------------- */
+
+/* The exchanges dialog, in the terminal's own materials: .dlg's panel,
+ * hairline and corner, the way the indicator and leverage dialogs are drawn.
+ *
+ * It wore the landing page's glass for a while, on the argument that
+ * connecting an exchange is the product talking rather than the instrument.
+ * It still opens over the instrument, though, and a window in the marketing
+ * site's material on top of a working chart read as somebody else's window.
+ *
+ * Wider than .dlg's other uses: the venues are a column beside the form,
+ * which costs width and buys a list you read rather than scan. Centred on
+ * opening and then held by its top edge, both set inline by Exchanges.jsx
+ * along with the max-height, so a venue with a different pane changes where
+ * the bottom is rather than where the dialog is; it scrolls inside itself when
+ * that runs out of window rather than running off the bottom of it. */
+.exch-dialog {
+  position: relative;
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 48px);
+  margin-top: 0;
+  padding: 20px;
+  overflow-y: auto;
+  white-space: normal;
+}
+
+.exch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The two panes. The list is fixed and the form takes what is left, so adding a
+   fourth venue lengthens the column rather than squeezing the fields. */
+.exch-body {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.exch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 14px;
+  border-right: 1px solid var(--line);
+}
+
+.exch-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 9px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--text);
+  font: 12px var(--font);
+  cursor: pointer;
+  text-align: left;
+}
+.exch-item:hover { background: var(--panel2); }
+/* The selected one wears the same accent wash the toggle groups use, so "this
+   is the one you are looking at" reads the same everywhere in the terminal. */
+.exch-item.on { background: var(--panel2); border-color: var(--line); color: var(--bright); }
+
+/* Marks are square-ish and vary in trim; a fixed box keeps the names aligned
+   whatever each exchange's artwork does. */
+.exch-logo { width: 16px; height: 16px; object-fit: contain; display: block; }
+.exch-name { flex: 1; }
+
+.exch-pane { min-width: 0; }
+
+/* The same column as a form's fields, see .form-stack in widgets/form.css. */
+.exch-connected { display: flex; flex-direction: column; gap: 4px; }
+
+/* Room above the controls.
+ *
+ * The 4px gap is right between the rows of facts, which are a list and should
+ * read as one block. It is wrong between the last of those facts and the first
+ * button: a control four pixels under a line of text reads as part of the
+ * sentence rather than as the thing you do about it. This is the seam between
+ * what the panel says and what it offers, and a seam wants more than a gap.
+ *
+ * The first button only. Applied to every button in the pane it pushed the two
+ * apart as well, which is a different thing and not wanted: they are a pair of
+ * controls and belong at a pair's distance from each other. One seam, at the
+ * top of the group. */
+/* Only inside the key section now. The Disconnect button used to be the first
+ * of its type in this pane and took this margin; it lives in its own section
+ * with its own seam, and .exch-danger turns this back off for it. */
+.exch-connected .cta:first-of-type { margin-top: 16px; }
+
+/* What the checklist switch, a .link-btn, unfolds. The gap the fact rows use, since the checklist is another
+ * list of facts. */
+.exch-details { display: flex; flex-direction: column; gap: 4px; }
+
+
+/* The same seam on the form side: the last field, then room, then the way out. */
+.exch-go { margin-top: 16px; }
+
+
+.exch-checks {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+}
+
+.exch-checks li.ok { color: var(--text); }
+.exch-checks li.bad { color: var(--alarm); }
+/* A check that could not be run, and the note that says why. Neither is a
+   pass or a failure, so neither gets the green or the red. They get the
+   register the rest of the terminal uses for "this is context, not a result". */
+.exch-checks li.dim { color: var(--dim); }
+.exch-tick { display: inline-block; width: 12px; }
+.exch-checks li.ok .exch-tick { color: var(--bid); }
+
+.exch-ok { color: var(--bid); }
+.exch-bad { color: var(--alarm); }
+
+/* Spacing only. What Disconnect looks like is .cta-danger, which lives in
+   styles.css beside .cta so every screen with a destructive button gets the
+   same answer rather than each inventing one.
+
+   The margin is the distance between it and the button above it, which is a
+   pair's distance and not the seam's. */
+.exch-danger { margin-top: 12px; }
+
+
+/* The one sentence for an account with no key, in the body's colour rather
+ * than a hint's: it is the answer, not an aside. */
+.hint.exch-intro { font-size: 12px; line-height: 1.6; color: var(--text); }
+
+/* A key or an address typed into the dialog: full width, at the height of the
+   button under it. */
+.field.exch-field { width: 100%; height: 36px; padding: 0 12px; font-size: 13px; }
+
+/* A link in the dialog's prose, to the exchange's own app: the text's colour,
+   underlined, rather than the browser's blue on a dark panel. */
+.exch-pane .hint a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.exch-pane .hint a:hover { color: var(--bright); }
+
+

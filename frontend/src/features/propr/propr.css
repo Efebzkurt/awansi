@@ -1,0 +1,59 @@
+/* The Propr challenge's rules, inside Propr's row in the balance menu. Their own
+   file because they are drawn in one place only, and they go when Propr does.
+   Indented and sized as the menu's asset lines (.bal-sub), so they read as
+   more about the exchange above them rather than a row of their own. Spans
+   inside a button, so each part says how it is laid out. */
+
+.chal-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0 2px 15px;
+  font-size: 11px;
+  color: var(--dim);
+  text-align: left;
+}
+
+.chal-name { display: block; color: var(--dim); }
+
+.chal-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.chal-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.chal-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.chal-track {
+  display: block;
+  position: relative;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.chal-fill {
+  display: block;
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--up);
+}
+
+.chal-warn .chal-value { color: var(--down); }
+.chal-warn .chal-fill,
+.chal-loss .chal-fill { background: var(--down); }
+.chal-loss:not(.chal-warn) .chal-fill { opacity: 0.6; }
+
+.chal-breached .chal-name { color: var(--down); }

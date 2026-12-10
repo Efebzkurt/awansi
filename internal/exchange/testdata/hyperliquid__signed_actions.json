@@ -1,0 +1,372 @@
+[
+  {
+    "action": {
+      "grouping": "na",
+      "orders": [
+        {
+          "a": 0,
+          "b": true,
+          "c": "0x0123456789abcdef0123456789abcdef",
+          "p": "50000",
+          "r": false,
+          "s": "0.001",
+          "t": {
+            "limit": {
+              "tif": "Gtc"
+            }
+          }
+        }
+      ],
+      "type": "order"
+    },
+    "nonce": 1793198361435,
+    "signature": {
+      "r": "0xd5b20db0eb524a27e93dfb25dbb3198ca09ed4e24c09734583c6108d2b84784a",
+      "s": "0x0e719ec2bd689c28304201de0b2bc234e6e6d54decea4887e063f4a06af49425",
+      "v": 27
+    }
+  },
+  {
+    "action": {
+      "grouping": "na",
+      "orders": [
+        {
+          "a": 1,
+          "b": false,
+          "c": "0xfedcba9876543210fedcba9876543210",
+          "p": "1670.1",
+          "r": true,
+          "s": "0.0147",
+          "t": {
+            "limit": {
+              "tif": "Gtc"
+            }
+          }
+        }
+      ],
+      "type": "order"
+    },
+    "nonce": 1793198361437,
+    "signature": {
+      "r": "0x965e7fb7145b9ab1938681e28e4087dcee041a66bef82cfeca1b17d28367f624",
+      "s": "0x5bb63ecc7bb4dde1af76c8d3645e9c68186b57e74147fbc99ceb4560303f7cfb",
+      "v": 27
+    }
+  },
+  {
+    "action": {
+      "grouping": "na",
+      "orders": [
+        {
+          "a": 0,
+          "b": true,
+          "c": "0x00000000000000000000000000000001",
+          "p": "87161",
+          "r": false,
+          "s": "0.001",
+          "t": {
+            "limit": {
+              "tif": "Ioc"
+            }
+          }
+        }
+      ],
+      "type": "order"
+    },
+    "nonce": 1793198361439,
+    "signature": {
+      "r": "0x7cb4cfad4e42d8e18ec0f9a24eb8bf57870ab7e5773afdcd5b85dc4983286583",
+      "s": "0x263fb257caa8661ca8006b9987f853a1dfbf5b2da47d971446b5ce3f8aa50172",
+      "v": 27
+    }
+  },
+  {
+    "action": {
+      "grouping": "na",
+      "orders": [
+        {
+          "a": 0,
+          "b": false,
+          "c": "0x00000000000000000000000000000002",
+          "p": "78850",
+          "r": false,
+          "s": "0.00123",
+          "t": {
+            "limit": {
+              "tif": "Ioc"
+            }
+          }
+        }
+      ],
+      "type": "order"
+    },
+    "nonce": 1793198361440,
+    "signature": {
+      "r": "0x789659edca90e4d7da6d4f2e2204f194a4788434011b15dbba118a16676f709d",
+      "s": "0x1ec47b3d3f97df417cfb7222bee9daea87039794b2d0265704dfe579577caa94",
+      "v": 28
+    }
+  },
+  {
+    "action": {
+      "grouping": "na",
+      "orders": [
+        {
+          "a": 0,
+          "b": true,
+          "c": "0x00000000000000000000000000000003",
+          "p": "94500",
+          "r": false,
+          "s": "0.001",
+          "t": {
+            "trigger": {
+              "isMarket": true,
+              "tpsl": "sl",
+              "triggerPx": "90000"
+            }
+          }
+        }
+      ],
+      "type": "order"
+    },
+    "nonce": 1793198361441,
+    "signature": {
+      "r": "0x2b1d688bb816776cb3dc0340710d07124918e5c4b5c2a87cd8a7261d8ccf6b31",
+      "s": "0x5eca13de7467a8e52d45e5300b98d8437759ad56b1f21a437f6c35d65e094140",
+      "v": 27
+    }
+  },
+  {
+    "action": {
+      "grouping": "na",
+      "orders": [
+        {
+          "a": 12,
+          "b": true,
+          "c": "0x00000000000000000000000000000004",
+          "p": "0.081234",
+          "r": false,
+          "s": "120",
+          "t": {
+            "limit": {
+              "tif": "Gtc"
+            }
+          }
+        }
+      ],
+      "type": "order"
+    },
+    "nonce": 1793198361442,
+    "signature": {
+      "r": "0xa9309bfbd4a63879b0bff1545ca06b80e039d339922dcfbaf3a64ccaa14bffc1",
+      "s": "0x5f40ccad03b90f1d9ff16cd927df20e184dbf5323cbf2bf830dde38bbc207ba2",
+      "v": 28
+    }
+  },
+  {
+    "action": {
+      "grouping": "positionTpsl",
+      "orders": [
+        {
+          "a": 0,
+          "b": false,
+          "c": "0x5923d008438600f38560b0809661e10f",
+          "p": "90250",
+          "r": true,
+          "s": "0",
+          "t": {
+            "trigger": {
+              "isMarket": true,
+              "tpsl": "tp",
+              "triggerPx": "95000"
+            }
+          }
+        }
+      ],
+      "type": "order"
+    },
+    "nonce": 1793198361443,
+    "signature": {
+      "r": "0xa6783bc27a7b28010c0e50224f97b0d0272ba9a7038f46ebee3c97e51a09035d",
+      "s": "0x53037e0996b092434e84d61a695e86877759240982c61e74600a4f521871ccaf",
+      "v": 27
+    }
+  },
+  {
+    "action": {
+      "grouping": "positionTpsl",
+      "orders": [
+        {
+          "a": 0,
+          "b": false,
+          "c": "0x2efdc203c0ef3542bd1bec6bd4dbe5c8",
+          "p": "76000",
+          "r": true,
+          "s": "0",
+          "t": {
+            "trigger": {
+              "isMarket": true,
+              "tpsl": "sl",
+              "triggerPx": "80000"
+            }
+          }
+        }
+      ],
+      "type": "order"
+    },
+    "nonce": 1793198361444,
+    "signature": {
+      "r": "0x49774428e61aa12ceea50cf2bf0b43761ecc670c89162a63f9aad87ab470db83",
+      "s": "0x556ce5255b013b6fe37c7a3d44393cd423e5a0bd5208f3893ad6791acab1cee3",
+      "v": 27
+    }
+  },
+  {
+    "action": {
+      "cancels": [
+        {
+          "a": 0,
+          "o": 9001
+        }
+      ],
+      "type": "cancel"
+    },
+    "nonce": 1793198361445,
+    "signature": {
+      "r": "0xcafc4b4e800f16a9b54b8a16131cb713ab731caebec0b9e5676dd72b72a49cdc",
+      "s": "0x136aa2466cf44a33df3edc5a5b8122d4a35fd4f9b8c59bf71f7fa3325579cc50",
+      "v": 28
+    }
+  },
+  {
+    "action": {
+      "modifies": [
+        {
+          "oid": 9001,
+          "order": {
+            "a": 0,
+            "b": false,
+            "c": "0x0123456789abcdef0123456789abcdef",
+            "p": "99000",
+            "r": true,
+            "s": "0.002",
+            "t": {
+              "limit": {
+                "tif": "Gtc"
+              }
+            }
+          }
+        }
+      ],
+      "type": "batchModify"
+    },
+    "nonce": 1793198361446,
+    "signature": {
+      "r": "0xb9135f6ee7e0dd834803e528c391b137f7c75222361230e5c4cd12be7a52488f",
+      "s": "0x4ac698f29cea1fff6a35b54b73b5c76dbd5d45cc8a3796d8dce4cc722b436155",
+      "v": 27
+    }
+  },
+  {
+    "action": {
+      "asset": 0,
+      "isCross": true,
+      "leverage": 10,
+      "type": "updateLeverage"
+    },
+    "nonce": 1793198361447,
+    "signature": {
+      "r": "0xe0ad5453b7b3ec709eeab1c677fdedbaa0bc57300ea8fb4d1bc43661f2d7b3ee",
+      "s": "0x326633c3c3d45d52a199bb52d4da39a054766099b652d988f53bddfea361699b",
+      "v": 28
+    }
+  },
+  {
+    "action": {
+      "asset": 1,
+      "isCross": false,
+      "leverage": 3,
+      "type": "updateLeverage"
+    },
+    "nonce": 1793198361448,
+    "signature": {
+      "r": "0x9bac7ef5bc2aa1b051dbf7c820535200e44c53e63a11fe237190a0226a756db0",
+      "s": "0x56a0871e025dea5d8aede45396d64bfdb4186127d5611255ad31d03a080242e4",
+      "v": 28
+    }
+  },
+  {
+    "action": {
+      "cancels": [
+        {
+          "a": 0,
+          "o": 9001
+        }
+      ],
+      "type": "cancel"
+    },
+    "nonce": 1793198361489,
+    "signature": {
+      "r": "0x9f084fd9a69fab2c5033e9dc2f5d34944cf3f81736a7c8d813d30dfd5e54db6c",
+      "s": "0x5c264c0bed06fd0d5b31e225cd3c6759390841ae044d64dcb4039f0fac852e27",
+      "v": 28
+    }
+  },
+  {
+    "action": {
+      "modifies": [
+        {
+          "oid": 9001,
+          "order": {
+            "a": 0,
+            "b": false,
+            "c": "0x0123456789abcdef0123456789abcdef",
+            "p": "99000",
+            "r": true,
+            "s": "0.002",
+            "t": {
+              "limit": {
+                "tif": "Gtc"
+              }
+            }
+          }
+        }
+      ],
+      "type": "batchModify"
+    },
+    "nonce": 1793198361490,
+    "signature": {
+      "r": "0x9b02b651c3e29f58152d35616508f767e8b7cda0c50196317b32543616f9d984",
+      "s": "0x28c76b33b4c302f1187a68175452b68833b61aaadfc002cb06ae42081ff5aca9",
+      "v": 28
+    }
+  },
+  {
+    "action": {
+      "asset": 0,
+      "isCross": true,
+      "leverage": 10,
+      "type": "updateLeverage"
+    },
+    "nonce": 1793198361492,
+    "signature": {
+      "r": "0xd951a4323bb9e1df940f30a017b0e06bd31e22b300523c03aa1b6c4d37166390",
+      "s": "0x204949fb848d3f583fe0baf5835b6ced48fb4b2ba20d2021fe736a11049b393a",
+      "v": 27
+    }
+  },
+  {
+    "action": {
+      "asset": 1,
+      "isCross": false,
+      "leverage": 3,
+      "type": "updateLeverage"
+    },
+    "nonce": 1793198361493,
+    "signature": {
+      "r": "0xa07a81421876b43e58ef08b2e15d4280c31fc68cd953ef618c6a18073d5bfbc9",
+      "s": "0x709b086b5fad017cff6ed7cfa4a3f028a1ef7ba36fe8604ec7595f4e0345f1c0",
+      "v": 27
+    }
+  }
+]

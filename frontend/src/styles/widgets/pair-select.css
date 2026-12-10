@@ -1,0 +1,38 @@
+/* ---------------------------------------------------------------------------
+   Which market a widget reads
+   ---------------------------------------------------------------------------
+   A row of its own at the head of the widget's body, see shared/ui/PairSelect.
+   The look is the select widget's, see select.css; the search hangs under the
+   row, as wide as the widget, so it never runs off the side of the window.
+*/
+.pair-select { position: relative; padding-top: 8px; }
+.pair-select-btn { width: 100%; padding: 6px 8px; }
+.pair-select-sym { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The pair alone, where it cannot be changed: its name in the bold of a
+   heading, no box and no caret, so it reads as a fact rather than a control.
+   The ticket's name over its form, and the phone's widgets'. */
+.pair-select-locked {
+  padding-bottom: 8px;
+  font: 600 12px/1 var(--font);
+}
+/* One that leads to its chart is a button, drawn as the same plain name. */
+.pair-select-go {
+  padding: 8px 0;
+  display: block;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* The ticket's sits at the top of its panel, with no row above to clear. */
+.pair-select-locked.tk-pair { padding-top: 0; }
+.pair-select .sym-menu { top: calc(100% + 4px); left: 0; right: 0; width: auto; }
+/* The tie to the charts, above the search: it decides what the list holds.
+   A line on its own, and smaller than the markets under it, which it is about.
+   Set in as far as the search box is (its 6px margin), so the tick box's left
+   edge and the search box's stand on one vertical, with air above it and
+   between it and the search. */
+.pair-select .pair-link { display: flex; margin: 0; padding: 12px 6px 6px; }
+.pair-select .pair-link .check-label { font-size: 11px; }

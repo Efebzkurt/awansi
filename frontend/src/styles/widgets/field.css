@@ -1,0 +1,43 @@
+/* ---------------------------------------------------------------------------
+   The text field, see shared/ui/TextField.jsx
+   ---------------------------------------------------------------------------
+   One look for every box a figure or a word is typed into. The colours are
+   the field's own rather than the panel's --bg and --line, which every
+   surface redefines (the ticket, a dialog, the chart's pane, the wallet), so
+   the same field reads the same wherever it is drawn.
+
+   The size is not here: padding, type size and width come from the class the
+   caller adds, so each box keeps the shape it was drawn at.
+*/
+:root {
+  --field-bg: #10141A;
+  --field-border: #343C49;
+  --field-border-hover: #465061;
+  --field-border-focus: rgba(234, 236, 239, 0.42);
+  --field-text: #F4F5F7;
+  --field-placeholder: #787B86;
+  /* A field's name above its box (.micro, the transfer's .xfer-label): a step
+     down from the text, so the figure typed reads first and its name second. */
+  --field-label: #A3A9B5;
+}
+
+.field {
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  color: var(--field-text);
+  font-family: var(--font);
+  text-overflow: ellipsis;
+  outline: none;
+  transition: border-color 120ms ease;
+}
+.field::placeholder { color: var(--field-placeholder); opacity: 1; }
+.field:hover:not(:disabled) { border-color: var(--field-border-hover); }
+.field:focus,
+.field:focus:hover { border-color: var(--field-border-focus); }
+.field:disabled { opacity: 0.45; cursor: default; }
+.field[aria-invalid='true'],
+.field[aria-invalid='true']:hover,
+.field[aria-invalid='true']:focus { border-color: var(--alarm); }

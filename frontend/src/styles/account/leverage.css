@@ -1,0 +1,102 @@
+/* Leverage --------------------------------------------------------------------
+   Collapsed in the rail to the multiplier itself, and set in a dialog in the
+   middle of the window. The rail is too narrow to drag 1x to 125x in with any
+   resolution, and picking leverage is a thing you stop to do. */
+.lev-x {
+  min-width: 54px;
+  padding: 6px 10px;
+  background: transparent;
+  /* Centred, which needs saying twice.
+     A rule in styles.css makes this button display: flex, so text-align has
+     nothing to centre, the number becomes an anonymous flex item and sits at
+     the start of the line. justify-content is what a flex box listens to. */
+  justify-content: center;
+  transition: border-color 160ms ease;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  color: var(--text);
+  font: 600 12px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lev-x { transition: none; }
+}
+
+/* The number at the size of the decision being made. */
+.lev-big-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+}
+
+.lev-big {
+  min-width: 1ch;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--bright);
+  font: 600 60px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  caret-color: var(--accentEdge);
+}
+
+.lev-big:focus { outline: none; }
+
+.lev-suffix { color: var(--dim); font: 600 30px/1 var(--font); }
+
+/* A number past the market's ceiling, while it is still being typed. Red, with
+   the ceiling said under the track. The note hangs in the gap between the track
+   and the figures below it rather than taking a line of its own, so nothing
+   jumps as it comes and goes. */
+.lev-big.over,
+.lev-suffix.over { color: var(--alarm); }
+.lev-over {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  /* .dlg-note's own type, so it reads as one more line of the figures under
+     it, in red. */
+  text-align: left;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--alarm);
+}
+
+/* Max Position and Max Allowed, read together, so closer than the dialog's gap. */
+.lev-notes { display: flex; flex-direction: column; gap: 4px; }
+
+/* The target and stop editor, on the leverage dialog's shell. Each price is a
+   label, the box and its unit, and the sentence about what it does, read
+   together, so closer than the dialog's gap. */
+.tpsl-field { display: flex; flex-direction: column; gap: 6px; }
+.tpsl-dialog .fig-rows { margin-top: 0; }
+.tpsl-dialog .amount-input { padding: 8px 10px; font-size: 13px; }
+/* Coloured the way the chart colours the two lines. */
+.tpsl-tp { color: var(--bid); }
+.tpsl-sl { color: var(--ask); }
+.tpsl-long { color: var(--bid); }
+.tpsl-short { color: var(--ask); }
+.tpsl-say { line-height: 1.5; }
+.tpsl-say b { font-weight: 600; }
+.tpsl-say b.up { color: var(--bid); }
+.tpsl-say b.down { color: var(--ask); }
+.tpsl-say b em { margin-left: 6px; font-style: normal; opacity: 0.75; }
+/* .dlg-warn tucks under the track it follows; here it follows a field. */
+.tpsl-fine { margin-top: 0; }
+
+.fig-rows {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tk-bad { color: var(--alarm); }
+.tk-warn { color: var(--alarm); margin-top: 6px; }
+

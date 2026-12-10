@@ -1,0 +1,53 @@
+/* ---------------------------------------------------------------------------
+   Terminal layout
+   ---------------------------------------------------------------------------
+   The chart takes what is left after a fixed-width right rail. A rail that
+   flexed would change width as the book's numbers changed digit count, and a
+   ladder that reflows while you are reading it is worse than one that is
+   slightly too wide.
+*/
+/* A window's height, and a scroll for when that is not enough.
+   `overflow: hidden` meant a short window cut things off, the bottom of the
+   ticket, and the order list under the chart, were unreachable rather than
+   merely below the fold. The height stays definite because the layout below
+   depends on it: `.side` is taller than the screen by its nature and scrolls
+   inside itself, and a flex row can only make it do that against a height that
+   is actually known. min-height in its place let the rail's full content push
+   the whole terminal past the window, which oversized the chart and put the
+   order list under the fold, the two things this scroll exists to prevent. */
+.app { height: 100vh; overflow-y: auto; overflow-x: hidden; }
+
+/* A row of widgets, and one ledger under all of them.
+ *
+ * The row is the reader's: the chart, with its rail and ticket, and whatever
+ * else they put beside it, in whatever order. See dock.css. The ledger under it
+ * is not part of the row and cannot be moved or closed: what is open on the
+ * account is under everything, the full width of the desk.
+ */
+.terminal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* The top row is the instrument row and it is sized to the window: as much of
+     it as the chart can have, the same amount whatever is on the account. The
+     floor is the point below which a canvas has stopped being a chart. The
+     ledger takes what it needs and the page scrolls to reach it. */
+  grid-template-rows: minmax(300px, 90vh) auto;
+  /* A gutter round and between the panels, the app's ground showing through,
+     so each panel's edge reads as its own rather than as a rule shared with
+     the next. */
+  gap: var(--gutter);
+  padding: var(--gutter);
+  flex: 1 1 auto;
+}
+
+/* The chart column inside the chart widget. It stays a column because the
+   layouts inside it still stack panes. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Relative so the build tag in its corner has something to be a corner of. */
+.orders-panel { position: relative; }

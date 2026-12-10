@@ -1,0 +1,200 @@
+/* The gear on an indicator row, and what it opens.
+   The row answers one question, is it drawn, and the arguments were
+   answering a second one in the same line, in fields narrow enough that "21"
+   and "50" read as part of the name. Behind a gear they are still one click
+   away and the list is a list again. */
+.ind-gear {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.ind-gear.on {
+  border-color: var(--line);
+  background: var(--panel2);
+  color: var(--bright);
+}
+.ind-gear:hover {
+  background: var(--panel2);
+  color: var(--bright);
+}
+
+.ind-set { position: relative; display: flex; }
+
+/* Fixed and placed from the button, the way the colour grid is: this list
+   scrolls, and a panel placed inside a scroller is clipped by it. */
+.ind-set-menu {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 208px;
+  /* A panel taller than the window scrolls rather than being cut off at the
+     bottom edge. The placement above keeps it on screen wherever it can; this
+     is what is left when the screen is shorter than the panel. */
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 10px;
+}
+
+/* Opened from the chart: in the middle of a dimmed window, where the backdrop
+   puts it, rather than placed from a button. A little wider, since it stands on
+   its own rather than hanging off a row. */
+.ind-set-menu.ind-set-centred {
+  position: static;
+  width: 300px;
+  gap: 12px;
+  padding: 18px 20px 20px;
+  max-height: calc(100vh - 48px);
+}
+
+/* The weight in use as a row like a colour's, .cp-row and .cp-line, with a sample
+   line where the colour chip has its colour; opening out to the left of it into
+   a column of all three, each ringed when in use the way .cp-swatch is. Fixed, and placed by
+   the component, for the reason .cp-grid is. See Thickness.jsx. */
+.lw-sample {
+  display: flex;
+  align-items: center;
+  padding: 0 5px;
+  background: var(--panel);
+}
+.lw-sample i { display: block; width: 100%; background: var(--text); border-radius: 1px; }
+.lw-chips {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+}
+/* Each option: its sample line, then its name. */
+.lw-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 10px 0 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text);
+  font: 12px var(--font);
+  cursor: pointer;
+}
+.lw-chip i { display: block; flex: none; width: 24px; background: var(--text); border-radius: 1px; }
+.lw-chip.on { border-color: var(--bright); box-shadow: 0 0 0 1px var(--bright); color: var(--bright); }
+.lw-chip.on i { background: var(--bright); }
+
+/* What the centred panel is setting, since nothing beside it says so, with
+   the reset at its right end. The icon is let into the heading's margins so
+   the heading keeps its height. */
+.ind-set-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bright);
+}
+.ind-set-title .head-btn { width: 24px; height: 24px; margin: -6px -6px -6px 0; }
+
+/* A name on the left, the control on the right, so a column of them reads as a
+   list of settings rather than as a row of boxes. */
+.ind-set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+/* Lifted off the card rather than sunk into it. It used to sit in --panel with
+   a --line edge on a --panel2 card: darker than its ground with an edge the
+   same shade as the ground, which is a button nobody can find. --edge is the
+   token for the edge of something you can press, see base.css. */
+.ind-set-reset {
+  margin-top: 4px;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bright) 6%, var(--panel2));
+  color: var(--bright);
+  font: 500 12px/1 var(--font);
+  cursor: pointer;
+}
+
+.ind-set-reset:hover {
+  background: color-mix(in srgb, var(--bright) 12%, var(--panel2));
+}
+
+/* One gear standing for three averages: its panel repeats its body under a
+   number, with a rule between so the three do not read as one long form. */
+.ind-set-group + .ind-set-group {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.ind-set-group { display: flex; flex-direction: column; gap: 8px; }
+
+.ind-set-head {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* A VWAP band: whether it is drawn, then its colour, on one line. The colour
+   row takes what is left so the chips of all three line up. */
+.ind-set-band { display: flex; align-items: center; gap: 6px; }
+.ind-set-band .cp-row { flex: 1; min-width: 0; }
+.ind-set-band .ind-tick { flex: 0 0 auto; }
+/* Wider than a panel of numbers: a band row carries a box, a chip, a name
+   and a hex, and at 208px the hex ran under the edge. Under a gear only: the
+   centred panel is wider than this already, and this rule, coming later at the
+   same weight, was shrinking it back. */
+.ind-set-menu:not(.ind-set-centred):has(.ind-set-band) { width: 236px; }
+
+/* A switch with its name, such as whether a level's price is on the scale. */
+.ind-set-check { flex: 0 0 auto; gap: 10px; font-size: 12px; color: var(--text); }
+
+/* Each setting lights under the pointer, so the eye can follow a name across
+   to its control. Pulled out past the panel's padding by as much as it is
+   padded, so the light reaches a little past the words and the control
+   without moving either. */
+.ind-set-group > .ind-set-row,
+.ind-set-group > .cp-row,
+.ind-set-group > .ind-set-check,
+.ind-set-group > .ind-set-band {
+  margin: 0 -6px;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.ind-set-group > .ind-set-row:hover,
+.ind-set-group > .cp-row:hover,
+.ind-set-group > .ind-set-check:hover,
+.ind-set-group > .ind-set-band:hover {
+  background: color-mix(in srgb, var(--bright) 7%, transparent);
+}
+
+/* A horizontal line's price in its settings: wide enough for a five figure
+   price at the pair's precision, set like the other figures in the panel. */
+.line-price {
+  width: 104px;
+  padding: 6px;
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

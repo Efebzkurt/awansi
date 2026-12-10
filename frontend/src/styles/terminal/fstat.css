@@ -1,0 +1,71 @@
+/* ---------------------------------------------------------------------------
+   Funding & OI
+   ---------------------------------------------------------------------------
+   One market's funding, large, with who pays and when, a strip of the last
+   three days' settled rates under it, and the market's context on the shared
+   fact grid (widgets/form.css). The pane, the pair select and the waiting line
+   are the shared widgets'; this is only what is the funding's own.
+
+   No green or red on the funding: a positive rate costs longs and pays
+   shorts, so "up" would be good news to only one side. The history is two
+   greys, lighter above zero and darker below.
+*/
+.wf-fstat > .wf-body { overflow: hidden; }
+
+.fstat-body { padding-bottom: 10px; }
+/* Before the first frame, the shared empty state fills what the figures
+   would, centred in the widget under its pair. */
+.fstat-empty { flex: 1 1 auto; height: auto; }
+
+.fstat-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.fstat-label {
+  font-size: 10px;
+  color: var(--dim);
+}
+.fstat-rate {
+  font: 600 22px/1.2 var(--font);
+  font-variant-numeric: tabular-nums;
+  color: var(--bright);
+}
+.fstat-sub { font-size: 11px; color: var(--text); }
+.fstat-next { margin-top: 4px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.fstat-next .dim { color: var(--dim); }
+.fstat-next b { color: var(--bright); font-weight: 500; }
+
+/* The settled history. */
+.fstat-hist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.fstat-read {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.fstat-read .dim { color: var(--dim); }
+.fstat-read b { font-weight: 500; color: var(--text); }
+.fstat-plot { display: block; width: 100%; height: 48px; }
+.fstat-bar.above { fill: #8A8E98; }
+.fstat-bar.below { fill: #4E525C; }
+.fstat-bar.on { fill: var(--bright); }
+/* The rate quoted now: outlined, because it is not charged yet. */
+.fstat-bar.next { fill: none; stroke: var(--text); stroke-width: 1px; }
+.fstat-bar.next.on { stroke: var(--bright); }
+.fstat-zero { stroke: var(--edge); stroke-width: 1px; }
+
+/* The figures run to the right edge, as every column of figures here does. */
+.fstat-facts { margin-top: 12px; gap: 7px 14px; font-size: 11px; }
+.fstat-facts dd { text-align: right; font-variant-numeric: tabular-nums; }
+.fstat-facts dd.up { color: var(--up); }
+.fstat-facts dd.down { color: var(--down); }

@@ -1,0 +1,1001 @@
+/* ---------------------------------------------------------------------------
+   The profile, under the terminal's own header
+   ---------------------------------------------------------------------------
+   Two cards across the top, what the account holds and what trading has made,
+   and the trades under both. A column held in from the edges: the trade rows
+   set their own minimum width and scroll sideways inside their list, and the
+   cards above read better at a desk's width than stretched across a wide one.
+*/
+
+/* The desk behind the profile, kept mounted and out of sight. Said here
+   because .terminal sets its own display, which beats the attribute. */
+.terminal[hidden] { display: none; }
+
+/* The header stays put while the profile scrolls under it.
+ *
+ * The profile is a page read top to bottom, and the header carries the way
+ * back and the money buttons. Scrolled with the page, it slid off and came
+ * back a few pixels at a time, a cut strip along the top edge that looked
+ * like a rendering fault. Pinned to the top of the scroller instead, over
+ * everything on the page and under the dialogs, which sit at 60. */
+.app-profile > .bar.head {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+/* No backdrop blur on this page's glass buttons.
+ *
+ * The glass is a see-through fill over a 12px blur of whatever is behind the
+ * button. Over the dialogs' lit ground that blur is the material; here both
+ * Deposit buttons sit on flat, opaque panels, where a blur of one colour is
+ * that colour, so it drew nothing. What it did do is make the browser sample
+ * the page under the button on every frame of a scroll, and while scrolling
+ * it would sometimes paint that sample a frame late: "Past Trades" showing
+ * through the Deposit button as it passed. Off, the buttons look the same
+ * standing still and stay put moving.
+ *
+ * The header and the page only: the dialogs opened from here render inside
+ * the same .app, over their own lit ground, where the blur is the point. */
+.app-profile > .bar.head .glass-btn,
+.prof .glass-btn { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+.prof {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  box-sizing: border-box;
+}
+
+/* Which exchange the page is about, above the cards, when there is more than
+   one. The shared row of choices, with each exchange's mark beside its name. */
+.prof-venues {
+  margin-bottom: 14px;
+}
+.prof-venues .seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.prof-venue-logo {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+/* Propr's challenge in place of the money buttons, which Propr has none of.
+   The menu's rules at the card's own size. */
+.prof-chal {
+  margin-top: auto;
+  padding: 12px 0 0;
+  font-size: 12px;
+}
+
+.prof-top {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.4fr);
+  gap: 16px;
+}
+@media (max-width: 860px) {
+  .prof-top { grid-template-columns: 1fr; }
+}
+
+/* One shape for every section, so the next thing added to this page is
+   another of these rather than a new shape. */
+.prof-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.prof-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Written as the words are, Total Balance and Profit/Loss, not set in capitals:
+   at this size the capitals read as a label strip rather than a title. In the
+   grey, so the figures under them are what the eye lands on. */
+.prof-h {
+  margin: 0;
+  font: 600 13px/1 var(--font);
+  color: var(--dim);
+}
+
+/* What can go into a new order, small and under the day's change: a second
+   figure about the same money, read after the balance and not instead of it. */
+.prof-avail {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.prof-avail strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bright);
+}
+
+.prof-bal {
+  margin-top: 18px;
+  font: 600 36px/1.1 var(--font);
+  letter-spacing: -0.01em;
+  color: var(--bright);
+}
+
+/* Grey too, a day with no change included. A gain or a loss keeps its green or
+   red from .up and .down below. */
+.prof-sub {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+/* Gains and losses in the green and red the palette cannot move, the ones the
+   realized PnL column under the chart wears, so a gain reads the same
+   everywhere and stays green under Mono, whose candles are two greys. Every
+   gain and loss on this page takes --bid and --ask for the same reason. */
+.prof .up { color: var(--bid); }
+.prof .down { color: var(--ask); }
+
+/* At the card's foot whatever the chart beside it makes the row's height. */
+.prof-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+.prof-actions > * { flex: 1 1 0; }
+/* Plain fills rather than the glass. Deposit in the terminal's white, the fill
+   its other primary buttons wear (the colour picker's OK, the leverage
+   dialog's Done), Withdraw in a neutral grey so the way in is the one that
+   stands out. */
+.prof-cash {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font: 600 14px var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.prof-cash:focus-visible { outline: 1px solid var(--bright); outline-offset: 2px; }
+.prof-deposit { background: var(--accent); color: var(--accentText); }
+.prof-deposit:hover { background: #fff; }
+.prof-withdraw { background: var(--panel2); border-color: var(--line); color: var(--bright); }
+.prof-withdraw:hover { background: #2a313c; }
+
+.prof-pnl-figure {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.prof-pnl-figure .num {
+  font: 600 36px/1.1 var(--font);
+  letter-spacing: -0.01em;
+  color: var(--bright);
+}
+
+/* The amount is white; the triangle in front of it carries the colour. Sized
+   off the text it sits in, so one rule serves the figure and the reading. */
+.pnl-trend {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.3em;
+  vertical-align: 0.08em;
+}
+.pnl-trend.up { fill: var(--bid); }
+.pnl-trend.down { fill: var(--ask); }
+.pnl-at { color: var(--bright); }
+
+/* ---- the profit chart ---- */
+
+/* The card body's fixed height, shared by every state, see Profile.jsx. The
+   chart takes what the figure above it leaves rather than a height of its own. */
+.prof-pnl-body {
+  display: flex;
+  flex-direction: column;
+  height: 256px;
+}
+
+/* The period, and the button that puts the card on the whole screen, at the
+   head's right. */
+.prof-pnl-tools { display: flex; align-items: center; gap: 12px; }
+
+/* The percentage line keeps its height while a reading takes the headline, so
+   the chart under it does not move. */
+.prof-sub.hold { visibility: hidden; }
+
+/* A line over time with its axes, see TimeChart.jsx: dollars up the right
+   side and the time along the foot, a line across the plot at each mark. It
+   takes what the figures above it leave of the card. */
+.tc-chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  grid-template-rows: minmax(0, 1fr) 22px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 12px;
+}
+.tc-plot {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 0;
+  cursor: crosshair;
+}
+.tc-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tc-grid { stroke: var(--line); stroke-width: 1; }
+.tc-y,
+.tc-x { position: relative; }
+.tc-y { grid-column: 2; grid-row: 1; }
+.tc-x { grid-column: 1; grid-row: 2; }
+.tc-y span,
+.tc-x span {
+  position: absolute;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--dim);
+}
+.tc-y span { left: 10px; transform: translateY(-50%); }
+.tc-x span { top: 6px; transform: translateX(-50%); }
+
+/* Straight from one reading to the next with a sharp corner at each, so
+   every turn is where a reading is rather than rounded off between two. */
+.tc-chart .pnl-line { stroke-linejoin: miter; stroke-width: 1.5; }
+
+/* The square button in a card's head that puts it on the whole screen. */
+.chart-full {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+}
+.chart-full:hover { color: var(--bright); background: var(--panel2); }
+.chart-full:focus-visible { outline: 1px solid var(--bright); outline-offset: 2px; }
+
+/* On the whole screen, the browser's own or laid over the window where the
+   browser will not grant one: the chart takes every pixel the figures leave. */
+.prof-pnl.full {
+  padding: 28px 36px;
+  border: 0;
+  border-radius: 0;
+}
+.prof-pnl.full:not(:fullscreen) {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+.prof-pnl.full .prof-pnl-body { flex: 1 1 auto; height: auto; min-height: 0; }
+.prof-pnl.full .prof-pnl-figure .num { font-size: 44px; }
+
+/* In the open position's purple rather than the candles' green and red. The
+   figure above the plot already says gain or loss by its sign and colour, and
+   a line that flipped colour on where it ended was a second answer to the same
+   question. */
+.pnl-line { fill: none; stroke: var(--entryFilled); stroke-width: 2; stroke-linejoin: round; }
+
+/* A wash of the line's colour down to zero, faint enough to stay behind the
+   line rather than become a second shape. */
+.pnl-area { fill: var(--entryFilled); stroke: none; opacity: 0.12; }
+
+.pnl-zero { stroke: var(--edge); stroke-width: 1; stroke-dasharray: 3 4; }
+.pnl-cursor { stroke: var(--dim); stroke-width: 1; }
+
+.pnl-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  border: 2px solid var(--panel);
+  background: var(--entryFilled);
+  pointer-events: none;
+}
+
+.pnl-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  font-size: 13px;
+}
+.prof-error { color: var(--alarm); }
+
+/* ---- the calendar ---- */
+
+.prof-cal,
+.prof-recap { margin-top: 16px; }
+
+/* The period's total at the end of its PeriodNav row. */
+.cal-sum { margin-left: auto; font: 700 16px/1 var(--font); color: var(--bright); }
+.cal-sum.dim { color: var(--dim); }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.cal-wd { padding: 0 6px 4px; font-size: 11px; }
+
+/* A day: its date in the corner and the figure under it, on the same dark
+   green and red the Realized PnL column's pills use. */
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--panel2);
+  box-sizing: border-box;
+}
+.cal-day.none { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+/* The neighbouring months' days hold the weeks in shape and nothing else, so
+   their squares are left blank: a month starting on a Sunday has an empty row
+   up to it. */
+.cal-day.out { visibility: hidden; }
+/* Days still to come keep the dim date; the ones already lived read lighter. */
+.cal-day.future .cal-date { color: var(--dim); }
+
+/* Each day is a button that shows its trades below. The button's own chrome
+   is the cell above; this only takes away what a <button> brings. */
+button.cal-day {
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+button.cal-day:disabled { cursor: default; }
+button.cal-day:not(:disabled):hover { filter: brightness(1.25); }
+button.cal-day:focus-visible { outline: 1px solid var(--dim); outline-offset: 1px; }
+
+/* The day whose trades the history is showing: a thick white edge. */
+.cal-day.picked,
+.cal-grid.small .cal-day.picked { box-shadow: inset 0 0 0 2px var(--bright); }
+.cal-day.up { background: color-mix(in srgb, var(--bid) 18%, var(--panel)); }
+.cal-day.down { background: color-mix(in srgb, var(--ask) 18%, var(--panel)); }
+.cal-date { font-size: 11px; color: var(--text); }
+.cal-v { font-size: 13px; font-weight: 600; color: var(--text); }
+
+/* Every green and red in the calendar, the day figures and the totals over
+   them: dark grounds, writing in the full colour with only a touch of white,
+   so it reads as green or red rather than as white with a tint. */
+.prof-cal .up:not(.cal-day),
+.cal-day.up .cal-v { color: color-mix(in srgb, var(--bid) 85%, white); }
+.prof-cal .down:not(.cal-day),
+.cal-day.down .cal-v { color: color-mix(in srgb, var(--ask) 85%, white); }
+
+/* The year: twelve small months, each its total and a square per day. */
+.cal-year {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+@media (max-width: 900px) { .cal-year { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .cal-year { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cal-mini-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.cal-grid.small { gap: 3px; }
+.cal-grid.small .cal-day { min-height: 0; aspect-ratio: 1; padding: 0; border-radius: 2px; }
+/* With no figure in them the squares are only their colour, so it is laid on
+   far stronger than behind a written day, or a gain reads as an empty cell. */
+.cal-grid.small .cal-day.up { background: color-mix(in srgb, var(--bid) 65%, var(--panel)); }
+.cal-grid.small .cal-day.down { background: color-mix(in srgb, var(--ask) 65%, var(--panel)); }
+
+/* The picked day, or the period on show, summed up under the squares, see
+   Recap.jsx. Pairs of panels, each group of figures drawn rather than
+   listed: a ring, split bars, mirrored bars, a gauge, a form line, a spread
+   strip and two charts. The first pair sits on a lit band with the largest
+   figures, so the eye starts there. Green and red mark wins and losses
+   where they are drawn; the purple is for what is neither. Every part at
+   one height whatever it holds, so stepping to another month never moves
+   the page. */
+.recap {
+  /* The ink for figures inside a panel: a step below the white of the
+     panel titles, so a title reads first and its figures as what sits under
+     it. The large figure in the middle of a chart takes --text, a little
+     lighter, as the one figure in its panel meant to be seen first. */
+  --rc-ink: color-mix(in srgb, var(--text) 80%, var(--dim));
+  --rc-gain-text: color-mix(in srgb, var(--bid) 85%, white);
+  --rc-loss-text: color-mix(in srgb, var(--ask) 85%, white);
+  /* No frame of its own, and out to the card's edges and foot: its panels
+     draw their own lines and keep their own padding, and inset by the card's
+     as well every section sat in a box inside a box. A line under the month. */
+  margin: 4px -16px -16px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+}
+.recap .dim { color: var(--dim); }
+.recap .num.up { color: var(--rc-gain-text); }
+.recap .num.down { color: var(--rc-loss-text); }
+
+/* Every section open or every one folded, at the right of the recap's
+   heading, where the calendar has its views. */
+.recap-all {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  font: 500 12px/1 var(--font);
+  color: var(--dim);
+  cursor: pointer;
+}
+.recap-all:hover { color: var(--bright); background: var(--panel2); }
+.recap-all:focus-visible { outline: 1px solid var(--bright); outline-offset: 2px; }
+/* Anything to say about the month, at the end of its PeriodNav row. */
+.recap-note {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* One figure: a name, the figure, a line under it. */
+.recap-cell { min-width: 0; }
+.recap-cell.end { text-align: right; }
+.recap-cell dt {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--dim);
+}
+.recap-cell dd {
+  margin: 6px 0 0;
+  overflow: hidden;
+  font: 500 16px/1.1 var(--font);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--rc-ink);
+}
+.recap-sub,
+.recap-cell dd.recap-sub {
+  margin-top: 4px;
+  overflow: hidden;
+  font: 500 11px/1.3 var(--font);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--dim);
+}
+
+/* ---- the panels ---- */
+
+.rc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1px;
+  background: var(--line);
+}
+.rc-row + .rc-row { border-top: 1px solid var(--line); }
+.rc-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 24px;
+  background: var(--panel);
+}
+/* The first pair, lit a step above the rest, so it is read first. */
+.rc-answer .rc-panel { background: color-mix(in srgb, var(--panel2) 35%, var(--panel)); }
+.rc-h {
+  margin: 0;
+  font: 600 15px/1.2 var(--font);
+  color: var(--bright);
+}
+.rc-row.one { grid-template-columns: minmax(0, 1fr); }
+
+/* ---- the sections ---- */
+
+/* Every part of the recap folds under a header the width of the section: a
+   chevron and the part's name, nothing from inside it. Open, the header is a
+   thin label over its panels. */
+.rc-sec + .rc-sec { border-top: 1px solid var(--line); }
+.rc-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  background: color-mix(in srgb, var(--panel2) 22%, var(--panel));
+  font: inherit;
+  text-align: left;
+  color: var(--dim);
+  cursor: pointer;
+}
+.rc-sec-head:hover { background: color-mix(in srgb, var(--panel2) 45%, var(--panel)); }
+.rc-sec-head:hover .rc-sec-title,
+.rc-sec-head:hover .rc-sec-chev { color: var(--bright); }
+.rc-sec-head:focus-visible { outline: 1px solid var(--bright); outline-offset: -1px; }
+.rc-sec.open .rc-sec-head { border-bottom: 1px solid var(--line); }
+.rc-sec-chev {
+  flex: 0 0 auto;
+  color: var(--dim);
+  transform: rotate(-90deg);
+  transition: transform 0.15s ease;
+}
+.rc-sec.open .rc-sec-chev { transform: none; }
+.rc-sec-title {
+  flex: 0 0 auto;
+  font: 600 12px/1 var(--font);
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+@media (prefers-reduced-motion: reduce) { .rc-sec-chev { transition: none; } }
+
+
+/* The lesser figures along a panel's foot, over a rule. */
+.rc-foot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin: auto 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.rc-foot.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rc-panel > * + .rc-foot { margin-top: 18px; }
+.rc-pair {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 10px 0 0;
+}
+.rc-pair .recap-cell dd:not(.recap-sub) { font-size: 15px; }
+
+/* ---- the net ---- */
+
+.rc-net-v {
+  margin: 12px 0 4px;
+  font: 700 40px/1.05 var(--font);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--bright);
+}
+
+/* Two amounts against each other, one bar split where they meet. */
+.rc-split {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin-top: 18px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--panel2);
+}
+.rc-split i { display: block; min-width: 3px; }
+.rc-split i.up { background: var(--bid); }
+.rc-split i.down { background: var(--ask); }
+
+/* ---- the ring ---- */
+
+.rc-win-body {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 32px;
+  margin-top: 14px;
+}
+.rc-ring {
+  position: relative;
+  flex: 0 0 auto;
+  width: 168px;
+  height: 168px;
+}
+.rc-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+.rc-ring circle { fill: none; stroke-width: 10; }
+.rc-ring circle.track { stroke: var(--panel2); }
+.rc-ring circle.up { stroke: var(--bid); }
+.rc-ring circle.down { stroke: var(--ask); }
+.rc-ring circle.even { stroke: var(--dim); }
+.rc-ring-mid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  text-align: center;
+}
+.rc-ring-mid .recap-cell dd:not(.recap-sub) { margin-top: 4px; font-size: 28px; font-weight: 600; color: var(--text); }
+.rc-win-side { flex: 1 1 auto; min-width: 0; }
+.rc-legend {
+  display: grid;
+  gap: 11px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--dim);
+}
+.rc-legend li { display: flex; align-items: center; gap: 10px; }
+.rc-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.rc-legend i.up { background: var(--bid); }
+.rc-legend i.down { background: var(--ask); }
+.rc-legend i.even { background: var(--dim); }
+.rc-legend b { margin-left: auto; font-weight: 500; color: var(--rc-ink); }
+
+/* ---- wins against losses ---- */
+
+.rc-vs-key {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 4px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.rc-vs-key span { display: flex; align-items: center; gap: 6px; }
+.rc-vs-key i { width: 8px; height: 8px; border-radius: 2px; }
+.rc-vs-key i.up { background: var(--bid); }
+.rc-vs-key i.down { background: var(--ask); }
+.rc-vs { margin: 0; padding: 0; list-style: none; }
+.rc-vs-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 70px minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+}
+.rc-vs-v {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+  font: 500 13px/1 var(--font);
+  white-space: nowrap;
+  color: var(--rc-ink);
+}
+.rc-vs-v.end { align-items: flex-end; }
+.rc-vs-v small { font-size: 10px; font-weight: 500; color: var(--dim); }
+.rc-vs-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel2) 60%, transparent);
+}
+.rc-vs-bar.left { justify-content: flex-end; }
+.rc-vs-bar i { display: block; min-width: 3px; }
+.rc-vs-bar i.up { background: var(--bid); border-radius: 0 4px 4px 0; }
+.rc-vs-bar i.down { background: var(--ask); border-radius: 4px 0 0 4px; }
+.rc-vs-label { font-size: 12px; font-weight: 500; text-align: center; color: var(--dim); }
+
+/* ---- one figure set large, with its name over it ---- */
+
+.rc-big { margin: 10px 0 18px; }
+.rc-big .recap-cell dd:not(.recap-sub) { font-size: 28px; font-weight: 600; color: var(--text); }
+/* The figures along the panel's foot line up with the ones beside it. */
+.rc-panel > .rc-big + .rc-foot { margin-top: auto; }
+
+/* ---- capital: put in and got back, two bars on one scale ---- */
+
+.rc-money {
+  display: grid;
+  gap: 16px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rc-money-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: end;
+}
+.rc-money-label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; font-weight: 500; }
+.rc-money-label small { font-size: 11px; font-weight: 400; }
+.rc-money-row b { font-size: 15px; font-weight: 600; }
+.rc-money-track {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--panel2);
+  overflow: hidden;
+}
+.rc-money-track i { display: block; height: 100%; border-radius: 5px; }
+.rc-money-track i.in { background: var(--dim); }
+.rc-money-track i.back { background: var(--entryFilled); }
+.rc-money-say { margin: 16px 0 0; font-size: 12px; }
+.rc-money-say b { color: var(--text); font-weight: 600; }
+
+/* ---- the win rate against the one that breaks even ---- */
+
+.rc-be { margin: 28px 0 0; }
+.rc-be-plot { position: relative; height: 24px; }
+.rc-be-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--panel2);
+  overflow: hidden;
+}
+.rc-be-track i { display: block; height: 100%; border-radius: 4px; background: var(--entryFilled); }
+.rc-be-mark {
+  position: absolute;
+  top: 2px;
+  width: 2px;
+  height: 20px;
+  margin-left: -1px;
+  background: var(--bright);
+}
+.rc-be-label {
+  position: absolute;
+  top: -18px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rc-be-scale { display: flex; justify-content: space-between; margin: 4px 0 0; font-size: 10px; }
+.rc-be-say { margin: 14px 0 0; font-size: 12px; line-height: 1.5; }
+.rc-be-say b { color: var(--text); font-weight: 600; }
+
+/* ---- form and streaks ---- */
+
+.rc-form-wrap { margin-top: 14px; }
+.rc-form {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  grid-auto-rows: 24px;
+  align-items: stretch;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rc-form li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border-radius: 4px;
+  font: 700 11px/1 var(--font);
+  color: var(--bg);
+}
+.rc-form li.up { background: var(--bid); }
+.rc-form li.down { background: var(--ask); }
+.rc-form li.even { background: var(--dim); }
+/* A place not yet filled: only a faint ground, so the row reads as its
+   positions rather than as a grid of boxes. */
+.rc-form li.none { background: color-mix(in srgb, var(--panel2) 45%, transparent); }
+.rc-form-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 10px;
+}
+.rc-streaks {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  margin-top: 18px;
+}
+.rc-streak-now { margin: 0; }
+.rc-streak-now .recap-cell dd:not(.recap-sub) { font-size: 22px; font-weight: 600; }
+.rc-streak-now.up .recap-cell dd:not(.recap-sub) { color: var(--rc-gain-text); }
+.rc-streak-now.down .recap-cell dd:not(.recap-sub) { color: var(--rc-loss-text); }
+.rc-streak-bars { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.rc-sbar {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.rc-sbar-label { color: var(--dim); white-space: nowrap; }
+.rc-sbar-track {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel2) 60%, transparent);
+}
+.rc-sbar-track i { display: block; border-radius: 4px; }
+.rc-sbar-track i.up { background: var(--bid); }
+.rc-sbar-track i.down { background: var(--ask); }
+.rc-sbar b { font-weight: 500; text-align: right; color: var(--rc-ink); }
+
+/* ---- size ---- */
+
+/* The smallest, median, average and largest size, in a row. */
+.rc-spread { margin-top: 14px; }
+.rc-spread-key {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 8px;
+}
+.rc-spread-key .recap-cell dd:not(.recap-sub) { font-size: 14px; }
+
+/* The four sizes, a row each: the name and what it holds, what it made as a
+   bar from a zero all four share down the middle, and the figures. */
+.rc-tiers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.rc-tier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 92px;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+}
+.rc-tier + .rc-tier { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.rc-tier-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.rc-tier-name > span:last-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rc-tier-name b { font: 500 13px/1 var(--font); color: var(--rc-ink); }
+.rc-tier-name .dim { overflow: hidden; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+/* Four steps rising, as many lit as the tier is large. */
+.rc-tier-rank { flex: 0 0 auto; width: 18px; height: 18px; overflow: visible; }
+.rc-tier-rank path { fill: none; stroke: color-mix(in srgb, var(--dim) 30%, transparent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rc-tier-rank path.on { stroke: var(--text); }
+.rc-tier-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel2) 60%, transparent);
+}
+.rc-tier-bar::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 50%;
+  width: 1px;
+  background: var(--edge);
+}
+.rc-tier-bar i { position: absolute; top: 0; bottom: 0; min-width: 2px; }
+.rc-tier-bar i.up { background: var(--bid); border-radius: 0 4px 4px 0; }
+.rc-tier-bar i.down { background: var(--ask); border-radius: 4px 0 0 4px; }
+.rc-tier-fig { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.rc-tier-pnl { font: 500 13px/1 var(--font); color: var(--rc-ink); }
+.rc-tier-roi { font: 500 11px/1 var(--font); color: var(--dim); }
+
+/* ---- the weekdays ---- */
+
+.rc-week-chart {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 200px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rc-week-chart li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.rc-week-v {
+  max-width: 100%;
+  height: 11px;
+  overflow: hidden;
+  font: 500 11px/1 var(--font);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--rc-ink);
+}
+.rc-week-track {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 32px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel2) 60%, transparent);
+}
+.rc-week-track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  right: -4px;
+  height: 1px;
+  background: var(--edge);
+}
+.rc-week-track i { position: absolute; left: 0; right: 0; min-height: 2px; }
+.rc-week-track i.up { background: var(--bid); border-radius: 4px 4px 0 0; }
+.rc-week-track i.down { background: var(--ask); border-radius: 0 0 4px 4px; }
+.rc-week-name { font-size: 12px; font-weight: 500; color: var(--dim); }
+.rc-week-n { height: 11px; font-size: 10px; }
+
+@media (max-width: 900px) {
+  .rc-row { grid-template-columns: 1fr; }
+}
+
+/* ---- the position history ---- */
+
+.prof-history {
+  margin-top: 16px;
+  padding: 16px 0 0;
+  overflow: hidden;
+}
+.prof-history .prof-h { padding: 0 10px; }
+
+/* The blotter's list grows to fill the panel under the chart; here it is as
+   tall as its rows, but never less than about six of them. A day with no
+   positions closed, picked on the calendar, otherwise shrank the card to a strip, and the
+   page jumped under the pointer each time a day was picked. The empty message
+   sits in the middle of that space. */
+.prof-history .hist-list { flex: none; min-height: 440px; box-sizing: border-box; }
+.prof-history .empty-state { min-height: 400px; }
+
+/* The page while it is still reading the account. Each bar stands where its
+   figure will be and at its height, so the page fills in rather than moves. */
+.prof-skel-bal { width: 46%; height: 38px; margin-top: 18px; }
+.prof-skel-line { width: 34%; height: 14px; margin-top: 8px; }
+.prof-skel-avail { width: 52%; margin-top: 18px; }
+.prof-skel-btn { height: 52px; border-radius: 4px; }
+.prof-skel-pnl { width: 30%; margin-top: 14px; }
+.prof-skel-chart { flex: 1; margin-top: 18px; }
+.prof-skel-ranges { width: 172px; height: 26px; }
+.prof-skel-calbar { width: 220px; height: 24px; margin: 14px 0 12px; }
+.prof-skel-day { min-height: 64px; border-radius: 4px; }
+.prof-skel-list { margin-top: 14px; }
+
+.prof-out {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.prof-out p { margin: 0; }
+.prof-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+

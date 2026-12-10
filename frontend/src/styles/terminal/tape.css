@@ -1,0 +1,94 @@
+/* ---------------------------------------------------------------------------
+   Trades
+   ---------------------------------------------------------------------------
+   Every print on one market, newest first, under the widget's pair and the
+   last minute's flow. Buys and sells take --bid and --ask, as the book does:
+   they mean buy and sell, not up and down. The pane, the pair select, the
+   size select and the waiting line are the shared widgets'; this is only what
+   is the trades' own.
+*/
+.wf-tape > .wf-body { overflow: hidden; }
+
+/* The whole column scrolls as one, the pair and the pickers with the rows, as
+   the book's does: the pane is the scroller (widgets/widget-frame.css). */
+.tape-body { padding-bottom: 6px; }
+
+/* The side and the minimum, on a row of their own under the pair, each half
+   of the pair select's width, so the three line up on both edges. */
+.tape-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  padding: 8px 0 6px;
+}
+.tape-controls .pick { min-width: 0; }
+.tape-controls .sel-btn { width: 100%; padding: 6px 8px; }
+
+/* What was bought against what was sold, by value, as one bar the width of
+   the widget, under the pickers and over the columns. */
+.tape-flow { padding: 2px 0 6px; }
+.tape-flow-figs {
+  display: flex;
+  justify-content: space-between;
+  font: 10px/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.tape-flow-figs .dim { font-size: 10px; }
+.tape-flow-figs .buy { color: var(--bid); }
+.tape-flow-figs .sell { color: var(--ask); }
+.tape-flow-bar {
+  height: 3px;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: var(--ask);
+  overflow: hidden;
+}
+.tape-flow-bar i { display: block; height: 100%; background: var(--bid); transition: width 0.3s ease; }
+.tape-flow-bar.idle { background: var(--line); }
+.tape-flow-bar.idle i { background: transparent; }
+
+/* Columns on the rows' own tracks, so each label sits over its figures. */
+.tape-cols,
+.tape-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 58px;
+  gap: 4px;
+}
+.tape-cols {
+  padding: 6px 4px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 10px;
+  color: var(--dim);
+}
+.tape-cols span:not(:first-child) { text-align: right; }
+
+/* The size heading, and its unit, which is the button that turns the column
+   from dollars to the coin and back. The box is the small select's
+   (widgets/select.css); this only keeps it to the heading's line. */
+.tape-size-head { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.tape-unit.sel-btn.sel-sm { padding: 2px 5px; margin: -3px 0; }
+
+.tape-list { flex: 0 0 auto; padding-top: 2px; }
+/* The shared empty state, given room of its own: the list has no height to
+   centre it in, it is as tall as its rows. */
+.tape-empty { height: auto; padding: 48px 16px; }
+
+/* A print's side is its row's colour, a wash of --bid or --ask behind the
+   whole row, and its price in the same colour. A hairline between rows keeps
+   a run of buys from reading as one block. */
+.tape-row {
+  margin-bottom: 1px;
+  padding: 1px 4px;
+  font: 11px/1.55 var(--font);
+  font-variant-numeric: tabular-nums;
+  border-radius: 2px;
+}
+.tape-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tape-qty, .tape-at { text-align: right; }
+.tape-qty { color: var(--text); }
+.tape-at { color: var(--dim); }
+.tape-row.buy { background: color-mix(in srgb, var(--bid) 16%, transparent); }
+.tape-row.sell { background: color-mix(in srgb, var(--ask) 16%, transparent); }
+.tape-row.buy .tape-px { color: var(--bid); }
+.tape-row.sell .tape-px { color: var(--ask); }
+

@@ -1,0 +1,42 @@
+/* ---------------------------------------------------------------------------
+   A row of tabs on a rule, see shared/ui/Tabs.jsx
+   ---------------------------------------------------------------------------
+   The blotter's heading and the ticket's order type.
+
+   Marked the way a tab is marked: a rule under the one being read, sitting on
+   the row's own edge. A filled pill said the same thing louder, and this row
+   is a label for what is under it rather than a control pressed twice.
+*/
+.tabs {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The air around the word is what gives a tab its height; there is no box to
+   do it. The words rather than capitals, at the weight of a section heading. */
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 4px 13px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+  font: 600 13px/1 var(--font);
+  white-space: nowrap;
+}
+
+/* The gap between two tabs is dead space, so the padding above is kept tight
+   and the separation is done here instead. */
+.tab + .tab { margin-left: 14px; }
+
+.tab:hover { color: var(--text); }
+
+.tab.on {
+  border-bottom-color: var(--bright);
+  color: var(--bright);
+}

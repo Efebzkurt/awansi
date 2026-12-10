@@ -1,0 +1,180 @@
+/* The same fact in the chart header: the rate, and the time to the charge.
+   Beside the price because it is read in the same glance as it. */
+/* What is true about this market besides its price, to the right of it: each
+   one a label over a figure, which is how every column in this terminal is
+   set. */
+/* Never wider than what is left of the head. The timeframes to the right of
+   these are controls and keep their size; this is a readout and gives way. */
+/* Never wider than what is left of the head, and pressable: it opens the note
+   that says what funding is. A button with no chrome, because the readout is
+   the target and a box round it would make a control out of a fact. */
+.pane-facts {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 22px;
+  margin-left: 16px;
+  padding: 2px 4px;
+  /* The padding is room round the focus ring, not height for the head. With
+     it the readout was the head's tallest child, 2.5px over the title, and
+     it is hidden on a narrow pane: opening the ticket narrowed the
+     chart, the readout went, the head shrank, and the centred name moved up
+     a pixel. Taken back here so the head is the same height either way. */
+  margin-block: -2px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  /* A button takes the operating system's control font unless it is told not
+     to, which is what turned this readout into a different typeface the moment
+     it became pressable. */
+  color: inherit;
+  font: inherit;
+  cursor: help;
+  text-align: left;
+}
+/* No hover state on purpose. The pointer turning to a question mark is the
+   whole invitation this readout needs; a panel lighting up under it made a
+   control out of three figures that are read far more often than they are
+   pressed. */
+
+/* The note itself, and the sheet that catches the click dismissing it. Anchored
+   under the head rather than centred: it explains something on this pane, and a
+   dialog in the middle of the screen would be a bigger interruption than the
+   question deserves. */
+.pane-explain-back { position: fixed; inset: 0; z-index: 45; }
+
+.pane-explain {
+  position: fixed;
+  z-index: 46;
+  width: min(360px, 80vw);
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: var(--glass-panel-lift);
+  color: var(--text);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.pane-explain h3 {
+  margin: 0 0 8px;
+  color: var(--bright);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pane-explain p { margin: 0 0 10px; }
+.pane-explain ul { margin: 0 0 10px; padding-left: 16px; }
+.pane-explain li { margin: 2px 0; }
+.pane-explain b { font-weight: 600; }
+
+/* The arithmetic, set apart from the prose that leads to it. */
+.pane-explain-sum {
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--bright);
+  font-variant-numeric: tabular-nums;
+}
+
+
+.pane-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.pane-fact em { font-style: normal; }
+
+/* Sentence case, not the label caps the blotter uses. These sit beside a
+   symbol and a price at the top of a chart rather than over a column of
+   figures, and a row of shouted headings up there competes with the market
+   name, which is the one word on this bar that should be loudest. */
+.pane-fact-t {
+  color: var(--dim);
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+}
+
+.pane-fact-v { display: flex; align-items: baseline; gap: 6px; font-size: 11px; }
+/* The same slash the heading uses, and as quiet as the heading: it is
+   punctuation between two figures, not a third one. */
+.pane-fact-sep { color: var(--line); }
+.pane-fact-v b { font-weight: 500; color: var(--text); }
+/* The countdown, in the same white as the rate beside it. It was dimmed as a
+   second-half figure, like the pnl percentage, but this one is half of the
+   answer rather than a gloss on it: a rate without the time to the charge is a
+   number with no deadline attached. */
+.pane-fact-v i { color: var(--text); font-style: normal; font-size: 10.5px; }
+
+/* What the perpetual costs to hold, over when it is next charged. Two lines in
+   the space of one figure, because the rate is meaningless without the clock
+   beside it: the same 0.01% is nothing tomorrow and a decision in six minutes. */
+.pos-fund {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.pos-fund em { font-style: normal; }
+
+/* The countdown. Dimmer than the rate: it is the same fact's second half, the
+   way the pnl carries its percentage. */
+.pos-fund-in { color: var(--dim); font-size: 10px; }
+
+/* The share the two words beside it will take off.
+   A field, so it is legible as something to type in rather than something to
+   read, the terminal's own field, in the ground the ticket's inputs use, and
+   wide enough for three digits and no wider. */
+.pos-share {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.pos-pct-in {
+  width: 34px;
+  padding: 3px 4px;
+  font-size: 10px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+
+/* Outside the box, because it is a unit and not part of what is typed. */
+.pos-pct-sign { color: var(--dim); font-style: normal; font-size: 9px; }
+
+/* Words, not chips. Two outlined buttons at the end of a row of figures read as
+   two more fields, boxes are what this panel draws around data, and they
+   were the heaviest thing on a row whose loudest fact is meant to be the pnl.
+   Set as text in the label register, they are quiet until the row is under the
+   pointer, which is the only time anybody is closing anything. */
+.ord-close {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  font: 10px/1 var(--font);
+}
+/* Neutral under the pointer. A limit is a resting order like any other and the
+   position is still on after it: nothing here has happened yet. */
+.ord-close:hover { color: var(--bright); }
+/* Both exits light the same way. Market wore the exit red under the pointer,
+   which made the safer-looking word the one that was harder to read: the two
+   are a pair of answers to one question, and a colour on one of them argues
+   with the other rather than describing it. What market does that limit does
+   not is said in its tip, which is where a difference between two buttons
+   belongs. */
+
+.ord-close:disabled { opacity: 0.4; cursor: default; }
+

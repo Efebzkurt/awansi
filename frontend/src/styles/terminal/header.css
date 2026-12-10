@@ -1,0 +1,67 @@
+/* Header --------------------------------------------------------------- */
+.hd-left, .hd-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hd-right { justify-self: end; }
+
+.sym { font-weight: 600; letter-spacing: 0.02em; }
+.venue { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+.px {
+  font: 500 15px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  color: var(--bright);
+}
+
+.tfs { display: flex; gap: 4px; justify-content: center; }
+
+
+/* Why an order cannot be sent, in the ticket, where the button is. */
+.tk-warn {
+  color: var(--alarm);
+  margin-top: 6px;
+}
+
+/* The ticket, with no exchange connected.
+   A sentence under a working panel reads as a footnote, and the controls above
+   it still look like controls, so the panel goes out of focus instead and the
+   sentence stands on it. What is behind the veil is legible enough to be
+   recognisably the ticket and not legible enough to be read, which is the whole
+   message: this is yours once an exchange is connected.
+
+   `overflow: hidden` because a blur spreads past the box it is in, and the rail
+   has a book directly above this. */
+.tk-gate { position: relative; }
+.tk-gate.locked { overflow: hidden; }
+
+.tk-gate.locked .tk-gate-body {
+  filter: blur(3.5px);
+  opacity: 0.45;
+  /* Belt and braces with the `disabled` the controls already carry: nothing
+     under the veil can be clicked or dragged. */
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Centred over the whole gated area rather than pinned to its top, so the words
+   land on the middle of what they are covering. Transparent to the mouse, there
+   is nothing to press here, and the veil should not eat a click meant for the
+   panel once it is unlocked. */
+.tk-veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  pointer-events: none;
+}
+
+/* The way out, which every one of them has. The veil itself takes no clicks,
+   it sits over the controls it is explaining, so this takes them back for the
+   width of the button. Filled rather than outlined, because it is the only
+   thing on an otherwise dimmed panel and it is what the reader came to do. */
+.tk-veil-cta { pointer-events: auto; }
+

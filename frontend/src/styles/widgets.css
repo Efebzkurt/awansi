@@ -1,0 +1,25 @@
+/* The shared widgets' styles, one file per widget in widgets/, for the
+   components in shared/ui.
+
+   Imported straight after the terminal's base, ahead of every feature's
+   stylesheet, so a feature that adjusts a widget (a dialog's width, a menu's
+   position) does it with a class of its own and never has to outweigh these. */
+@import "./widgets/dialog.css";
+@import "./widgets/field.css";
+@import "./widgets/amount-field.css";
+@import "./widgets/hex-field.css";
+@import "./widgets/tabs.css";
+@import "./widgets/check.css";
+@import "./widgets/segmented.css";
+@import "./widgets/period-nav.css";
+@import "./widgets/pop.css";
+@import "./widgets/form.css";
+@import "./widgets/menu.css";
+@import "./widgets/widget-frame.css";
+@import "./widgets/float-panel.css";
+@import "./widgets/select.css";
+@import "./widgets/pair-select.css";
+@import "./widgets/empty-state.css";
+@import "./widgets/stop-track.css";
+@import "./widgets/head-btn.css";
+@import "./widgets/skin.css";

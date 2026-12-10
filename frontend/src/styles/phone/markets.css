@@ -1,0 +1,10 @@
+/* The Markets tab: the watchlist, the width of the screen. */
+
+:root[data-device="phone"] .ph-markets .watch {
+  width: auto !important;
+  height: 100%;
+  border-left: 0;
+}
+:root[data-device="phone"] .ph-markets .wf-tab { padding: 8px 12px; height: auto; min-height: 44px; }
+:root[data-device="phone"] .ph-markets .watch-go { min-height: 48px; }
+:root[data-device="phone"] .ph-markets .wf-tab button { min-width: 34px; min-height: 34px; }

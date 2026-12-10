@@ -1,0 +1,89 @@
+/* The profile on a phone: one column, read top to bottom, with every part
+   laid out for a width of about 360 rather than squeezed from the desk's. All
+   of it hangs off data-device, so none of it reaches the desk. */
+
+:root[data-device="phone"] .app-phone .prof { padding: 12px 10px 32px; }
+:root[data-device="phone"] .app-phone .prof-top { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+:root[data-device="phone"] .app-phone .prof-card { padding: 14px 12px; }
+:root[data-device="phone"] .app-phone .prof-cal,
+:root[data-device="phone"] .app-phone .prof-history { margin-top: 12px; }
+
+/* ---- the calendar ---- */
+
+/* Seven squares across a phone leave about forty pixels each, in the week
+   and the month; the year's small squares keep their own shape. The padding
+   comes in and the figure, written without its cents (see compactUsd),
+   comes down a size so it fits whole rather than cut off. */
+:root[data-device="phone"] .app-phone .cal-grid:not(.small) { gap: 3px; }
+:root[data-device="phone"] .app-phone .cal-wd { padding: 0 0 4px; text-align: center; font-size: 10px; }
+:root[data-device="phone"] .app-phone .cal-grid:not(.small) .cal-day {
+  min-height: 52px;
+  padding: 5px 3px;
+  align-items: center;
+}
+:root[data-device="phone"] .app-phone .cal-date { font-size: 10px; }
+:root[data-device="phone"] .app-phone .cal-v {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+:root[data-device="phone"] .app-phone .period-title { min-width: 0; flex: 1 1 auto; }
+:root[data-device="phone"] .app-phone .cal-year { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---- the recap ---- */
+
+/* Out to the card's edges as on a desk, by the phone card's own padding. */
+:root[data-device="phone"] .app-phone .recap { margin: 14px -12px -14px; }
+:root[data-device="phone"] .app-phone .recap-note { display: none; }
+:root[data-device="phone"] .app-phone .rc-sec-head { padding: 0 12px; height: 44px; }
+:root[data-device="phone"] .app-phone .rc-row { grid-template-columns: minmax(0, 1fr); }
+:root[data-device="phone"] .app-phone .rc-panel { padding: 16px 12px; }
+:root[data-device="phone"] .app-phone .rc-net-v { font-size: 34px; }
+
+/* The profit chart: the dollars in a narrower column. */
+:root[data-device="phone"] .app-phone .tc-chart { grid-template-columns: minmax(0, 1fr) 58px; }
+:root[data-device="phone"] .app-phone .tc-y span { left: 6px; }
+:root[data-device="phone"] .app-phone .prof-pnl.full { padding: 16px 12px; }
+
+/* The win rate: the ring over its legend rather than beside it. */
+:root[data-device="phone"] .app-phone .rc-win-body {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+}
+:root[data-device="phone"] .app-phone .rc-ring { align-self: center; }
+
+/* Three figures to a foot leave each too little; two to a row. */
+:root[data-device="phone"] .app-phone .rc-foot.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* The streaks: the one now over the two longest, each bar given the width. */
+:root[data-device="phone"] .app-phone .rc-streaks { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+:root[data-device="phone"] .app-phone .rc-sbar { grid-template-columns: minmax(0, 1fr) 64px; gap: 6px 10px; }
+:root[data-device="phone"] .app-phone .rc-sbar-label { grid-column: 1 / -1; }
+
+/* The four sizes, two by two. */
+:root[data-device="phone"] .app-phone .rc-spread-key { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+:root[data-device="phone"] .app-phone .rc-spread-key .recap-cell:nth-child(2) { text-align: right; }
+
+/* A size tier: its name and figures on one line, the bar under both. */
+:root[data-device="phone"] .app-phone .rc-tier {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name fig" "bar bar";
+  gap: 8px 12px;
+  height: auto;
+  padding: 10px 0;
+}
+:root[data-device="phone"] .app-phone .rc-tier-name { grid-area: name; }
+:root[data-device="phone"] .app-phone .rc-tier-fig { grid-area: fig; }
+:root[data-device="phone"] .app-phone .rc-tier-bar { grid-area: bar; height: 8px; }
+
+/* The weekdays: closer columns, the figures without their cents. */
+:root[data-device="phone"] .app-phone .rc-week-chart { gap: 4px; min-height: 180px; }
+:root[data-device="phone"] .app-phone .rc-week-v { font-size: 10px; letter-spacing: -0.02em; }
+
+/* ---- the position history ---- */
+
+/* Its rows are fitted to the phone in phone/blotter.css, here and on the
+   Positions tab alike. */

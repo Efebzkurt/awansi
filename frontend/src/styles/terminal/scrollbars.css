@@ -1,0 +1,36 @@
+/* Scrollbars ------------------------------------------------------------
+   The platform's own are built for documents: wide, light, and with a track that
+   reads as a second panel down the edge of every list here. These are the width
+   of the hairlines the rest of the terminal is drawn with, on no track at all, so
+   a scrollable column looks like a column rather than like a frame.
+
+   Firefox takes the two-property form and nothing else; WebKit and Blink take the
+   pseudo-elements. Both are declared, and a browser that understands neither gets
+   its own, which is the correct fallback. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Inset by its own border rather than sized down, so the thumb is 4px of colour
+   with room either side and the hit area stays the full 10. A 4px-wide bar is
+   easy to read and miserable to grab. */
+::-webkit-scrollbar-thumb {
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background-color: var(--line);
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--dim); }
+
+/* No arrows, and no square where the two bars meet. */
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-corner { background: transparent; }
+

@@ -1,0 +1,14 @@
+/* ---------------------------------------------------------------------------
+   A colour's code, typed, see shared/ui/HexField.jsx
+   ---------------------------------------------------------------------------
+   Under a colour grid and in the picker its plus opens. Small, and in figures
+   of one width, so the six digits sit still as they change. The size around
+   it is the caller's. A code half typed is marked the way any field is,
+   through aria-invalid, see field.css. */
+.hex-field {
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}

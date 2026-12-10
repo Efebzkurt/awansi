@@ -1,0 +1,216 @@
+<title>Awansi Codebase Documentation</title>
+<meta name="claude:search" content="A developer guide to the Awansi codebase, a Go and React trading terminal for Hyperliquid perpetuals that runs on your own computer. It explains why the folders are what they are, traces one order from the button to the exchange, maps the database, and lists the files to read first. Reads like a long technical handbook with code samples and tables.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a field guide. Contents rail on the left at tablet and desktop width, one reading column of about 68ch; at phone width the contents fold into a disclosure above the text. */
+:root {
+  --bg: #f6f8f9;
+  --surface: #ffffff;
+  --fg: #16232b;
+  --muted: #55656f;
+  --rule: #d5dee3;
+  --accent: #007d9c;        /* Go's gopher blue, darkened to read on white */
+  --accent-soft: #e2f3f8;
+  --code-bg: #eef3f5;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171c; --surface: #152027; --fg: #dde7ec; --muted: #93a5af;
+    --rule: #26363f; --accent: #3cc6e8; --accent-soft: #123340; --code-bg: #1a2930;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #152027; --fg: #dde7ec; --muted: #93a5af;
+  --rule: #26363f; --accent: #3cc6e8; --accent-soft: #123340; --code-bg: #1a2930;
+  color-scheme: dark;
+}
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 18px; line-height: 1.62;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+  -webkit-text-size-adjust: 100%;
+}
+.shell {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px;
+  max-width: 1180px; margin: 0 auto; padding-block: 32px 96px;
+}
+@media (min-width: 900px) {
+  .shell { grid-template-columns: 250px minmax(0, 1fr); gap: 56px; }
+}
+
+/* Contents */
+.toc { font-family: var(--font-display); font-size: 15px; line-height: 1.35; min-width: 0; }
+.toc details { border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+.toc summary {
+  cursor: pointer; padding: 12px 16px; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; font-size: 13px; color: var(--muted); list-style: none;
+}
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::after { content: " +"; color: var(--accent); }
+.toc details[open] summary::after { content: " \2212"; }
+.toc ol { list-style: none; margin: 0; padding: 0 16px 14px; display: grid; gap: 2px; }
+.toc li.h3 { padding-left: 14px; font-size: 14px; }
+.toc a {
+  display: block; padding: 5px 8px; border-radius: 6px; color: var(--fg); text-decoration: none;
+}
+.toc li.h3 a { color: var(--muted); }
+.toc a:hover, .toc a:focus-visible { background: var(--accent-soft); color: var(--fg); outline: none; }
+@media (min-width: 900px) {
+  .toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start;
+         max-height: calc(100vh - 48px); overflow-y: auto; }
+  .toc details { border: 0; background: transparent; }
+  .toc summary { padding: 0 8px 10px; cursor: default; pointer-events: none; }
+  .toc summary::after { content: ""; }
+  .toc ol { padding: 0; }
+}
+
+/* Article */
+article { min-width: 0; max-width: 68ch; }
+article > *:first-child { margin-top: 0; }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; scroll-margin-top: 24px; }
+h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; margin: 0 0 16px; }
+h2 {
+  font-size: clamp(26px, 4vw, 32px); font-weight: 700; margin: 72px 0 16px;
+  padding-top: 20px; border-top: 2px solid var(--accent);
+}
+h3 { font-size: 22px; font-weight: 600; margin: 40px 0 10px; }
+h4 { font-size: 18px; font-weight: 600; margin: 28px 0 8px; }
+p, ul, ol { margin: 0 0 16px; }
+ul, ol { padding-left: 1.3em; }
+li { margin-bottom: 6px; }
+li > ul, li > ol { margin-top: 6px; margin-bottom: 0; }
+strong { font-weight: 600; }
+a { color: var(--accent); text-underline-offset: 3px; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 48px 0; }
+
+code {
+  font-family: var(--font-mono); font-size: .82em; background: var(--code-bg);
+  padding: .12em .38em; border-radius: 4px; overflow-wrap: anywhere;
+}
+pre {
+  font-family: var(--font-mono); font-size: 14px; line-height: 1.55;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 14px 16px; overflow-x: auto; margin: 0 0 20px; tab-size: 4;
+}
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+
+.table-wrap { overflow-x: auto; margin: 0 0 24px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+tr:last-child td { border-bottom: 0; }
+th {
+  font-family: var(--font-display); font-weight: 600; font-size: 12.5px;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--code-bg);
+}
+td code { white-space: nowrap; }
+@media (max-width: 600px) { td code { white-space: normal; } }
+
+.lede { color: var(--muted); font-size: 15px; font-family: var(--font-display); margin: 0 0 8px; letter-spacing: .02em; }
+.fallback { white-space: pre-wrap; }
+</style>
+
+<div class="shell">
+  <nav class="toc" aria-label="Contents">
+    <details id="toc-box" open>
+      <summary>Contents</summary>
+      <ol id="toc-list"></ol>
+    </details>
+  </nav>
+  <article id="doc">
+    <p class="lede">How the terminal is built, and where to start reading</p>
+  </article>
+</div>
+
+<script type="text/markdown" id="source">
+{{MARKDOWN}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+(function () {
+  var src = document.getElementById('source').textContent;
+  var doc = document.getElementById('doc');
+  var lede = doc.querySelector('.lede');
+
+  if (!window.marked) {
+    var pre = document.createElement('pre');
+    pre.className = 'fallback';
+    pre.textContent = src;
+    doc.appendChild(pre);
+    return;
+  }
+
+  var holder = document.createElement('div');
+  holder.innerHTML = marked.parse(src, { gfm: true });
+  while (holder.firstChild) doc.appendChild(holder.firstChild);
+
+  // The h1 comes first, the line about it second.
+  var h1 = doc.querySelector('h1');
+  if (h1 && lede) doc.insertBefore(h1, lede);
+
+  // Tables scroll inside their own box at phone width.
+  doc.querySelectorAll('table').forEach(function (t) {
+    var w = document.createElement('div');
+    w.className = 'table-wrap';
+    t.parentNode.insertBefore(w, t);
+    w.appendChild(t);
+  });
+
+  // Ids are bare tokens so a link with #token opens the section.
+  var used = {};
+  function slug(text) {
+    var s = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
+    var base = s, n = 2;
+    while (used[s]) s = base + '-' + n++;
+    used[s] = true;
+    return s;
+  }
+
+  var list = document.getElementById('toc-list');
+  doc.querySelectorAll('h2, h3').forEach(function (h) {
+    h.id = slug(h.textContent);
+    var li = document.createElement('li');
+    li.className = h.tagName.toLowerCase();
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    li.appendChild(a);
+    list.appendChild(li);
+  });
+
+  // The written contents list duplicates the rail; drop it.
+  var firstH2 = doc.querySelector('h2');
+  var node = h1 ? h1.nextElementSibling : null;
+  while (node && node !== firstH2) {
+    var next = node.nextElementSibling;
+    if (node.tagName === 'OL' || (node.tagName === 'P' && /^Contents:?$/.test(node.textContent.trim()))) node.remove();
+    node = next;
+  }
+
+  // Phone width: the contents start folded, and close after a pick.
+  var box = document.getElementById('toc-box');
+  var narrow = window.matchMedia('(max-width: 899px)');
+  function fit() { box.open = !narrow.matches; }
+  fit();
+  if (narrow.addEventListener) narrow.addEventListener('change', fit);
+  list.addEventListener('click', function (e) {
+    if (e.target.tagName === 'A' && narrow.matches) box.open = false;
+  });
+
+  if (location.hash) {
+    var target = document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView();
+  }
+})();
+</script>
+

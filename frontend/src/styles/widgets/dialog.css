@@ -1,0 +1,191 @@
+/* ---------------------------------------------------------------------------
+   The dialog, see shared/ui/Dialog.jsx
+   ---------------------------------------------------------------------------
+   A dialog in the middle of the window, not a panel on an edge. What is in one
+   is a thing you stop to do; the scrim says so, and says the chart is not what
+   your next click is going to hit.
+
+   Loaded before every feature's stylesheet, so a dialog's own class (.cc-dialog,
+   .exch-dialog, .tpsl-dialog) sizes it without having to outweigh this.
+*/
+
+/* Mounted inside a pane, and therefore inside `.grid`, which maps the chart's
+   palette onto --bg and friends. A dialog is the terminal's furniture rather
+   than part of the chart, so it takes the application's ground back, see
+   --ui-* on :root. Everything inside inherits from here, so the names are
+   restated once at the top rather than on each rule inside. */
+.dlg {
+  --bg: var(--ui-bg);
+  --panel: var(--ui-panel);
+  --panel2: var(--ui-panel2);
+  --line: var(--ui-line);
+  --text: var(--ui-text);
+  --dim: var(--ui-dim);
+  --bright: var(--ui-bright);
+  --accent: var(--ui-accent);
+  --accentSoft: var(--ui-accentSoft);
+  --accentEdge: var(--ui-accentEdge);
+  --accentText: var(--ui-accentText);
+}
+
+.dlg {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: min(640px, 100%);
+  /* Where the full 640 would sit if the scrim still centred it, so an unfiltered
+     dialog opens exactly where it always did and filtering takes the height off the
+     bottom. 688 is the 640 plus the scrim's two 24s. Zero on a window too short for
+     that, where the dialog fills the scrim and there is nothing to centre anyway. */
+  margin-top: max(0px, (100vh - 688px) / 2);
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+/* The title on the left, the close cross on the right. */
+.dlg-head { display: flex; align-items: center; justify-content: space-between; }
+/* The title, as a panel's is: as written and bright, not small grey capitals. */
+.dlg-head > .micro { font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--bright); }
+
+/* The market or venue a dialog is about, beside its title. Set as a tag
+ * rather than as more words, so "which market" reads as a fact about the
+ * setting and not as part of its name. */
+.dlg-scope {
+  margin-left: 8px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  vertical-align: 1px;
+}
+
+.dlg-x {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+  font: 20px/1 var(--font);
+}
+.dlg-x:hover { background: var(--panel2); color: var(--bright); }
+
+/* The head's right end when it holds more than the close cross: the
+   dialog's own icons, then the cross, together. */
+.dlg-end { display: flex; align-items: center; gap: 2px; }
+
+/* The order ticket's surface, for the dialogs opened from the ticket and the
+   blotter: narrower, roomier between parts, and its colours set in
+   ticket-surface.css with the ticket's own.
+
+   white-space is set back because of where these are drawn: inside the
+   ticket, which is nowrap for its figures. The dialog inherited it, and the
+   warning at the bottom ran out of the right side on one line. */
+.dlg-ticket {
+  width: min(380px, 100%);
+  max-height: none;
+  margin-top: 0;
+  gap: 20px;
+  padding: 20px;
+  white-space: normal;
+}
+
+/* A line of figures under what they are about: Max Position, Max Allowed, what
+   a level would make. */
+.dlg-note {
+  margin: 0;
+  text-align: left;
+  color: var(--dim);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Under the figure it is about, and quieter than it: this is the sentence you
+   read once and the figure is the number you come back for. Its own rule
+   rather than a modifier on .dlg-note, because that one is a readout with
+   tabular figures, and this is prose. */
+.dlg-warn {
+  margin: -12px 0 0;
+  text-align: left;
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 1.45;
+  opacity: 0.75;
+}
+
+/* A dialog's button: Done, Cancel, Confirm. */
+.dlg-btn {
+  padding: 10px;
+  background: var(--panel2);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  color: var(--bright);
+  font: 600 12px/1 var(--font);
+  cursor: pointer;
+}
+.dlg-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* The one that sends or keeps: Confirm, Done, Save, Set TP / SL Order. Solid
+ * white, so it is the brightest thing on its panel, beside the outlined
+ * Cancel. Its own class rather than the last button in a row, so a panel that
+ * is not a dialog (the chart theme's) can wear it too. */
+:root {
+  --primary-bg: #EAECEF;
+  --primary-hover: #FFFFFF;
+  --primary-text: #0E1117;
+}
+.dlg-btn.dlg-primary {
+  background: var(--primary-bg);
+  border-color: var(--primary-bg);
+  color: var(--primary-text);
+}
+.dlg-btn.dlg-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+/* Cancel and Confirm, side by side and the same width, Confirm on the right
+ * where the eye finishes the row. */
+.dlg-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* A dialog that asks and then confirms: the margin and position mode pickers
+ * and the yes or no before an order.
+ *
+ * Tighter than the leverage dialog's 20px between parts. That one spaces out
+ * a big number, a track and a line of prose; this is a column of cards that
+ * reads as one list, and 20px between two cards splits it into two. */
+.dlg-confirm { gap: 14px; }
+.dlg-confirm .hint,
+.dlg-confirm .form-error { margin: 0; }
+.dlg-confirm .hint { font-size: 11px; line-height: 1.45; }
+.dlg-confirm .dlg-head .dlg-scope { color: var(--text); }
+
+/* Done has never needed a disabled look, it is always pressable. Confirm is
+ * not: with nothing to change it dims and takes no hover. Not while it is
+ * waiting on the venue, when its spinner is what to read. */
+.dlg-confirm .dlg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.dlg-confirm .dlg-btn:disabled:not([aria-busy]),
+.dlg-confirm .dlg-btn:disabled:not([aria-busy]):hover {
+  opacity: 0.4;
+  border-color: var(--edge);
+  cursor: not-allowed;
+}
+.dlg-confirm .dlg-btn[aria-busy] { cursor: progress; }

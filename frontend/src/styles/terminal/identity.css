@@ -1,0 +1,177 @@
+/* ---- account -------------------------------------------------------------
+   The sign-in control and the popover behind it. Sits in .hd-right where the
+   balances will go, so it borrows the header's existing idioms rather than
+   inventing any: .tf for the signed-out button, and the .sc-menu geometry for
+   the popover.
+
+   Nothing here takes --up or --down. Those are the candle colours and the user
+   can theme them to white; an identity panel that changed colour with the chart
+   palette would be the wrong kind of surprise. --alarm is used once, for LIVE,
+   which is exactly what --alarm means everywhere else in this file. */
+
+.acct {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* The account button: the connected wallet's address and its drawn face. */
+
+.acct-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 26px;
+  height: 26px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.acct-btn.on {
+  border-color: var(--accentEdge);
+}
+
+.acct-face {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.acct-face-lg {
+  width: 32px;
+  height: 32px;
+}
+
+
+/* The account menu, in the same materials as the exchanges dialog.
+ *
+ * It stays a menu hung off the avatar rather than becoming a modal: nothing in
+ * it interrupts the desk, and a scrim over a live chart to show somebody their
+ * own email address would be the dialog claiming an importance it does not
+ * have. What it takes is the surface, not the ceremony.
+ *
+ * The same remap, for the same reason: the rows inside ask for --line and
+ * --dim like everything else in this file, and pointing those at the landing
+ * page's values is one edit rather than twenty. */
+.acct-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: 236px;
+
+  --bg: var(--skin-surface);
+  --panel: var(--skin-raise);
+  --panel2: var(--skin-raise2);
+  --line: var(--skin-line);
+  --edge: var(--skin-rule);
+  --text: var(--skin-body);
+  --dim: var(--skin-dim);
+  --bright: var(--skin-fg);
+  --bid: var(--skin-bid);
+  --alarm: var(--skin-ask);
+  --font: var(--skin-text);
+
+  padding: 12px;
+  background: var(--skin-ink);
+  border: 1px solid var(--skin-rule);
+  border-radius: var(--glass-panel-radius);
+  box-shadow: var(--glass-panel-lift);
+  color: var(--skin-body);
+  font-family: var(--skin-text);
+}
+
+.acct-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.acct-id {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  /* The address is the long thing here and it must ellipsis rather than widen
+     the popover: some are very long, and a menu whose width tracks the user's
+     email is a menu that moves. */
+  min-width: 0;
+}
+
+.acct-id strong {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bright);
+}
+
+.acct-id strong,
+.acct-id span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acct-id span {
+  font-size: 11px;
+}
+
+/* The handle is the way to the profile page. Underlined only under the
+   pointer: at rest it is a name, and a name in the menu of the person it
+   belongs to does not need to look like a link to be pressed. */
+.acct-profile {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+}
+.acct-profile:hover .acct-handle,
+.acct-profile:focus-visible .acct-handle {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.acct-profile strong { display: block; }
+
+.acct-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* The crash screen -------------------------------------------------------- */
+/* Plain, centred, and legible on the same ground as everything else. It is the
+   one screen that must not depend on anything the app sets up at runtime. */
+.crash {
+  max-width: 46ch;
+  margin: 12vh auto;
+  padding: 0 24px;
+  color: var(--fg);
+  font: 14px/1.6 var(--font);
+}
+.crash h1 {
+  font: 600 18px/1.3 var(--font);
+  margin: 0 0 12px;
+}
+.crash p { margin: 0 0 10px; }
+.crash pre {
+  margin: 14px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--alarm);
+  font: 12px/1.5 var(--mono, ui-monospace, monospace);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+

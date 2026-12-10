@@ -1,0 +1,23 @@
+/* The build, in the bottom right corner of the window. Unclickable on
+   purpose: it is a label, and the price axis it sits near is a drag target.
+   Fixed, and that is not a preference: the terminal's layout is taller than the
+   viewport, so the app scrolls. Anchored to the panel it lives in, the corner
+   of that panel was five hundred pixels below the fold, a bottom right corner
+   nobody could see. Fixed is the only anchor that means the corner of the
+   screen. */
+.build-tag {
+  position: fixed;
+  right: 8px;
+  bottom: 4px;
+  z-index: 30;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  color: var(--dim);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  user-select: none;
+}
+

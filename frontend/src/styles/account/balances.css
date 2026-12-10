@@ -1,0 +1,83 @@
+/* ---- header balances ------------------------------------------------------ */
+
+.bals {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 10px;
+  border-right: 1px solid var(--line);
+}
+
+.bal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.bal-k {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.bal-v {
+  /* Tabular, non-negotiable: a balance that changes width every tick is a
+     number you cannot read. */
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.bal-total .bal-v {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--bright);
+}
+
+.bal-stale { opacity: 0.55; }
+
+/* The figure and what it becomes on hover, stacked in one cell so the wider of
+   the two sets the width. See Figure in Balance.jsx. */
+.bal-swap { display: grid; }
+.bal-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+.bal-hidden { visibility: hidden; }
+.bal-bad { color: var(--alarm); }
+
+/* The word that stops a figure nobody is refreshing being read as current.
+ *
+ * It used to say "demo" beside a thousand invented in the browser; there is no
+ * such balance any more, and the slot now carries the only remaining reason a
+ * number on this row might not mean what it appears to: the exchange has
+ * stopped talking to us and this is the last thing it said.
+ *
+ * --alarm rather than --dim, unlike the label it replaces. That one named a
+ * balance; this one warns about one. */
+.bal-demo {
+  margin-left: 5px;
+  padding: 0 3px;
+  border: 1px solid var(--alarm);
+  border-radius: 2px;
+  font-size: 10px;
+  color: var(--alarm);
+}
+
+/* Which collateral asset a drawer row is.
+ *
+ * Small and dim, because it is what tells two rows of the same exchange apart
+ * and not a thing anybody reads first. The exchange's name stays the label and
+ * this qualifies it, so the eye goes down the logos and only stops here when
+ * there is more than one row under a logo. */
+.bal-asset {
+  margin-left: 5px;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+

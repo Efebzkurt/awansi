@@ -1,0 +1,360 @@
+/* ---- toasts --------------------------------------------------------------- */
+
+/* Wide enough to be read at a glance from the other side of the chart. These
+   are the only thing on screen that says what an exchange just did, and at the
+   size of the panel labels they were furniture: the eye went past them. They
+   are still bottom right and still out of the way of the ticket, so the width
+   costs nothing except a corner of the watchlist for a few seconds. */
+.toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, calc(100vw - 32px));
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  text-align: left;
+  background: rgba(22, 26, 33, 0.98);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+  color: var(--text);
+  font: 12.5px/1.45 var(--font);
+  cursor: pointer;
+  /* For the line along its foot, see .toast-life. */
+  position: relative;
+  overflow: hidden;
+}
+
+/* How long it has left: a line along the foot that runs out from the right
+   as the toast's time does, so a message half read is known to be going.
+   In the colour of its dot, which is what kind of news it is. Timed in
+   Toasts.jsx from TOAST_MS. */
+.toast-life {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--dim);
+  opacity: 0.7;
+  transform-origin: left center;
+  animation-name: toast-life;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  pointer-events: none;
+}
+@keyframes toast-life {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.toast-ok .toast-life,
+.toast-buy .toast-life { background: var(--bid); }
+.toast-sell .toast-life { background: var(--ask); }
+.toast-working .toast-life { background: var(--warn, #F0A020); }
+.toast-error .toast-life { background: var(--alarm); }
+.toast-note .toast-life { background: var(--accent, var(--bright)); }
+
+.toast-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex: 0 0 auto;
+  background: var(--dim);
+}
+
+.toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.toast-body strong { color: var(--bright); font-weight: 500; font-size: 13px; }
+.toast-detail { color: var(--dim); word-break: break-word; }
+
+.toast-ok .toast-dot { background: var(--bid); }
+.toast-buy .toast-dot { background: var(--bid); }
+.toast-sell .toast-dot { background: var(--ask); }
+.toast-working .toast-dot { background: var(--warn, #F0A020); }
+
+.toast-error { border-color: var(--alarm); }
+.toast-error .toast-dot { background: var(--alarm); }
+.toast-error .toast-body strong { color: var(--alarm); }
+
+/* The ones with something to do about them. No alarm colour anywhere: the
+   sentence is an errand, and what it is really made of is the button. */
+.toast-doing { cursor: default; padding-right: 8px; }
+.toast-note .toast-dot { background: var(--accent, var(--bright)); }
+
+.toast-act {
+  margin-top: 9px;
+  align-self: flex-start;
+  padding: 7px 16px;
+  font-size: 12px;
+}
+
+.toast-x {
+  margin-left: auto;
+  padding: 2px 5px;
+  background: none;
+  border: 0;
+  color: var(--dim);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toast-x:hover { color: var(--bright); }
+
+@media (max-width: 1400px) {
+  .bals { gap: 10px; }
+}
+
+
+/* The ticket sits at the natural end of the rail and is reached by scrolling.
+ *
+ * It was briefly pinned to the bottom with position:sticky. That kept it in
+ * view but cost the ladder a third of its height permanently, and a control
+ * strip that never moves reads as chrome bolted onto the window rather than
+ * part of the column it belongs to. The rail already scrolls; scrolling is the
+ * ordinary way to reach the end of a column. */
+.side .tk-size { margin-top: 8px; padding-top: 8px; }
+/* What the USDT size buys, in the base asset. Quiet: it is a consequence of
+   the number above rather than something to set, but it is the figure the
+   venue actually receives, so it is not hidden either. */
+.tk-base {
+  min-height: 14px;
+  margin-top: 2px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* The balance strip, opened.
+   Shut, it is two figures: the exchange the next order spends and the total.
+   Open, every wallet drops into a menu under the header, anchored to the strip's
+   right edge like the account menu beside it. It used to unroll inline, which
+   shoved the exchange button and everything left of it sideways.
+
+   The switch is the boxed select (widgets/select.css) holding the mark of
+   the exchange being traded; this sets its size in the header. */
+.bal-more {
+  height: 24px;
+  padding: 0 6px 0 5px;
+}
+.bal-more .pick-caret { transition: transform 160ms ease; }
+.bal-more.on .pick-caret { transform: rotate(180deg); }
+
+.bal-mark {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+.bal-mark-letter {
+  display: grid;
+  place-items: center;
+  background: var(--edge);
+  color: var(--bright);
+  font: 600 8px/1 var(--font);
+}
+
+.bals { position: relative; }
+
+/* Terminal chrome, not the landing glass: the panel colour, a one pixel line
+   and a square corner. */
+.bal-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 10px;
+  z-index: 40;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.bal-menu-k {
+  padding-bottom: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.bal-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 5px 0;
+}
+
+.bal-row-k {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.bal-row-v {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--bright);
+  white-space: nowrap;
+}
+
+/* An exchange stacks its own line over the assets it holds. */
+.bal-venue {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+.bal-venue-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+/* An asset under its exchange: indented to sit under the name rather than the
+   logo, smaller and dimmer, so the exchange's own figure stays the one read. */
+.bal-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  padding-left: 15px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.bal-sub-v {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* A row that switches exchange: a button reset back to a row, with the tint
+   the rest of the header's buttons take on hover. */
+.bal-row-pick {
+  margin: 0 -6px;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bal-row-pick:hover { background: var(--panel2); }
+.bal-row-pick:focus { outline: none; }
+.bal-row-pick:focus-visible { outline: 1px solid var(--line); }
+
+/* One exchange and everything that belongs to it alone. A rule between two,
+   so two accounts never read as one list. */
+.bal-venue-block {
+  display: flex;
+  flex-direction: column;
+}
+.bal-venue-block + .bal-venue-block {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+/* The move between Hyperliquid's two balances, in its block, under the
+   figures it changes. */
+.bal-move {
+  display: block;
+  margin: 2px 0 2px auto;
+  font-size: 11px;
+}
+
+.bal-row-total {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.bal-row-total .bal-row-k {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+.bal-row-total .bal-row-v { font-size: 14px; font-weight: 500; }
+
+/* Each exchange wears its mark here, because the label is a venue name in a row
+   of venue names and the logo is what tells them apart at a glance. */
+.bal-logo {
+  width: 11px;
+  height: 11px;
+  object-fit: contain;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+/* Nothing connected. Same weight as a real figure: it is a real
+   figure. */
+.bal-zero { color: var(--dim); }
+
+/* The balance that is not known yet, as against one that is nothing. Dim like
+   every other figure this terminal has not been told: what is missing here is
+   the reading, not the money. */
+.bal-wait { color: var(--dim); }
+
+/* The handle. Plain text: renaming is off for now. */
+.acct-handle { color: var(--bright); font-weight: 500; }
+
+/* A full row of the menu: the profile, and the way out to Hyperliquid's app
+   for moving money, which is a link and so says its own box and centring.
+   Through the menu, to outweigh .acct-connect's font further down. */
+.acct-menu .acct-wide {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  text-decoration: none;
+  min-height: 30px;
+  margin-top: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Only the corner rounding. identity.css owns the rest of this class, the
+   size and the display. */
+.acct-face { border-radius: 7px; }
+
+/* Nothing connected, in the account menu.
+   A row that used to state a fact now offers the action that changes it, so it
+   is a button sitting where the value was rather than a value with a button
+   somewhere else. */
+/* The quiet button in a row of facts. What is left of it is the plan row
+   below: Connect and Subscribe are .cta now, because they are the two things
+   this menu exists to get somebody to do. */
+.acct-connect {
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  color: var(--text);
+  font: 11px var(--font);
+  cursor: pointer;
+}
+.acct-connect:hover { color: var(--bright); }
+

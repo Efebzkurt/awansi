@@ -1,0 +1,116 @@
+/* Every dialog, as a sheet from the bottom of the screen.
+
+   The desk centres its dialogs or hangs them a little way down, at a width
+   made for a window. On a phone the thumb is at the bottom and the keyboard
+   comes up from there, so the dialogs do too: the full width, rounded on top,
+   scrolling inside themselves when they are taller than what is left. */
+
+:root[data-device="phone"] .scrim {
+  align-items: flex-end;
+  padding: 0;
+  /* Over the menus made into sheets below (80): a dialog opened from one, the
+     chart theme's Browse themes, was drawn under the sheet it came from. */
+  z-index: 85;
+}
+/* The toasts stay over a dialog, as they are on the desk, where they share its
+   layer and come later in the page. */
+:root[data-device="phone"] .toasts { z-index: 85; }
+:root[data-device="phone"] .scrim > * {
+  width: 100% !important;
+  max-width: none !important;
+  max-height: 92vh;
+  max-height: 92dvh;
+  margin: 0 !important;
+  overflow-y: auto;
+  border-radius: 14px 14px 0 0 !important;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+  overscroll-behavior: contain;
+}
+
+/* Menus that open from a button, made into sheets as well: a 250px list hung
+   off a symbol at the left edge of a 375px screen is half off it. */
+:root[data-device="phone"] .sym-menu,
+:root[data-device="phone"] .float-panel,
+:root[data-device="phone"] .cp-picker {
+  position: fixed !important;
+  left: 8px !important;
+  right: 8px !important;
+  top: auto !important;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  width: auto !important;
+  max-height: 70dvh !important;
+  overflow-y: auto;
+  z-index: 80;
+}
+:root[data-device="phone"] .pick-menu { max-width: calc(100vw - 16px); }
+
+/* The chart's market list and the watchlist's, the whole screen rather than
+   a sheet: several hundred markets want every row of height there is. The
+   list takes what the head, search and kinds leave, and the rows are a
+   finger tall. */
+:root[data-device="phone"] .sym-menu.sym-full {
+  inset: 0 !important;
+  max-height: none !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border: 0;
+  border-radius: 0;
+  z-index: 90;
+}
+:root[data-device="phone"] .sym-full-head { padding: 8px 6px 2px 12px; }
+:root[data-device="phone"] .sym-full .sym-input { padding: 10px 12px; }
+:root[data-device="phone"] .sym-full .sym-kinds .seg-btn { padding: 6px 9px; font-size: 12px; }
+:root[data-device="phone"] .sym-full .sym-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overscroll-behavior: contain;
+}
+:root[data-device="phone"] .sym-full .sym-row { padding: 11px 12px; font-size: 14px; }
+:root[data-device="phone"] .sym-full .sr-quote { font-size: 12px; }
+
+/* The pane's funding explainer, under a finger rather than a pointer. */
+:root[data-device="phone"] .pane-explain {
+  left: 8px !important;
+  right: 8px !important;
+  width: auto !important;
+}
+
+/* Selects under a thumb: every boxed select and the list it opens, at a
+   height a finger can hit. The desk's are drawn for a pointer, 18px tall,
+   and on a phone that is a target found by luck: the trades' side and size,
+   the book's band width, a chart's bar size. The list's rows grow with them,
+   and the list scrolls when that makes it taller than the screen. */
+:root[data-device="phone"] .sel-btn,
+:root[data-device="phone"] .sel-btn.sel-sm {
+  min-height: 38px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+:root[data-device="phone"] .sel-btn.sel-sm { min-width: 56px; }
+:root[data-device="phone"] .pick-nums .pick-now,
+:root[data-device="phone"] .pick-mid .pick-now { font-size: 13px; }
+:root[data-device="phone"] .pick-row,
+:root[data-device="phone"] .pick-nums .pick-row,
+:root[data-device="phone"] .pick-mid .pick-row {
+  padding: 11px 14px;
+  font-size: 14px;
+}
+:root[data-device="phone"] .pick-menu {
+  max-height: calc(100dvh - 160px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The settings sheets of an indicator or a drawing: a row to a finger. */
+:root[data-device="phone"] .ind-set-row {
+  min-height: 44px;
+  font-size: 13px;
+}
+:root[data-device="phone"] .ind-set-reset { min-height: 44px; font-size: 13px; }
+/* Its colours and line weights, the same height, with a chip worth aiming at. */
+:root[data-device="phone"] .cp-line { min-height: 44px; font-size: 13px; }
+:root[data-device="phone"] .cp-chip { width: 32px; height: 24px; }

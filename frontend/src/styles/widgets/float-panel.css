@@ -1,0 +1,23 @@
+/* ---------------------------------------------------------------------------
+   A panel hung off the button that opened it
+   ---------------------------------------------------------------------------
+   Fixed, and placed by measurement, see shared/ui/FloatPanel. The colour
+   panels open on it: the rail's beside its button, the chart theme under the
+   chart's tab.
+*/
+.float-panel {
+  position: fixed;
+  z-index: 40;
+  /* Taller than the window is possible once a colour grid opens inside it.
+     Scrolled rather than run off the top, where the head would be the part
+     that went. */
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+  width: 232px;
+  padding: 10px;
+  /* It may open inside a widget's tab, which sets its own type. */
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text);
+  cursor: default;
+}

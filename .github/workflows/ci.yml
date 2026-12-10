@@ -1,0 +1,141 @@
+# Runs on every push and pull request. Three jobs:
+#
+#   test     the daemon's and the page's suites, against a throwaway Postgres
+#   install  what the README tells a new user to do, on Linux: setup.sh, then
+#            start.sh, then asks the running terminal for its page
+#   macos    setup.sh under macOS's own bash 3.2, with a stand-in for Docker,
+#            which macOS runners do not have
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: awansi
+          POSTGRES_PASSWORD: awansi
+          POSTGRES_DB: awansi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U awansi"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      AWANSI_TEST_DATABASE_URL: postgres://awansi:awansi@127.0.0.1:5432/awansi_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test ./...
+
+      - name: npm ci
+        run: npm --prefix frontend ci --no-audit --no-fund
+      - name: lint
+        run: npm --prefix frontend run lint
+      - name: vitest
+        run: npm --prefix frontend test
+      - name: build the page
+        run: npm --prefix frontend run build
+
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: setup.sh
+        run: ./deploy/setup.sh
+
+      - name: start.sh, and the terminal answers
+        run: |
+          # Logs go outside the checkout: a stray file in it would make start.sh
+          # see local changes and build a -dev daemon.
+          ./deploy/start.sh > "$RUNNER_TEMP/start.log" 2>&1 &
+          base=http://127.0.0.1:8787
+          for _ in $(seq 90); do
+            curl -fsS "$base/api/health" > "$RUNNER_TEMP/health.json" 2> /dev/null && break
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/health.json"
+          echo
+
+          # A clean checkout is stamped with the release number, not -dev.
+          want="$(tr -d '[:space:]' < cmd/awansid/VERSION)"
+          grep -q "\"version\":\"$want\"" "$RUNNER_TEMP/health.json"
+
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          test "$(code "$base/")" = 200
+          test "$(code "$base/profile")" = 200
+          test "$(code "$base/api/me")" = 200
+          # Another site's name on this address is refused, so a page
+          # elsewhere cannot reach the terminal through DNS rebinding.
+          test "$(code -H 'Host: rebind.example' "$base/api/health")" = 403
+          echo "the terminal is up and answering"
+
+      - name: the daemon's log
+        if: always()
+        run: cat "$RUNNER_TEMP/start.log" || true
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Stands in for Docker so the scripts can be run end to end here.
+      - name: a docker that says yes
+        run: |
+          mkdir -p "$RUNNER_TEMP/shim"
+          printf '#!/bin/sh\n[ "$1" = "--version" ] && echo "Docker version 0.0.0, build ci"\nexit 0\n' > "$RUNNER_TEMP/shim/docker"
+          chmod +x "$RUNNER_TEMP/shim/docker"
+          echo "$RUNNER_TEMP/shim" >> "$GITHUB_PATH"
+
+      - name: setup.sh under bash 3.2
+        run: /bin/bash ./deploy/setup.sh
+
+      - name: env.sh and build_daemon under bash 3.2
+        run: |
+          /bin/bash -c 'set -euo pipefail; . deploy/env.sh; build_daemon; build_daemon release'
+          ./bin/awansid.exe -h > /dev/null 2>&1

@@ -1,0 +1,303 @@
+/* The Positions tab: the desk's ledger, its rows read as cards.
+
+   The rows are the desk's own, and their cells are labelled once, in the head
+   row, which a card cannot use. So the card labels each cell itself, from its
+   place in the row, the same order the head row names them in. */
+
+:root[data-device="phone"] .ph-positions .orders-panel {
+  min-height: 0;
+  border: 0;
+}
+
+/* The tabs, as chips that scroll sideways. */
+:root[data-device="phone"] .ph-positions .ord-head {
+  position: sticky;
+  /* A pixel up into the panel's top edge, and a pixel more padding to make it
+     back. A phone scrolls in fractions of a pixel, and pinned at exactly 0
+     the bar could round a hairline below the edge, a strip under the top bar
+     where the cards showed through as they went by. */
+  top: -1px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 9px 12px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+:root[data-device="phone"] .ph-positions .ord-head::-webkit-scrollbar { display: none; }
+/* The chips are spaced by the row's gap alone. The widget's own space between
+   tabs, made for underlined words on a rule, stacked on top of it and pushed
+   the chips 20px apart. */
+:root[data-device="phone"] .ph-positions .tab {
+  flex: 0 0 auto;
+  margin-left: 0;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  white-space: nowrap;
+}
+:root[data-device="phone"] .ph-positions .tab.on {
+  border-color: var(--edge);
+  background: var(--panel2, #1e232c);
+  color: var(--bright);
+}
+:root[data-device="phone"] .ph-positions .build-tag { display: none; }
+
+/* The head rows say nothing a card does not say for itself. */
+:root[data-device="phone"] .ph-positions .pos-row.ord-cols,
+:root[data-device="phone"] .ph-positions .ord-list > .ord-cols:not([class*="hist-"]) { display: none; }
+
+/* A position, or a resting order: a card. */
+:root[data-device="phone"] .ph-positions .ph-card,
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols),
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
+  min-width: 0;
+  margin: 10px 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > *,
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]) > * {
+  white-space: normal;
+  overflow: visible;
+}
+
+/* A cell's label, above its figure. */
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > *::before,
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]) > *::before {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* Positions: Market, Side, Size, Entry, Mark, Liq, Funding, Margin, PnL,
+   TP / SL, Close. The card reads in three bands: the side's B or S tag and the
+   pair, with the share button across from them; under them the size and, on the
+   right, the PnL; then the rest of the figures, the levels and the closes. The side's
+   own cell goes, since the tag says it. */
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(1) { grid-column: 1 / -1; order: -3; padding-right: 40px; margin-bottom: 8px; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(2) { display: none; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(3) { order: -2; align-self: start; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(9) { grid-column: 2 / -1; order: -1; justify-self: end; align-self: start; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(10) { grid-column: 1 / -1; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(11) { grid-column: 1 / -1; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(3)::before { content: "Size"; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(4)::before { content: "Entry"; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(5)::before { content: "Mark"; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(6)::before { content: "Liq"; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(7)::before { content: "Funding"; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(8)::before { content: "Margin"; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(9)::before { content: "PnL / ROI%"; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > :nth-child(10)::before { content: "TP / SL"; }
+
+/* One line: the tag, the pair, and after the pair the venue with the margin
+   mode and leverage. The pair gives way first on a narrow phone. */
+:root[data-device="phone"] .ph-positions .pos-row .pos-sym {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+:root[data-device="phone"] .ph-positions .pos-row .pos-side-tag {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 26px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+/* The pair, the word the card is found by, a size up from the figures. */
+:root[data-device="phone"] .ph-positions .pos-row .pos-pair { font-size: 16px; font-weight: 600; }
+:root[data-device="phone"] .ph-positions .pos-row .pos-side-tag,
+:root[data-device="phone"] .ph-positions .pos-row .pos-held { flex: none; }
+:root[data-device="phone"] .ph-positions .pos-row .pos-pair { flex: 0 1 auto; }
+
+/* The share card's button across from the pair, on the pair's line. It is
+   drawn in the PnL's cell, the card places it. */
+:root[data-device="phone"] .ph-positions .pos-row .pos-share-go {
+  position: absolute;
+  top: 11px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+}
+/* Drawn at 12px for the desk's row; on a card it is pressed with a thumb. */
+:root[data-device="phone"] .ph-positions .pos-row .pos-share-go svg { width: 20px; height: 20px; }
+
+/* A position card, roomier than an order's: more to read on it, and the
+   buttons at its foot are pressed with a thumb. */
+:root[data-device="phone"] .ph-positions .ord-list > .pos-row:not(.ord-cols):not([class*="hist-"]) {
+  position: relative;
+  gap: 16px 12px;
+  margin: 12px;
+  padding: 16px;
+}
+
+/* The PnL on the right of the second band: its label, then the figure with
+   its percentage beside it, all against the card's right edge. */
+:root[data-device="phone"] .ph-positions .pos-row .pos-pnl-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  /* The desk spaces its figure from the share button; here the button is in
+     the corner and the label sits right on the figure, as the size's does. */
+  gap: 0;
+}
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > .pos-pnl-cell::before { text-align: right; }
+:root[data-device="phone"] .ph-positions .pos-row .pos-pnl {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 18px;
+  text-align: right;
+}
+
+/* The size, as big as the PnL across from it: the coins, and what they are
+   worth under them. */
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > .ord-qty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 18px;
+}
+:root[data-device="phone"] .ph-positions .pos-row .ord-qty .pos-worth { margin-left: 0; margin-top: 2px; font-size: 12px; }
+
+/* The size and the PnL head the card's figures: their names a size up from
+   the other labels, and a gap under them before the rest. */
+:root[data-device="phone"] .ph-positions .ord-list > .pos-row:not(.ord-cols):not([class*="hist-"]) > .ord-qty::before,
+:root[data-device="phone"] .ph-positions .ord-list > .pos-row:not(.ord-cols):not([class*="hist-"]) > .pos-pnl-cell::before {
+  margin-bottom: 6px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+/* Set solid, so the figure sits right under its name with no air above it. */
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > .ord-qty,
+:root[data-device="phone"] .ph-positions .pos-row .pos-pnl { line-height: 1.15; }
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > .ord-qty,
+:root[data-device="phone"] .ph-positions .pos-row:not(.ord-cols) > .pos-pnl-cell { margin-bottom: 10px; }
+:root[data-device="phone"] .ph-positions .pos-row .pos-pct { margin-left: 0; font-size: 12px; }
+:root[data-device="phone"] .ph-positions .pos-exit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* The closes as buttons a thumb can find, side by side along the foot of the
+   card, with the share box after them. The desk draws them as quiet words at
+   the end of a row; on a card they are the only thing left to do. */
+:root[data-device="phone"] .ph-positions .pos-exit .ord-close {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--panel2, #1e232c);
+  color: var(--bright);
+  font: 600 13px/1 var(--font);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+/* Limit Close and Market Close: the way first, then what it does. */
+:root[data-device="phone"] .ph-positions .pos-exit .ord-close { text-transform: capitalize; }
+:root[data-device="phone"] .ph-positions .pos-exit .ord-close::after { content: " Close"; }
+/* The share box keeps room for "100" beside the two buttons. */
+:root[data-device="phone"] .ph-positions .pos-exit .pos-pct-in {
+  width: 48px;
+  min-height: 40px;
+  font-size: 13px;
+  text-align: center;
+}
+:root[data-device="phone"] .ph-positions .pos-exit .pos-pct-sign { font-size: 12px; }
+:root[data-device="phone"] .ph-positions .pos-exit .ord-close:active:not(:disabled) { background: var(--line); }
+:root[data-device="phone"] .ph-positions .pos-share { display: inline-flex; align-items: center; }
+:root[data-device="phone"] .ph-positions .pos-lv-edit,
+:root[data-device="phone"] .ph-positions .pos-margin-edit { min-width: 32px; min-height: 32px; }
+
+/* Open orders: Market, Side, Type, Price, Amount, Avg, TP / SL, Placed, and
+   the cancel. */
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]):not(.pos-row) > :nth-child(1) { grid-column: 1 / 3; order: -2; }
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]):not(.pos-row) > :nth-child(2) { order: -1; justify-self: end; }
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]):not(.pos-row) > :nth-child(3)::before { content: "Type"; }
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]):not(.pos-row) > :nth-child(4)::before { content: "Price"; }
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]):not(.pos-row) > :nth-child(5)::before { content: "Amount"; }
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]):not(.pos-row) > :nth-child(6)::before { content: "Avg"; }
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]):not(.pos-row) > :nth-child(7)::before { content: "TP / SL"; }
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]):not(.pos-row) > :nth-child(8)::before { content: "Placed"; }
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]):not(.pos-row) > :nth-child(7) { grid-column: 1 / 3; }
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]):not(.pos-row) > :nth-child(9) { justify-self: end; align-self: end; }
+:root[data-device="phone"] .ph-positions .ord-list > .ord-row:not(.ord-cols):not([class*="hist-"]):not(.pos-row) button { min-height: 32px; min-width: 32px; }
+
+/* The history tabs stay tables, and scroll sideways: a ledger of fills is
+   read across, and a card per fill would make a day of trading a mile long. */
+:root[data-device="phone"] .ph-positions .hist-list { overflow-x: auto; }
+
+/* Except the position history, which is three columns and fits: the desk
+   gives each at least 120 pixels, which ran the realised PnL off the screen.
+   The market takes what it needs, the rest share what is left. On the
+   profile as well as the Positions tab. */
+:root[data-device="phone"] .hist-pos {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr) minmax(0, 1fr) 14px;
+  column-gap: 8px;
+  min-width: 0;
+}
+:root[data-device="phone"] .hist-pos-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:root[data-device="phone"] .ph-positions .hist-head {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+}
+:root[data-device="phone"] .ph-positions .ord-fine { padding: 8px 12px 16px; }
+:root[data-device="phone"] .ph-positions .empty-state { padding: 32px 16px; }
+
+/* The history head, wherever it is drawn: the profile's position history as
+   well as the Positions tab. The dates, the ranges and the market picker wrap
+   onto as many lines as a phone needs rather than running off its edge. */
+:root[data-device="phone"] .app-phone .hist-head {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+:root[data-device="phone"] .app-phone .hist-market { margin-left: 0; }
+
+/* TP and SL on one line, side by side, rather than stacked as the desk's
+   narrow column has them. */
+:root[data-device="phone"] .ph-positions .pos-row .pos-lv {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+/* The two closes and the share box on one line the width of the card, close
+   together: the buttons take what the box leaves. */
+:root[data-device="phone"] .ph-positions .pos-row .pos-exit {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+:root[data-device="phone"] .ph-positions .pos-row .pos-exit .ord-close {
+  min-width: 0;
+  padding: 0 6px;
+}
+:root[data-device="phone"] .ph-positions .pos-row .pos-exit .pos-share { gap: 3px; }
+:root[data-device="phone"] .ph-positions .pos-row .pos-exit .pos-pct-in { width: 44px; }
+/* Across the whole card. The desk starts this cell at its left and lets it be
+   as wide as its words, which on a wide phone left a gap at its right. */
+:root[data-device="phone"] .ph-positions .pos-row .pos-exit { justify-self: stretch; }

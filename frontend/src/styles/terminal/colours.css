@@ -1,0 +1,170 @@
+/* The way through to every other colour, at the foot of the panel. The
+   reset is the icon in the panel's head. */
+.cp-more {
+  width: 100%;
+  margin-top: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: 11px var(--font);
+  cursor: pointer;
+}
+
+.cp-more:hover { color: var(--bright); }
+
+/* Every mark on the chart. Narrower than the indicators dialog it borrows its
+   frame from: that one lists names against blurbs and wants the width, this is
+   a column of colour rows and a 640px one would be a swatch at one end of an
+   empty line and a name at the other. */
+.cc-dialog {
+  width: min(420px, 100%);
+  max-height: min(78vh, 720px);
+  gap: 14px;
+  padding: 20px;
+}
+
+/* The rows scroll, the heading and the two buttons do not. A dialog whose way
+   out scrolls off the bottom is a dialog with no way out on a short window. */
+.cc-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Air above each heading but not above the first, so the groups read as
+   separated rather than indented. */
+.cc-group + .cc-group { margin-top: 14px; }
+
+
+/* The first group in a panel needs no rule above it: the head is the rule. */
+.sub-head.cp-first { margin-top: 0; padding-top: 0; border-top: 0; }
+.cp-note { padding: 4px 0 2px; font-size: 11px; }
+
+/* A panel's title, as it is written and bright: small grey capitals were
+   hard to read in Inter, and a title is the first thing read. Section
+   headings under it are .sub-head. */
+.cp-head {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bright);
+}
+
+/* A heading with an icon at its right end, the reset. The icon is let into
+   the heading's margins so the heading keeps its height. */
+.cp-head-row { display: flex; align-items: center; justify-content: space-between; }
+.cp-head-row .head-btn { width: 24px; height: 24px; margin: -7px -4px -7px 0; }
+
+/* The theme panel's two tabs, Chart and Indicators & Levels, under the chart
+   picker. The tab's own air is for a row across a widget; inside a panel
+   that is already a column of rows it is less. */
+.cp-tabs { margin-bottom: 10px; }
+.cp-tabs .tab { padding: 6px 2px 7px; font-size: 12px; }
+
+/* The chart tab's own controls at its right end, beside full screen:
+   the layout, the theme, and the ticket's switch. The rail's switch sits at
+   the left end, by the name. */
+.chart-tab-btns { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.chart-theme { display: inline-flex; }
+/* Which chart the theme panel sets, under its head and across its width. */
+.cp-target { display: flex; margin-bottom: 10px; }
+.cp-target .seg-btn { flex: 1 1 0; }
+/* Cancel and Save at the foot of the theme panel, across it. */
+.cp-actions { width: 100%; margin-top: 10px; }
+.cp-target .seg-btn { display: flex; align-items: center; justify-content: center; padding: 5px 0; }
+/* Wider than a plain floating panel: the theme has six presets and your
+   own after them, and a tile a quarter of 232px is too tight for "Material". */
+.float-panel.cp-theme { width: 320px; }
+/* The theme tiles: the presets, then your own, then the way to add one. Four
+   to a row, so the six presets and the plus fill two rows, and a second
+   custom theme starts a third. Browse themes is under them. */
+.cp-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 6px; }
+/* The plus, the height of the tiles beside it. */
+.thm-card.cp-new { align-items: center; justify-content: center; border-style: dashed; }
+.cp-new:hover { color: var(--bright); border-color: var(--dim); }
+
+/* Browse themes, across the panel under the theme tiles. Lit, with the theme's
+   name at its end, while the chart is in a theme only the library offers. */
+.cp-more.cp-all { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+.cp-more.cp-all:not(.on) { justify-content: center; }
+.cp-more.cp-all.on { border-color: var(--accent); background: var(--accentSoft); color: var(--bright); }
+.cp-all-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Browse themes' dialog: every theme, in the panel's tiles. */
+.thm-dialog {
+  width: min(600px, 100%);
+  max-height: min(80vh, 760px);
+  gap: 12px;
+}
+.thm-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.thm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+/* The theme tiles, in the panel and in Browse themes: a small chart rather than
+   two chips, since what a theme is called says nothing about whether its
+   down candle can be told from its ground, and the picture does. */
+.thm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  color: var(--dim);
+  font: 11px/1.2 var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+.thm-card:hover { color: var(--text); border-color: var(--edge); }
+.thm-card.on {
+  border-color: var(--accent);
+  background: var(--accentSoft);
+  color: var(--bright);
+}
+/* Near square, the shape of the picture drawn in it, see ThemeTile. */
+.thm-preview { display: block; width: 100%; height: auto; aspect-ratio: 44 / 38; border-radius: 2px; }
+.thm-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* A tile with a button on its corner, see ThemeTile: the cross that takes a
+   theme off the panel, the plus or tick in Browse themes that puts it on. The tile
+   fills the slot so the grid's rows stay even. */
+.thm-slot { position: relative; display: flex; min-width: 0; }
+.thm-slot > .thm-card { flex: 1 1 auto; }
+.thm-corner {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: var(--panel2);
+  color: var(--text);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.thm-slot:hover .thm-corner,
+.thm-slot:focus-within .thm-corner { opacity: 1; }
+.thm-corner:hover { color: var(--bright); border-color: var(--dim); }
+/* On the panel already: the tick stays up in Browse themes, so a scan of the grid
+   shows which are kept without hovering each one. */
+.thm-slot.kept .thm-corner { opacity: 1; border-color: var(--accent); background: var(--accent); color: var(--bg); }
+/* Nothing to hover with on a touch screen: the corners are always there. */
+@media (hover: none) {
+  .thm-corner { opacity: 1; }
+}
+
+/* The panel's tiles scroll past four rows: a reader who keeps a dozen themes
+   still has Save on screen. */
+.cp-theme .cp-presets { max-height: 344px; overflow-y: auto; }

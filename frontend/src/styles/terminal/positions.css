@@ -1,0 +1,297 @@
+/* ---- the share card ------------------------------------------------------
+ *
+ * Sharing a position. It wears .skin (widgets/skin.css), a fixed palette,
+ * rather than the terminal's, whose colours are the reader's own: the
+ * instrument is flat panels and hairlines, which is the right language for a tool and the wrong one for the product talking. A card
+ * somebody posts somewhere else is the product talking.
+ *
+ * The target and stop editor used to wear it too. It is a form somebody opens
+ * whenever a stop moves, which is the tool, so it is the terminal's dialog now:
+ * see .tpsl-dialog in account.css.
+ *
+ * The ground is painted rather than borrowed. The terminal's palette belongs to
+ * the reader, they can set it to anything from the drawing rail, and a
+ * dialog that is a different colour for everybody is one nobody recognises the
+ * second time they meet it.
+ */
+/* .lev-back and .share-wrap are gone, along with .ind-scrim. All three were the
+   same fixed, centred, washed backdrop written out twice with two alignments
+   and two washes, and nothing at a call site said which you were getting. Both
+   are options on Scrim now: see shared/ui/Scrim.jsx. */
+
+/* One panel, plainly drawn: the ink ground, a hairline, and a drop that lifts
+   it off the desk.
+ *
+ * It wore the wall's glass edge for a while, the purple gradient clipped to the
+ * border box, a light leaking out from under the foot. That treatment belongs
+ * to the two screens somebody meets once and looks at: the page that asks for
+ * money, and the wall in front of it. The share card is a frame around a
+ * picture, and a lit edge around a picture is a second thing competing with
+ * the first for the same glance.
+ *
+ * The palette is .skin's. It is the decoration that is gone, not the language. */
+.share-card {
+  position: relative;
+  isolation: isolate;
+  background: var(--skin-ink);
+  border: 1px solid var(--skin-rule);
+  border-radius: var(--glass-panel-radius);
+  box-shadow: var(--glass-panel-lift);
+  color: var(--skin-body);
+  font-family: var(--skin-text);
+}
+
+/* The way out of the target and stop editor, once. The editor is the
+   terminal's dialog now and closes on .dlg-x, but the ticket's leverage and
+   margin mode buttons are .lev-x as well and read display: flex from here, see
+   account.css, so the rule stays. */
+.lev-x {
+  flex: none;
+  display: flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--skin-dim);
+  cursor: pointer;
+}
+.lev-x:hover { color: var(--skin-fg); background: rgba(234, 236, 239, 0.06); }
+
+/* The one button. Glass, like the landing page's: a light behind the card and a
+   pale film over it, which is what the wall and the payment page both wear. */
+.share-go {
+  width: 100%;
+  margin-top: 16px;
+  padding: 13px 18px;
+  background: rgba(234, 236, 239, 0.1);
+  border: 1px solid rgba(234, 236, 239, 0.42);
+  border-radius: 8px;
+  color: var(--skin-fg);
+  cursor: pointer;
+  font-family: var(--skin-text);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.share-go:hover { background: rgba(234, 236, 239, 0.16); }
+
+
+/* A position has one column more than an order: entry and mark are two prices
+   where a resting order has one. Everything else lines up with the rows above,
+   so switching tabs does not move the symbols or the cross. */
+/* A position has three columns more than an order: entry, mark and liq where a
+   resting order has one price, and a margin of its own. The market column and
+   the cross keep their places on both tabs, so switching between them does not
+   move the symbols or the button. */
+/* The whole row is pressable, it puts this position on the chart alone, so
+   it says so under the pointer. The controls inside it carry their own cursor. */
+.pos-row:not(.ord-cols) { cursor: pointer; }
+
+.pos-row {
+  grid-template-columns:
+    minmax(112px, 1.2fr) 40px minmax(96px, 1fr) minmax(76px, 1fr) minmax(76px, 1fr)
+    minmax(76px, 1fr) minmax(88px, 1fr) minmax(92px, 1fr) minmax(108px, 1fr) 104px 158px;
+}
+
+/* The label line above the rows. Set to the left edge of each column: these are
+   words in a row of words, and reading across them is how somebody learns what
+   the row is, a line of labels hung off the right edges reads as a second row
+   of values. The figures under them stay right-aligned, because a column of
+   prices is only comparable when the digits line up. */
+/* Air above the labels, between them and the two tabs.
+   The label line was tight under the tab strip, which made the headings read as
+   part of the tab rather than as the head of the list under it. Under them the
+   original six pixels is right: a label belongs to the rows it names. */
+.ord-cols { padding-top: 14px; padding-bottom: 6px; font-size: 9px; }
+.ord-cols span { text-align: left; }
+
+/* The label line keeps its own smaller setting; it is a heading, not a figure. */
+.ord-cols { font-size: 9px; }
+.ord-cols:hover { background: none; }
+/* A heading, not a row: it keeps its own height rather than the rows' band. */
+.ord-row.ord-cols { min-height: 0; }
+
+/* The liquidation price, in the row's own white.
+
+   It was the loss red once, which was wrong for the plain reason that a loss
+   has happened and this has not. Amber replaced it and was wrong for a quieter
+   one: a colour that means "threshold" turns a fact the row is merely reporting
+   into a warning it is issuing, on every position, at every distance from the
+   level. A position ten percent away and one about to go wear the same amber,
+   so the colour says nothing the number was not already saying.
+
+   White leaves it as what it is, one more price on a row of prices, next to
+   the two it is read against, and leaves the colour on this row to the pnl,
+   which is the one figure here that has actually done something. */
+.ord-liq { color: var(--bright); }
+
+/* The loudest figure in the panel, which is what it is on the desk: everything
+   else on the row is context for this number. */
+/* The money over the share of it.
+   Two units of one fact, and stacked they are read in the order they are asked
+   for: what has this made, and is that a lot. Side by side they were one long
+   figure with a percent sign in the middle of it, and the column had to be wide
+   enough for both, which is width taken from the prices that have to line up
+   digit for digit. */
+.pos-pnl {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.15;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  color: var(--bright);
+}
+/* In the green and red the palette cannot move, as the realized PnL pills are:
+   under Mono the candles are two greys, and so was a gain and a loss. */
+.pos-pnl.up { color: var(--bid); }
+.pos-pnl.down { color: var(--ask); }
+/* The percentage is the same fact in the unit that survives a change of size,
+   so it travels with the dollars rather than taking a column of its own. */
+.pos-pct { color: var(--dim); font-style: normal; }
+/* The pnl and the way to post it, in one cell. */
+.pos-pnl-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+/* Always there, in the dim the rest of the row's furniture wears. It was hidden
+   until hover, which is how a control gets found by accident or not at all: the
+   pencil beside the levels and the bin on the tab next door are both visible at
+   rest, and a mark that appears only under the pointer reads as a rendering
+   fault on the two rows either side of it. */
+.pos-share-go {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+.pos-share-go:hover { color: var(--bright); background: var(--panel2); }
+.pos-share-go:disabled { opacity: 0.4; cursor: default; }
+/* With its word, where there is room for one: an opened history row. */
+.pos-share-go.with-label { gap: 6px; padding: 4px 8px; font: 500 11px/1 var(--font); }
+
+/* The row being worked on alone. The rail down its left is already its side's
+   colour, so this is the ground behind it: the same wash the hover uses, kept
+   on, which says "this is the one on the chart" without inventing a third
+   state colour for a list that has two. */
+.pos-row.lone { background: var(--panel2); }
+
+/* And the rest of them, stepped back while it is.
+ *
+ * The chart is showing one position, so the list says which one by making the
+ * others quieter rather than by marking the one, a single lit row in a list
+ * of normal ones is a highlight, and a list where everything else has receded
+ * is a list that has been filtered. Faded rather than hidden: they are still
+ * live positions with money on them, and a panel that removes rows while you
+ * are working on one is a panel you cannot trust to be telling you everything.
+ *
+ * Full strength again under the pointer, because the way out of this view is to
+ * press one of them. */
+.ord-list.lone-on .pos-row:not(.lone) { opacity: 0.38; }
+.ord-list.lone-on .pos-row:not(.lone):hover { opacity: 1; }
+
+/* The line under the rows. The quietest type in the panel and the only prose in
+   it: it is there to be found when somebody goes looking for who is answerable,
+   not to be read on the way past a position. */
+.ord-fine {
+  margin: 0;
+  padding: 12px 15px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* ---- the card ----------------------------------------------------------
+   A position, as a picture. The dialog is a frame around a canvas: everything
+   that ends up in the file is drawn in SharePosition.jsx, and everything here
+   is the furniture around it, which is not in the file. Its ground and its edge
+   are shared with the level editor above, two dialogs of one product. */
+.share-card {
+  width: min(760px, 100%);
+  padding: 16px;
+}
+
+/* The image at whatever width the dialog has, at its own proportions. */
+.share-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.share-act { margin-top: 14px; }
+
+.share-btns { display: flex; align-items: center; gap: 10px; }
+.share-go { margin-top: 0; }
+
+/* The quiet siblings: a file, and the way out. Outlined rather than glass,
+   because only one button on a card gets the light. */
+.share-alt {
+  flex: none;
+  padding: 13px 18px;
+  background: none;
+  border: 1px solid var(--skin-rule);
+  border-radius: 8px;
+  color: var(--skin-body);
+  cursor: pointer;
+  font-family: var(--skin-text);
+  font-size: 13.5px;
+}
+.share-alt:hover { color: var(--skin-fg); }
+
+.pos-pnl.up .pos-pct, .pos-pnl.down .pos-pct { color: inherit; opacity: 0.72; }
+
+/* The withdraw button. Quiet until reached for: a row of red crosses beside
+   live orders reads as an alarm, and none of these orders is wrong. */
+/* A transparent border rather than none, so lighting the button on hover moves
+   nothing beside it: the box is already the size it will be when it has an
+   outline. */
+.ord-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--dim);
+  cursor: pointer;
+  line-height: 1;
+  padding: 3px;
+  border-radius: 3px;
+}
+
+/* A wash of the red inside an outline of it, which is how every other button in
+   this terminal that throws something away lights up, the cross that closes a
+   chart, the bin on the drawing rail. This was a solid fill of --ask, and a
+   solid red block is what the terminal uses to mean a filled sell: the ladder's
+   offers, the ticket's short button, a down candle's body. Spending it on a
+   hover state put the loudest mark on the screen under whichever row the
+   pointer happened to be resting on, and said "sell" while meaning "cancel". */
+.ord-x:hover {
+  color: #fff;
+  background: rgba(247, 82, 95, 0.22);
+}
+.ord-x:disabled { opacity: 0.4; cursor: default; }
+
+/* Taking a live position off.
+   Words, not a mark, because it is not the same act as withdrawing an order
+   that never traded: the bin on the tab next door removes something that never
+   happened, and these two spend money to undo something that did. The words
+   are also the answer to how, which no single control could ask. */
+/* The two exits. Right-aligned as a pair, so the row ends on them the way it
+   did on the single word they replace. */
+/* Under their own label, like every other column. The pair sat at the row's
+   end while the heading above it sat at the column's left edge, which is a
+   label naming a gap: whatever the argument for hanging controls off the edge,
+   it is not worth a heading that points at nothing. */
+.pos-exit { justify-self: start; display: flex; align-items: center; gap: 10px; }
+

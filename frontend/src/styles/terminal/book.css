@@ -1,0 +1,156 @@
+/* Book ------------------------------------------------------------------ */
+/* Book or ladder.
+   Two words at the top of the rail rather than an icon: they are the names traders
+   already use for the two, and there is no picture that tells them apart. */
+.depth-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 8px 8px 0;
+}
+
+.dtab {
+  flex: 1 1 0;
+  padding: 4px 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+  font: 11px/1 var(--font);
+}
+.dtab:hover { color: var(--text); background: var(--panel2); }
+
+/* How wide a price band is, at the end of the row beside the two view names: the
+   small select, see widgets/select.css. */
+.dtab.on {
+  background: var(--accentSoft);
+  border-color: var(--accentEdge);
+  color: var(--bright);
+}
+
+.dom { border-bottom: 1px solid var(--line); }
+/* The book puts a spread strip between its two sides, its own padding, its own
+   borders, and the ladder has an ordinary row there instead. That is six pixels, and
+   without them the ticket below hops every time you switch views. */
+.dom-rows {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 0;
+}
+
+/* The book's row metrics exactly, same font, same line height, same padding. The
+   two views sit in the same slot and a row that was a pixel taller in one of them
+   would make the panel change height as you switched. */
+.dom-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr);
+  align-items: stretch;
+  padding: 1px 0;
+  font: 11px/1.55 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The price column is the ladder. It is the one thing on this panel that does not
+   move, so it is the one thing drawn as a fixed rail down the middle. */
+.dom-px {
+  padding: 0 8px;
+  text-align: center;
+  color: var(--dim);
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+
+.dom-cell {
+  position: relative;
+  overflow: hidden;
+  padding: 0 8px;
+  color: var(--text);
+}
+.dom-cell.bid { text-align: right; }
+.dom-cell span { position: relative; }
+
+/* Bars lean in toward the price column from both edges, so the shape of the book is
+   read down the middle rather than off two unrelated left margins. */
+.dom-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.dom-bar.l { right: 0; }
+.dom-bar.r { left: 0; }
+
+/* The touch. Both sides of it are marked, because the pair is the price, a ladder
+   that highlighted only the last trade would say nothing about which way it went. */
+.dom-row.at .dom-px { color: var(--bright); background: var(--panel2); }
+.dom-row.at-bid .dom-px { box-shadow: inset 2px 0 0 var(--bid); }
+.dom-row.at-ask .dom-px { box-shadow: inset -2px 0 0 var(--ask); }
+
+.dom-wait { padding: 18px 10px; font-size: 11px; text-align: center; }
+
+.book { border-bottom: 1px solid var(--line); }
+
+/* The column names, small, as written and brighter than grey capitals. */
+.book-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 10px 6px;
+  font-size: 11px;
+  color: var(--text);
+}
+.book-head .dim { color: var(--text); }
+
+.book-side { display: flex; flex-direction: column; }
+
+.book-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 46px;
+  gap: 4px;
+  padding: 1px 8px;
+  font: 11px/1.55 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The depth bar grows from the right so it reads as leaning against the
+   spread, and sits behind the text rather than beside it. */
+.book-depth {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.bk-price, .bk-size, .bk-cum {
+  position: relative;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bk-size, .bk-cum { text-align: right; }
+
+.book-spread {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font: 11px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.bs-price { color: var(--bright); }
+.bs-price:last-child { text-align: right; }
+.bs-mid { color: var(--dim); font-size: 10px; }
+
+
+/* The view switch and the rows sit on the widget's pane, see widgets/widget-frame.css. */
+
+/* The book's market is the pair select over the view and the band width, see
+   widgets/pair-select.css.
+   In the widget, the controls run the full width of the rows under them: the
+   body already holds them off the edge, and a second inset on top of it left
+   the select and the tabs narrower than the ladder they set. */
+.wf-book .depth-tabs { padding-left: 0; padding-right: 0; }

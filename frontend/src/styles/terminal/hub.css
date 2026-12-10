@@ -1,0 +1,117 @@
+/* ---------------------------------------------------------------------------
+   The widget hub
+   ---------------------------------------------------------------------------
+   What the header's add-widget button opens, see app/dock/AddWidget.jsx: the
+   desk dimmed under the shared scrim at its deep tone, and a column of cards
+   in from the right edge, one per widget, each its name over a picture of it,
+   with the add mark on its top left corner.
+*/
+
+/* The scrim's own layout centres a dialog; the hub hangs off the right edge,
+   the height of the window. Two classes, because the scrim's own rule loads
+   after this file and would win a tie. */
+.scrim.hub-scrim { justify-content: flex-end; align-items: stretch; padding: 0; }
+
+.hub {
+  display: flex;
+  flex-direction: column;
+  width: 288px;
+  max-width: 100vw;
+  height: 100%;
+  animation: hub-in 160ms ease-out;
+}
+@keyframes hub-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub { animation: none; }
+}
+
+/* The cards, one under the other, scrolling inside the column. The inset on
+   the left is room for the add mark that hangs off each card's corner. */
+.hub-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 20px 16px 16px 20px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.hub-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--bright);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.hub-card:hover { border-color: var(--dim); background: var(--panel2); }
+.hub-card:focus-visible { outline: 2px solid var(--accentEdge); outline-offset: 2px; }
+/* A widget already on the desk: its card stays, quieter, and cannot be
+   added twice. The card itself stays solid; what is on it is set back. */
+.hub-card:disabled { cursor: default; background: var(--bg); }
+.hub-card:disabled .hub-title,
+.hub-card:disabled .pv { opacity: 0.22; }
+.hub-card:disabled:hover { border-color: var(--line); background: var(--bg); }
+
+.hub-title { font: 500 18px/1.2 var(--font); }
+/* Clear of the "On screen" tag in the corner: a long name wraps under it
+   rather than running into it. */
+.hub-card:disabled .hub-title { padding-right: 64px; }
+
+/* The add mark, a round button on the card's top left corner, in the
+   terminal's accent. */
+.hub-plus {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accentText);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.hub-here {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 10px;
+  color: var(--dim);
+}
+
+/* The pictures, see WidgetPreview.jsx. Every colour is the terminal's own, so
+   a card looks like the widget it puts on the desk. */
+.pv { display: block; overflow: visible; }
+.pv text { font-family: var(--font); font-size: 10px; font-variant-numeric: tabular-nums; }
+.pv .pv-sm { font-size: 9px; }
+.pv .pv-big { font-size: 22px; font-weight: 600; }
+.pv .pv-mid { fill: var(--bright); font-size: 12px; font-weight: 600; }
+.pv .pv-text { fill: var(--text); }
+.pv .pv-dim { fill: var(--dim); }
+.pv .pv-bid { fill: var(--bid); }
+.pv .pv-ask { fill: var(--ask); }
+.pv .pv-bid-bar { fill: color-mix(in srgb, var(--bid) 28%, transparent); }
+.pv .pv-ask-bar { fill: color-mix(in srgb, var(--ask) 28%, transparent); }
+.pv .pv-buy-row { fill: color-mix(in srgb, var(--bid) 16%, transparent); }
+.pv .pv-sell-row { fill: color-mix(in srgb, var(--ask) 16%, transparent); }
+.pv .pv-row { fill: var(--panel2); }
+.pv .pv-coin { fill: var(--dim); opacity: 0.7; }
+/* The funding history's two greys, as the widget draws them. */
+.pv .pv-fund-up { fill: #8A8E98; }
+.pv .pv-fund-down { fill: #4E525C; }

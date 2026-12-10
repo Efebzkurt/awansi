@@ -1,0 +1,183 @@
+/* flex-basis 0, and the canvas taken out of flow.
+   With `flex: 1 1 auto` the wrap's basis comes from its content, the canvas,
+  while the canvas is sized from the wrap by a ResizeObserver. That is a
+   loop, and Chrome's defence against it is to stop delivering resize
+   notifications altogether. The symptom is not a spin but a freeze: every
+   chart stayed at the 900x520 the state was initialised with, drew past the
+   bottom of its pane, and no error appeared anywhere.
+   Basis 0 means the wrap's height comes only from the space it is given, so
+   nothing the canvas does can feed back into it. */
+.chart-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chart-canvas {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  cursor: crosshair;
+}
+
+/* The left edge of the price axis, dragged to make the axis narrower and back.
+   Placed from the plot's edge in Chart.jsx. Two pixels over the plot and four
+   over the axis, whose first eight are empty, and down to the time axis, which
+   is not the price axis's to resize. */
+.axis-grip {
+  position: absolute;
+  top: 0;
+  bottom: 26px;   /* TIME_H in chart/layout.js */
+  width: 6px;
+  z-index: 5;
+  cursor: col-resize;
+}
+.axis-grip:hover { background: var(--accentSoft); }
+
+/* The OHLC readout floats over the chart rather than reserving a row, so the
+   candles keep the full height when nothing is hovered. */
+.ohlc {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  display: flex;
+  gap: 12px;
+  padding: 5px 10px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 11px var(--font);
+  color: var(--dim);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.ohlc b { color: var(--bright); font-weight: 500; }
+.ohlc-time { color: var(--text); }
+.ohlc-vol { color: var(--dim); }
+
+.foot {
+  border-bottom: none;
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font: 11px var(--font);
+  justify-content: flex-start;
+  gap: 20px;
+}
+
+.hint { margin-left: auto; color: #5A5E6B; }
+
+.empty {
+  margin: auto;
+  text-align: center;
+  color: var(--dim);
+  padding: 40px;
+}
+
+.empty h2 { color: var(--bright); font-weight: 500; }
+.empty p { font: 12px var(--font); }
+
+/* ---- live status ---------------------------------------------------------- */
+/*
+   One block, and it was two. A second .status lived a page and a half further
+   down under its own "Status" banner, declaring the same display, the same gap,
+   the same dot and the same three colours, and silently missing .replaying,
+   which only kept working because this block above it still declared it. The
+   two agreed on every value, so nothing looked wrong; what was wrong is that
+   moving either of them would have changed the header, since the header's
+   appearance was resting on which came last in the file.
+*/
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 11px var(--font);
+  color: var(--dim);
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  margin-left: 4px;
+}
+
+.status .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+
+.status.stale { color: var(--warn, #F0A020); }
+.status.stale .dot { background: var(--warn, #F0A020); }
+.status.replaying { color: var(--accent); }
+.status.replaying .dot { background: var(--accent); }
+.status.down { color: var(--alarm); }
+.status.down .dot { background: var(--alarm); }
+
+/* The frame age, reserved a fixed slot and right-aligned inside it. Even with the
+   header no longer able to shift the buttons, an age that changes width still makes
+   the readout itself twitch every frame at 10 Hz. Wide enough for "999ms". */
+.status em {
+  font-style: normal;
+  color: var(--dim);
+  display: inline-block;
+  min-width: 42px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.price.up { color: var(--up); }
+.price.down { color: var(--down); }
+
+/* ---- chart affordances ---------------------------------------------------- */
+
+/* The cross that a double-clicked legend name puts up.
+ 
+   Small, because it sits in the 16px gap between two 10px labels and the thing it
+   is beside is the thing being read. It gets a ground of its own so it reads as a
+   control rather than another mark on the chart, and it only turns red under the
+   pointer, a red cross sitting on a chart says something is wrong, and nothing
+   is: this is an offer, and the answer to it is usually no. */
+/* The small buttons beside a selected drawing or indicator name: its
+   settings gear and the cross that takes it off. */
+.leg-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Big enough to be aimed at rather than found. It sits on a chart the pointer
+     is already busy on, and the last thing a hand wants there is a 13px target
+     between a moving average and a candle. */
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--panel2);
+  color: var(--dim);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.leg-x:hover { background: rgba(247, 82, 95, 0.22); color: var(--alarm); }
+.leg-gear:hover { background: #2A313C; color: var(--bright); }
+.leg-btn:focus-visible { outline: 1px solid var(--dim); outline-offset: 1px; }
+
+.jump {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 4px;
+  cursor: pointer;
+  font: 11px var(--font);
+  padding: 4px 9px;
+}
+
+.jump:hover { background: #2A313C; color: var(--bright); }
+
+.ohlc-live {
+  color: var(--accent);
+}
+
+.book b { color: var(--text); font-weight: 500; }
+

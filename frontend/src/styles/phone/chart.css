@@ -1,0 +1,184 @@
+/* The Chart tab: one pane, the full height between the header and the bar. */
+
+:root[data-device="phone"] .ph-chart {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+:root[data-device="phone"] .ph-stack {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+:root[data-device="phone"] .ph-stack .grid { flex: 1 1 auto; min-height: 0; height: auto; }
+:root[data-device="phone"] .ph-stack .pane { min-width: 0; min-height: 0; }
+
+/* The canvas takes the finger; nothing under it scrolls or zooms. */
+:root[data-device="phone"] .ph-stack .chart-canvas { touch-action: none; }
+
+/* The pane head is the market strip: symbol, price, change, timeframes. What
+   arranges a desk of panes has nothing to arrange here. */
+:root[data-device="phone"] .ph-stack .pane-head {
+  flex-wrap: wrap;
+  row-gap: 6px;
+  column-gap: 10px;
+  padding: 6px 10px;
+}
+/* The first line is the market: symbol, price, the day's move and funding.
+   The second is the timeframes. A narrow pane on the desk hides its price,
+   since the axis carries it; a phone shows it, since it is the one figure a
+   glance at a phone is for. */
+:root[data-device="phone"] .ph-stack .pane-px { display: inline; font-size: 13px; }
+:root[data-device="phone"] .ph-stack .pane-facts {
+  margin-left: auto;
+  margin-block: 0;
+  gap: 14px;
+  padding: 0;
+}
+:root[data-device="phone"] .ph-stack .pane-tfs {
+  flex: 1 0 100%;
+  margin-left: 0;
+  order: 10;
+}
+:root[data-device="phone"] .ph-stack .tf-close,
+:root[data-device="phone"] .ph-stack .title-full { display: none; }
+/* No overflow on the row. It is one picker and two toggles, and a row that
+   scrolls sideways clips downwards too, which hid the bar size menu inside a
+   strip 30px high. See test/phone-bar-size-menu.test.js. */
+:root[data-device="phone"] .ph-stack .pane-tfs { max-width: 100%; }
+/* Follow at the far end of the row, apart from what the chart shows. */
+:root[data-device="phone"] .ph-stack .tf-follow { margin-left: auto; }
+:root[data-device="phone"] .ph-stack .pane-tfs button { min-height: 30px; min-width: 30px; }
+
+/* The axis width is dragged with a mouse on the desk; a finger on the axis
+   scales it instead, through the chart's own drag. */
+:root[data-device="phone"] .ph-stack .axis-grip { display: none; }
+
+/* The drawing tools: a pencil that opens a row of them under the strip. */
+:root[data-device="phone"] .ph-chart { position: relative; }
+/* Over the chart, above the time axis, rather than a row of its own: closed it
+   is one small button, and a row of screen height is a lot to spend on one. */
+:root[data-device="phone"] .ph-chart-tools {
+  position: absolute;
+  z-index: 6;
+  left: 8px;
+  bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+}
+:root[data-device="phone"] .ph-chart-tools:has(.rail) {
+  right: 8px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+:root[data-device="phone"] .ph-draw-toggle { background: var(--panel); }
+:root[data-device="phone"] .ph-draw-toggle {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  color: var(--dim);
+  font: 500 12px var(--font);
+}
+:root[data-device="phone"] .ph-draw-toggle.on {
+  color: var(--bright);
+  border-color: var(--edge);
+  background: var(--panel2, #1e232c);
+}
+:root[data-device="phone"] .ph-chart-tools .rail {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  flex-direction: row;
+  border-right: 0;
+  background: none;
+}
+:root[data-device="phone"] .ph-chart-tools .draw-rail {
+  flex-direction: row;
+  gap: 4px;
+  padding: 4px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+:root[data-device="phone"] .ph-chart-tools .draw-rail::-webkit-scrollbar { display: none; }
+:root[data-device="phone"] .ph-chart-tools .dt {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 32px;
+}
+:root[data-device="phone"] .ph-chart-tools .dt-sep {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+}
+
+/* The menu a long press opens, as a sheet over the bottom of the screen. Hung
+   from the finger it ran off the bottom of a short screen whenever the press
+   was low on the chart, which is where a long entry usually is. The price it
+   was opened at heads it, so it still says where the order would go. */
+:root[data-device="phone"] .ph-stack .ctx {
+  position: fixed;
+  z-index: 75;
+  left: 8px !important;
+  right: 8px;
+  top: auto !important;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  min-width: 0;
+  padding: 6px;
+  border-radius: 12px;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.5);
+}
+:root[data-device="phone"] .ph-stack .ctx-px {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+:root[data-device="phone"] .ph-stack .ctx-item,
+:root[data-device="phone"] .ph-stack .ctx button {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+/* The gear and the crosses on a level, big enough to hit. */
+:root[data-device="phone"] .ph-stack .lv-btn,
+:root[data-device="phone"] .ph-stack .lvl-btn {
+  min-width: 30px;
+  min-height: 30px;
+}
+
+/* A selected drawing's or indicator's gear and cross, a size up for a
+   finger: 26px rather than 20. They grow to the left, inside the room the
+   chart already keeps for the pair (LEG_IN in lib/drawings.js), so the cross
+   still stops short of the price scale and the gap between them stays 3px. */
+:root[data-device="phone"] .ph-stack .leg-btn { width: 26px; height: 26px; }
+:root[data-device="phone"] .ph-stack .leg-gear { margin-left: -12px; }
+:root[data-device="phone"] .ph-stack .leg-x { margin-left: -6px; }
+:root[data-device="phone"] .ph-stack .leg-btn svg { width: 17px; height: 17px; }
+
+/* The bar size select in the strip, at the type the desk gives it beside
+   Indicators: the phone's selects are set larger (phone/sheets.css), and
+   in this row that made "Time - 5m" a size up from its neighbour. It keeps
+   the finger's height. */
+:root[data-device="phone"] .ph-stack .pane-tfs .sel-btn { font-size: 10px; }
+
+/* The chart theme's button, in the strip left of Follow, both at the row's
+   far end: borderless like Follow beside it, its icon the same size. */
+:root[data-device="phone"] .ph-stack .pane-tfs .chart-theme { display: flex; margin-left: auto; }
+:root[data-device="phone"] .ph-stack .pane-tfs .tf-theme {
+  width: 30px;
+  height: 30px;
+  border-color: transparent;
+}
+:root[data-device="phone"] .ph-stack .pane-tfs .tf-theme svg { width: 15px; height: 15px; }
+:root[data-device="phone"] .ph-stack .pane-tfs .chart-theme ~ .tf-follow { margin-left: 0; }

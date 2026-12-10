@@ -1,0 +1,267 @@
+/* Three columns rather than space-between, so the width of what is on the left
+   cannot move what is in the middle.
+   With space-between, the timeframe buttons sat wherever the title happened to end,
+   and the title contains live numbers, the frame age going from 20ms to 200ms is
+   one more character, which slid every button right by half of it. A control that
+   moves while you are reaching for it is a control you misclick. The outer columns
+   are equal fractions, so the centre group is centred on the header itself and only
+   ever moves when the window does. */
+.bar.head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.bar.head .trade { justify-self: end; }
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  /* Grid items refuse to shrink below their content without this, which would push
+     the centre column off true on a narrow window. */
+  min-width: 0;
+}
+
+.title strong {
+  color: var(--bright);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.price {
+  font: 600 18px/1 var(--font);
+  color: var(--bright);
+}
+
+.chg { font: 12px/1 var(--font); }
+.chg.up { color: var(--up); }
+.chg.down { color: var(--down); }
+
+.tfs { display: flex; gap: 2px; }
+
+.tf {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--dim);
+  padding: 5px 11px;
+  border-radius: 4px;
+  cursor: pointer;
+  font: 12px var(--font);
+}
+
+.tf:hover { color: var(--text); background: var(--panel2); }
+
+.tf:disabled {
+  color: #4A4E5A;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+/* Lit the way the drawing rail lights the tool in hand: a wash of the accent inside a
+   border of it, rather than a block of it.
+   These sit directly above the candles, and a solid white chip up there was the
+   brightest thing on the chart, brighter than the price, and it was only telling you
+   which timeframe you already knew you were on. */
+.tf.on {
+  color: var(--bright);
+  background: var(--accentSoft);
+  border-color: var(--accentEdge);
+}
+.tf.on:hover { background: var(--accentSoft); }
+
+/* The timeframe and the range span, two selects side by side. The look is
+   the select widget's (widgets/select.css); this is their size, a step down
+   to sit in a pane's header beside the icon toggles. The menus are the
+   .pick-menu every list in here opens, with room for the widest rung. */
+.pane-tfs .sel-btn { height: 22px; padding: 0 6px; gap: 4px; font-size: 10px; }
+.pane-tfs .pick-menu { min-width: 72px; }
+
+/* The bar size as the icon buttons beside it are drawn, Indicators and
+   Follow: no box and no fill until the pointer is on it, so the header reads
+   as one row of controls rather than one boxed select among bare icons. */
+.pane-tfs .sel-btn.tf-pick { border-color: transparent; background: transparent; }
+.pane-tfs .sel-btn.tf-pick:hover,
+.pane-tfs .sel-btn.tf-pick[aria-expanded="true"] { border-color: transparent; background: var(--panel2); }
+
+/* Set apart from the timeframes it sits beside: those pick what is drawn, this
+   picks what is drawn *on top*. The gap and the swatch say so without a label. */
+.vwap-tf {
+  margin-left: 10px;
+  letter-spacing: 0.4px;
+}
+
+.vwap-tf.on {
+  color: #7B96FF;
+  background: rgba(41, 98, 255, 0.16);
+  border-color: rgba(41, 98, 255, 0.55);
+}
+
+.vwap-tf.on:hover { background: rgba(41, 98, 255, 0.26); }
+
+/* The right-hand slot of a header bar, set apart from the controls beside it. */
+.trade {
+  display: flex;
+  gap: 6px;
+  margin-left: 14px;
+}
+
+/* The open position's readout. Top right of the chart, opposite the OHLC panel, so
+   the two never cover each other. */
+.ticket {
+  position: absolute;
+  top: 46px;
+  right: 88px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 11px var(--font);
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.side-tag {
+  padding: 2px 7px;
+  border-radius: 3px;
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.side-tag.long { background: var(--bid); }
+.side-tag.short { background: var(--ask); }
+
+.fig-row b { color: var(--bright); font-weight: 500; }
+.fig-row em { font-style: normal; margin-left: 8px; }
+.pnl.up b, .pnl.up em { color: var(--bid); }
+.pnl.down b, .pnl.down em { color: var(--ask); }
+
+.tk-close {
+  background: transparent;
+  border: 1px solid var(--edge);
+  color: var(--text);
+  padding: 3px 9px;
+  border-radius: 3px;
+  cursor: pointer;
+  font: 11px var(--font);
+}
+
+.tk-close:hover { color: var(--bright); }
+
+/* The box that stands in for a level caption while its worth is retyped. Set in
+   the caption's own type so the figure does not jump as it becomes editable. */
+/* The editor for what a level is worth: a name, the figure, and the currency.
+   It used to be a bare box over a bare number, opening on "3" at a stop is
+   three of nothing, in neither direction and in no currency. */
+.risk-edit {
+  position: absolute;
+  /* Above the armed strip, which is 12. Both want the same band of the chart,
+     the strip sits on the entry, this opens on a level, and a plan with its
+     levels drawn close puts one over the other. Whichever is being typed into
+     is the one to read. */
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 5px;
+  background: var(--bg);
+  border: 1px solid var(--accentEdge, var(--dim));
+  border-radius: 3px;
+}
+
+.risk-what {
+  font: 11px var(--font);
+  color: var(--text);
+}
+
+.risk-unit { font: 10px var(--font); color: var(--dim); }
+
+.risk-in {
+  width: 74px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--bright);
+  font: 11px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.risk-in:focus { outline: none; }
+
+/* Retyping a level's worth resizes the order under it, which is the part of the
+   gesture nobody expects: the number typed is an outcome and the number changed
+   is the position. So the change is stated and pressed for, in the terminal's
+   own dialog, the one the margin mode and leverage pickers open in.
+
+   It used to be a panel of its own on --panel, and --panel inside a pane is the
+   chart's panel: a chart set to a black ground painted this box black while
+   every other dialog in the terminal kept the application's shades. All that is
+   left here is the three parts inside the dialog's note: what is about to
+   happen, the figures it happens to, and what leaves the browser. */
+
+/* The sentence. It is the one thing in here somebody has to read rather than
+   scan, so it is set at the terminal's reading colour and given room under it,
+   and the figures it is about follow rather than compete with it. */
+.resize-what {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+/* A figure line. Tabular, so the two sizes line up digit under digit and the
+   change is a shape rather than a subtraction. */
+.resize-size {
+  display: block;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.resize-size b { color: var(--bright); }
+.resize-size em { font-style: normal; color: var(--dim); padding: 0 2px; }
+
+/* Whether anything is sent, which is prose again and the smaller fact of the
+   two, so it sits back at the note's own colour. */
+.resize-sends {
+  display: block;
+  margin-top: 8px;
+  color: var(--dim);
+}
+
+/* The way off one level, in its own square beside the box that names it.
+ *
+ * Everything about where it goes is the canvas's: the square is drawn there,
+ * next to the pill and in the same colour, and every dimension here comes from
+ * the measurement that drew it. The colour is the ink that box already worked
+ * out shows on its own fill, which is not something CSS can know. So all this
+ * says is how the glyph sits in the square it was given, which is dead centre
+ * on both axes.
+ *
+ * No hover state. The square is already the level's own colour and the cross on
+ * it is already at full strength: there is nothing left for a hover to reveal,
+ * and a block that changes under the pointer on a chart where colour means
+ * which side a level is reads as the level changing. */
+.drop-level {
+  position: absolute;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  /* Drawn to be read at a glance, not found by looking for it.
+   *
+   * It sits on a block of the level's own colour, which is a busy ground for a
+   * hairline glyph: at 10px and seven tenths opacity the cross was the faintest
+   * thing inside the box it lives in, and it is the only part of that box that
+   * does anything. Full strength, a size up, and the weight the rest of this
+   * terminal gives a control rather than a label. */
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  z-index: 7;
+}
+
+

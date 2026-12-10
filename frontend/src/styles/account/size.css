@@ -1,0 +1,25 @@
+/* ---- size and leverage, under the buy/sell buttons ------------------------ */
+
+.tk-size {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* A field's name above its box, as written and a step darker than the text,
+   --field-label: small grey capitals were hard to read in Inter, and the text
+   colour put the name level with the figure typed under it. A table's column
+   names wear it too, smaller, see .ord-cols. */
+.micro {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--field-label);
+}
+
+/* The size line: the StopTrack widget at its small size, the leverage
+   dialog's track made thinner for a rail's width. This only spaces it. */
+.tk-track { margin: 10px 0 4px; }
+

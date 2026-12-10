@@ -1,0 +1,74 @@
+/* The Trade tab: the ticket alone, the width of the screen. The book and the
+   rest of the market are on the Market tab, below. */
+
+:root[data-device="phone"] .ph-trade .side {
+  width: auto;
+  display: block;
+  padding: 8px 12px 12px;
+  border-left: 0;
+  overflow: visible;
+}
+:root[data-device="phone"] .ph-trade .ticket { min-width: 0; margin-top: 0; }
+
+/* Controls a thumb can hit. */
+:root[data-device="phone"] .ph-trade .fig-row button { min-height: 34px; }
+:root[data-device="phone"] .ph-trade .ticket .amount-input { min-height: 40px; }
+
+/* The book, the ladder, the prints and funding: the desk's widgets without
+   their frame. The row above names them, so their tab goes; their pair
+   stays, to say which market they show. On the screen's ground rather than
+   a panel. The order book keeps its switch between the book and the ladder,
+   and its band width. */
+:root[data-device="phone"] .ph-mkt .wf {
+  border: 0;
+  background: none;
+}
+:root[data-device="phone"] .ph-mkt .wf-tab { display: none; }
+:root[data-device="phone"] .ph-mkt .dtab { min-height: 38px; padding: 0 14px; font-size: 13px; }
+
+/* The Market tab: the row of Order Book, Trades and Funding, and under it
+   the one picked, filling the screen to the tab bar. The prints scroll inside
+   their list, so the pair, the filters and the minute's flow stay put over
+   them. */
+:root[data-device="phone"] .ph-market { overflow: hidden; }
+:root[data-device="phone"] .ph-mkt {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+:root[data-device="phone"] .ph-mkt-tabs { flex: 0 0 auto; padding: 0 12px; }
+:root[data-device="phone"] .ph-mkt .wf { flex: 1 1 auto; min-height: 0; }
+:root[data-device="phone"] .ph-mkt .wf-body { min-height: 0; }
+:root[data-device="phone"] .ph-mkt .wf-pane {
+  padding: 8px 12px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:root[data-device="phone"] .ph-mkt .tape-body { overflow: hidden; }
+:root[data-device="phone"] .ph-mkt .tape-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The size column's unit, $ or the coin, sits on the headings' line. The
+   phone's thumb-sized select (sheets.css) made it a 38px box that pushed the
+   line apart and left its figure off centre; it is drawn at the heading's
+   size here, and the finger room is an invisible margin round it instead. */
+:root[data-device="phone"] .tape-cols .tape-unit.sel-btn.sel-sm {
+  position: relative;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px 7px;
+  margin: -4px 0;
+  font-size: 11px;
+}
+:root[data-device="phone"] .tape-cols .tape-unit::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+

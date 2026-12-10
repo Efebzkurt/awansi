@@ -1,0 +1,24 @@
+/* Trimmed to its ink before it got here, so this height is the height of the letters
+   rather than of whatever margin the export happened to carry. */
+.brand {
+  display: block;
+  height: 19px;
+  width: auto;
+}
+
+/* The mark and its qualifier, as one object. Sat on the wordmark's foot, since
+   the mark is lowercase with no descenders and its baseline is its bottom edge. */
+.hd-brand {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  /* A link to the desk; it should not look like one. */
+  color: inherit;
+  text-decoration: none;
+}
+
+
+.hd-mid { display: flex; justify-content: center; }
+.tiny { font-size: 10px; }
+
+

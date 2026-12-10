@@ -1,0 +1,27 @@
+/* ---------------------------------------------------------------------------
+   A row of a menu
+   ---------------------------------------------------------------------------
+   A picture and a name, pressed to choose it. The layout menu on the rail and
+   the widget menu in the header list their choices the same way. The surface
+   under them is .pop-surface; where each menu hangs stays with it.
+*/
+.menu-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 10px 6px 7px;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  color: var(--dim);
+  cursor: pointer;
+  font-size: 11px;
+  white-space: nowrap;
+  text-align: left;
+}
+.menu-opt:hover:not(:disabled) { background: var(--panel2); color: var(--text); }
+.menu-opt.on { color: var(--accent); }
+.menu-opt:disabled { cursor: default; opacity: 0.5; }
+
+/* What a row says about itself after its name, held to the right. */
+.menu-opt-note { margin-left: auto; padding-left: 14px; font-size: 10px; color: var(--dim); }

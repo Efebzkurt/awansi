@@ -1,0 +1,159 @@
+/* ---------------------------------------------------------------------------
+   Armed entry
+   ---------------------------------------------------------------------------
+   Sits on the chart at the price the order would get, spanning the plot so the
+   level is unmistakable, the buttons are on a line, not floating near one.
+*/
+.arm {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  /* No height, so the box's top is the price and the boxes on it centre
+     about that line. It was a full-height box pulled up by half of itself,
+     and half of a box 18.2px tall put the line between device pixels. */
+  height: 0;
+  pointer-events: none;   /* the chart keeps the crosshair; buttons opt back in */
+  z-index: 12;
+}
+
+/* The line itself, drawn behind the buttons. One device pixel, see the
+   snapping in EntryStrip, which sets --hair. */
+.arm::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--hair, 1px);
+  background: var(--accent);
+  opacity: 0.55;
+}
+.arm-market::before { background: var(--warn, #F0A020); }
+/* L's line stops where the plot does, so the tags on the price axis, the
+   crosshair's and the live price's, sit clear of it rather than struck through.
+   The plot's edge and not --price-w: the axis also carries a column for the
+   level tags (PDH, PDL), which --price-w does not count, and the tags start
+   left of it. --arm-end is set from the plot by EntryStrip. */
+.arm-limit::before { right: auto; width: var(--arm-end, 100%); }
+
+/* With a plan on the chart the entry already has a line and a label of its own,
+   so the strip draws neither: no rule, no price, just the sentence about what
+   sends it. */
+.arm-staged::before { display: none; }
+/* A target or a stop following the cursor draws its own dashed line in its own
+   colour at the pointer, so the strip's white rule would be a second line laid
+   on top of it. */
+.arm-level::before { display: none; }
+
+/* L's strip, and a plan from either key once it is staged, read from the left
+   like M's buttons do. They sat at the right-hand end of the line once, beside
+   the price axis, which put the two ways into a position at opposite ends of
+   the chart: a hand that had learnt where W and S are looked in the wrong
+   place for what the mouse buttons do. One side for every way in. */
+
+.arm-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid;
+  border-radius: 3px;
+  cursor: pointer;
+  pointer-events: auto;
+  color: #fff;
+  font: 600 11px/1 var(--font);
+  letter-spacing: 0.03em;
+}
+.arm-btn.long { background: var(--bid); border-color: var(--bid); }
+.arm-btn.short { background: var(--ask); border-color: var(--ask); }
+
+/* What a limit is waiting for. No buttons on this strip: it tracks the
+   crosshair, so anything clickable here would sit under the pointer and eat the
+   very click that fires the order. The words are the whole control. */
+.arm-click {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--dim);
+}
+/* Smaller once there is a plan on the chart. Before the first click this strip
+   is the instruction and deserves its size; after it, the chart carries an order
+   with three labelled lines and the sentence is a reminder beside them, at
+   full size it was the loudest thing on a chart it is not about. */
+.arm-staged .arm-click {
+  padding: 2px 6px;
+  font-size: 10px;
+  gap: 4px;
+}
+/* On the desk the strip sits on the entry line beside the entry's box, so it
+   takes that box's height, 15px and a hairline of border, and the two read as
+   one run along the line rather than as two boxes of different sizes. */
+.arm-staged .arm-click { padding-top: 1px; padding-bottom: 1px; }
+
+.arm-click b { font-weight: 600; }
+.arm-click b.up { color: var(--bid); }
+.arm-click b.down { color: var(--ask); }
+.arm-click em { font-style: normal; opacity: 0.5; }
+
+/* The same box as the sentence beside it, so the two sit at one height. */
+.arm-px {
+  position: relative;
+  padding: 2px 7px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font: 10.5px/1.2 var(--font);
+  font-variant-numeric: tabular-nums;
+  color: var(--bright);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 15px;
+  padding: 1px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  font: 600 10px/1.4 var(--font);
+  text-align: center;
+}
+
+.arm-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--bright);
+}
+/* The side that is planned, in the strip that says what the next click does.
+   Set apart from the keys beside it: it is a statement about the chart, where
+   they are instructions. Scoped to the header's note: the chart's strip for a
+   staged plan carries .arm-staged too, and an unscoped rule set that strip in
+   spaced capitals, a fifth wider than the words needed. */
+.arm-hint .arm-staged { font-style: normal; color: var(--bright); font-size: 11px; }
+
+.arm-hint kbd { border-color: var(--line); }
+
+
+/* A drawing tool waiting for its one click, at the top of the plot. Out of the
+   pointer's way for the same reason the strips above are: the click it asks
+   for lands on the chart underneath. */
+.draw-hint {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 12;
+}

@@ -1,0 +1,176 @@
+/* Fallback values for the first paint. features/chart/lib/theme.js overwrites these from the
+   same object the canvas renderer reads, so the chart and the chrome cannot
+   drift apart, edit the palette there, not here. */
+:root {
+  /* One family for the whole terminal.
+     Inter rather than a monospace: at 10 and 11px the mono faces are wide enough that
+     a row of the book runs out of room before its numbers do, and their letterforms
+     are built for reading code down a page rather than numbers across a row. What the
+     monospace was really being used for is column alignment, and that is what
+     tabular-nums below actually asks for, Inter's figures are all one width with it
+     on, and none of the rest of the face has to pay for it. */
+  --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* The application's own ground. Fixed: the palette on the drawing rail sets
+     the chart's colours, and `--chart-*` below is where those land. */
+  --bg: #0E1117;
+  --panel: #161A21;
+  --panel2: #20262F;
+  --line: #272D37;
+
+  /* The ground between the desk's panels, and the handle a widget is
+     dragged wider by: one width, so the gap and the grip in it agree. */
+  --gutter: 6px;
+
+  /* The edge of something you can press.
+     --line is a separator, and a separator's job is to be found only when it is
+     looked for, at #272D37 on #161A21 it is about a step and a half of value
+     off its ground. Right for a rule between two rows, wrong for the outline of
+     a button, which was borrowing it: disconnect, reset to defaults and the rest
+     of the quiet secondary buttons were a label floating in a panel with no
+     visible box around it, and a control nobody can find the edge of does not
+     read as a control. Far enough off the panel shades to draw a box, well short
+     of --dim, which is where these go on hover and has to stay a step above
+     wherever they rest. */
+  --edge: #3B4351;
+
+  /* The same four under names `.grid` does not map.
+     Inside the charts, --bg and friends are the chart's ground, that is the
+     whole point of the mapping below, and anything drawn in there inherits
+     it, including a dialog that only happens to be mounted in a pane. A dialog
+     is not part of the chart: it is the terminal's own furniture, and a black
+     chart theme should not repaint it. These are what such a thing restores. */
+  --ui-bg: #0E1117;
+  --ui-panel: #161A21;
+  --ui-panel2: #20262F;
+  --ui-line: #272D37;
+  /* And the inks read on them, which a light chart ground turns dark inside
+     `.grid`, see --chart-text below. */
+  --ui-text: #d1d4dc;
+  --ui-dim: #787b86;
+  --ui-bright: #eaecef;
+  --ui-accent: #eaecef;
+  --ui-accentSoft: rgba(234, 236, 239, 0.12);
+  --ui-accentEdge: rgba(234, 236, 239, 0.42);
+  --ui-accentText: #0e1117;
+
+  /* The chart's ground, and the surfaces lifted off it. Overwritten by
+     applyTheme(); these are the values for the first paint, before the stored
+     palette has been read. Only `.grid` maps them onto the four above. */
+  --chart-bg: #0E1117;
+  --chart-panel: #161A21;
+  --chart-panel2: #20262F;
+  --chart-line: #272D37;
+  /* The inks read on the chart's ground: the terminal's own on a dark one,
+     dark ones on a light one. Overwritten by applyTheme() too. */
+  --chart-text: #d1d4dc;
+  --chart-dim: #787b86;
+  --chart-bright: #eaecef;
+  --chart-accent: #eaecef;
+  --chart-accentSoft: rgba(234, 236, 239, 0.12);
+  --chart-accentEdge: rgba(234, 236, 239, 0.42);
+  --chart-accentText: #0e1117;
+  --text: #D1D4DC;
+  --dim: #787B86;
+  --bright: #EAECEF;
+  --up: #66BB6A;
+  --down: #F7525F;
+  /* Green and red that the palette cannot move. `--up` and `--down` above are the
+     candles and are the user's to set; these three are not.
+
+     Everything that means *buy or sell* takes --bid and --ask: the book, the ladder,
+     the ticket's two buttons, the entry strip, the long and short tags. So does
+     everything that means *gain or loss*: a position's PnL, realized or not, and
+     every gain and loss on the profile. Under Mono the candles are two greys, and
+     a profit has to read as one whatever the chart looks like. Everything
+     that means *something is wrong or armed* takes --alarm: LIVE, an error, the
+     button that drops a position, the eye that says the drawings are hidden.
+
+     They are separated from the candles for two reasons. A bid is green and an offer
+     is red on every venue that has ever shipped a ladder, and that is a convention
+     the reader arrives with. And every one of these is a filled button with white
+     text on it, under the mono palette, where up is #E9E9E9, "buy / long" was white
+     on white. See the notes in theme.js, which is where the values live. */
+  --bid: #66BB6A;
+  --ask: #F7525F;
+  --alarm: #F7525F;
+  /* The open position's line on the chart, and the profile's profit chart.
+     Overwritten by applyTheme() from theme.js, like the candles. */
+  --entryFilled: #8b5cf6;
+  --accent: #eaecef;
+  --accentSoft: rgba(234, 236, 239, 0.12);
+  --accentEdge: rgba(234, 236, 239, 0.42);
+  --accentText: #0e1117;
+  /* The VWAP keeps the blue. It is the one line here the data draws rather than you,
+     and it is the reason nothing else on screen is blue any more. */
+  --vwap: #2962FF;
+
+}
+
+* { box-sizing: border-box; }
+
+/* The one thing the monospace was doing that has to survive it. Every number on this
+   screen sits in a column that is read down, a ladder, a book, a pnl, and digits
+   that change width make the column shiver on every tick. */
+body { font-variant-numeric: tabular-nums; }
+
+/* min-height, not height: the page is taller than the window now, the chart fills
+   it and the trade log sits under the fold. Pinning the height to 100% would clip
+   the log instead of scrolling to it. */
+html, body, #root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* The chart and its own bars fill the window exactly, so the trade log starts one
+   screen down: the chart is what you are here for and it gets the whole of it. The
+   floor stops it collapsing to nothing on a short window, below that the log simply
+   starts a little sooner.
+
+   Wheeling over the canvas zooms rather than scrolls, which is what a chart should
+   do, so the footer carries a button down to the log instead of relying on the
+   gesture. See .to-trades.
+
+   The ticket floats over the chart from here, which is why this is the positioned
+   ancestor rather than .app: anchored to .app it would drift down the page as the
+   log under it grew. */
+.chart-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  height: 100vh;
+  min-height: 460px;
+}
+
+/* Wraps the log so the button above it has something to scroll to. */
+.log-dock {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+

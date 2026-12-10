@@ -1,0 +1,36 @@
+# The terminal's database: Postgres in Docker, on this machine only.
+#
+# deploy/setup.sh and deploy/start.sh start it for you; by hand it is
+#
+#   docker compose up -d --wait db
+#
+# The data lives in the named volume below, so it survives the container being
+# removed or upgraded. `docker compose down -v` deletes it, and with it every
+# connected exchange key and the order history.
+name: awansi-local
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: awansi
+      POSTGRES_PASSWORD: awansi
+      POSTGRES_DB: awansi
+    # Loopback only. 5433 so it cannot collide with a Postgres somebody already
+    # runs on the usual port; AWANSI_DB_PORT moves it, and .env.local's
+    # AWANSI_DATABASE_URL has to say the same port.
+    ports:
+      - "127.0.0.1:${AWANSI_DB_PORT:-5433}:5432"
+    volumes:
+      - awansi-local-db:/var/lib/postgresql/data
+    restart: unless-stopped
+    # The daemon migrates on boot and connects immediately, so "the container is
+    # up" is not the same question as "the database will answer".
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U awansi -d awansi"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  awansi-local-db:

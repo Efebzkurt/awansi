@@ -1,0 +1,26 @@
+/* ---------------------------------------------------------------------------
+   The skin, the class .skin
+   ---------------------------------------------------------------------------
+   A fixed palette for a surface that must look the same to everybody, whatever
+   the reader has set the terminal's own colours to: the share card, which is
+   an image somebody else will see, and the account menu, drawn in glass over
+   whatever is behind it. The terminal's palette is the reader's; this one is
+   the product's default values held still.
+
+   Colours only: nothing about layout, so anything can wear it.
+*/
+.skin {
+  --skin-ink: #07090d;
+  --skin-surface: #0e1117;
+  --skin-raise: #161a21;
+  /* The step above --skin-raise, the terminal's own panel2. */
+  --skin-raise2: #20262f;
+  --skin-line: #1c222c;
+  --skin-rule: #272d37;
+  --skin-fg: #eaecef;
+  --skin-body: #d1d4dc;
+  --skin-dim: #787b86;
+  --skin-bid: #66bb6a;
+  --skin-ask: #f7525f;
+  --skin-text: 'Inter Variable', system-ui, sans-serif;
+}

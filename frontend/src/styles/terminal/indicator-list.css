@@ -1,0 +1,48 @@
+/* The two headings in the indicator list. The first section is what this chart
+   is drawing; the second is everything else there is. */
+.ind-head {
+  margin: 10px 0 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.ind-list > div:first-child .ind-head { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* The star that files a row under Favourites.
+   Dim until the row is hovered or the star is set, because it is a second
+   question the list is asking and fourteen lit stars down the side would read
+   as fourteen things already decided. */
+.ind-fav {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px 0 2px;
+  background: transparent;
+  border: 0;
+  /* Visible without being hovered.
+     It was --line, which is the colour of a border on this palette: against the
+     dialog's own background the star was all but invisible until the pointer
+     happened to cross its row, so the way to keep an indicator at the top of the
+     list was a control nobody could see. Dim is quiet enough to stay behind the
+     names and solid enough to be a thing. */
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.ind-entry:hover .ind-fav { color: var(--text); }
+.ind-fav:hover { color: var(--bright); }
+.ind-fav.on, .ind-entry:hover .ind-fav.on { color: var(--accent); }
+
+/* An indicator with more than one of itself: the three moving averages.
+   The heading is said once and the slots line up under it, each its own row of
+   a checkbox and the two things that describe that average. */
+/* Three averages on one line, so the entry reads like every other row in the
+   list rather than unfolding into four. The boxes come first, in a group of
+   their own, and the name sits after them the way it sits after one box
+   everywhere else. */
+.ind-slots { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+.ind-slot-tick { flex: 0 0 auto; padding: 0; }
+

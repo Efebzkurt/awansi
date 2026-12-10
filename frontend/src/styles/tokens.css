@@ -1,0 +1,106 @@
+/* The design language, in one place.
+ *
+ * Everything in this folder is a material or a shape rather than a screen. The
+ * rule for what belongs here is whether a second thing would want it: the glass
+ * a button is made of wants to be shared, the width of the exchanges dialog does
+ * not.
+ *
+ * These were spread across styles.css, account.css and landing.css, written out
+ * five times between them, which is how two panels end up a hundredth apart in
+ * fill alpha and look like a mistake rather than a family. A material somebody
+ * has to re-type to reuse is one that drifts.
+ *
+ * Loaded before every other stylesheet, so anything can reach it.
+ */
+
+:root {
+  /* ---- glass ------------------------------------------------------------- *
+   *
+   * One material, written once.
+   *
+   * It had been written out five times across three files by the time anybody
+   * counted: the landing page's button, the wallet card's, the two in the dialogs
+   * over the terminal, and a chip that sat in the header. Every one of them was
+   * the same four numbers, and every one of them was a place the next person
+   * would have to find and match by eye. A material somebody has to re-type to
+   * reuse is one that drifts, and glass drifts visibly: two panels a hundredth
+   * apart in fill alpha look like a mistake rather than a family.
+   *
+   * These live on :root rather than under .skin because the material is
+   * the terminal's dialogs and the account menu, and styles.css is loaded first, so putting them here is
+   * what lets every stylesheet reach them.
+   *
+   * Two scales, because a button and a panel are lit differently. A button is
+   * a small thing you press and its edge is most of what it is; a panel is a
+   * surface, and the same treatment at that size would be a white box. What
+   * they share is the idea: a fill that is mostly the ground showing through,
+   * an edge bright enough to say there is a shape, and a lip along the top
+   * where the light would catch.
+   *
+   * Alpha rather than a colour, throughout. That is what makes it a material:
+   * it takes the ground it is laid on, so the one definition works over the
+   * header, over the landing page's lit grain, and over a scrim on a chart. */
+
+  /* The pressable scale: buttons, and the chip in the header. */
+  --glass-fill: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  --glass-fill-hover: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.09));
+  /* A step down in the same material, for the button that is not the one you
+     came to press. */
+  --glass-fill-soft: rgba(255, 255, 255, 0.04);
+  --glass-fill-soft-hover: rgba(255, 255, 255, 0.09);
+  --glass-edge: rgba(255, 255, 255, 0.26);
+  --glass-edge-hover: rgba(255, 255, 255, 0.38);
+  --glass-edge-soft: rgba(255, 255, 255, 0.16);
+  --glass-edge-soft-hover: rgba(255, 255, 255, 0.3);
+  /* The lip: one pixel of light along the top edge. It is the part that reads
+     at any size, which is why a 236px menu still looks like a material. */
+  --glass-lip: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --glass-lip-hover: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  --glass-lift: 0 8px 24px -12px rgba(0, 0, 0, 0.9);
+  --glass-lift-hover: 0 10px 30px -12px rgba(0, 0, 0, 0.9);
+  --glass-blur: 12px;
+  /* The box a glass button is drawn in.
+   *
+   * Tokenised because it is the part that kept drifting. The material was never
+   * the argument: the wallet card's button and the landing page's hero button
+   * have always been the same fill, edge, lip and lift, and the only thing
+   * separating them was 13 and 20 of padding against 12 and 22. That is a
+   * difference nobody can see and two places somebody has to keep in step by
+   * eye, which is how one of them ends up a pixel off and looking like a
+   * mistake. Start now's numbers, since that is the button in the product this
+   * one is measured against. */
+  --glass-pad: 13px 20px;
+  --glass-size: 14px;
+  /* The dialog scale.
+   *
+   * Two sizes, because a button on a landing hero and a button in a popover are
+   * not doing the same job. On the page it is the one thing being offered and
+   * has a band to itself; in a 560px dialog it sits under a checklist, and in a
+   * 236px menu it is one row among four. At the hero's 13 and 20 it was the
+   * loudest thing in a panel whose point is the facts above it. */
+  --glass-pad-tight: 8px 14px;
+  --glass-size-tight: 12px;
+  /* The hero button's corner, which is now every glass corner. The wallet
+     card's button was drawn at 3 and the landing page's at 2, which is a difference
+     nobody can see and everybody has to decide about. One value, and it is the
+     one on the button this product is most looked at through. */
+  --glass-radius: 2px;
+
+  /* The panel scale: the dialogs that are made of this rather than pressed. */
+  --glass-panel-edge: linear-gradient(145deg,
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.08) 48%,
+    rgba(255, 255, 255, 0.24));
+  --glass-panel-lip: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --glass-panel-lift: 0 18px 44px rgba(0, 0, 0, 0.55);
+  --glass-panel-radius: 12px;
+  /* The lights behind a panel. Two above and one below, because glass is only
+     a material over something lit and one light leaves the foot in flat black. */
+  --glass-light-top:
+    radial-gradient(42% 50% at 24% 46%, rgba(255, 255, 255, 0.17), transparent 76%),
+    radial-gradient(40% 48% at 76% 42%, rgba(255, 255, 255, 0.12), transparent 78%);
+  --glass-light-foot:
+    radial-gradient(46% 58% at 50% 74%, rgba(255, 255, 255, 0.11), transparent 74%);
+}

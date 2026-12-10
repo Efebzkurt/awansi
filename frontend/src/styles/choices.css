@@ -1,0 +1,110 @@
+/* One of a few, and exactly one. See shared/ui/Choices.jsx for why these are cards
+ * with their explanations inside rather than buttons with a sentence under them.
+ *
+ * Lit in the same accent wash a .tf uses when it is on, so "chosen" means the
+ * same thing here as it does on the timeframes.
+ *
+ * A two column grid: the mark in a narrow first column, the title and the
+ * description stacked in the second, so the description starts under the title
+ * rather than under the mark and the text keeps one left edge. */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  column-gap: 10px;
+  row-gap: 3px;
+  align-items: start;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text);
+  font: 12px var(--font);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.choice.on {
+  background: var(--accentSoft);
+  border-color: var(--accentEdge);
+  cursor: default;
+}
+.choice.on:hover {
+  background: var(--accentSoft);
+  cursor: default;
+}
+.choice:focus-visible { outline: 1px solid var(--accentEdge); outline-offset: 2px; }
+
+/* Not pickable before the setting has been read. Nothing dims: the descriptions
+ * are there to be read, and they are most wanted in exactly the moment nothing
+ * can be picked yet. */
+.choice:disabled { cursor: not-allowed; }
+.choice:disabled:not(.on):hover { border-color: var(--line); }
+
+/* One card the venue will not take right now. This one does dim, because it is
+ * an answer rather than a wait: the card says why, and the dimming says it
+ * before the words are read. */
+.choice.unavailable { opacity: 0.5; }
+
+/* The height of the title's line, so the mark sits centred on the first line of
+ * text however many lines the description runs to. */
+.choice-mark {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 17px;
+}
+
+/* An empty ring off, a ring with a centre on. */
+.choice-dot {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--dim);
+  border-radius: 50%;
+}
+.choice.on .choice-dot {
+  border-color: var(--bright);
+  background: radial-gradient(circle, var(--bright) 0 2.5px, transparent 3px);
+}
+
+.choice-title {
+  grid-column: 2;
+  font-size: 13px;
+  line-height: 17px;
+}
+.choice.on .choice-title { color: var(--bright); }
+
+.choice-desc {
+  grid-column: 2;
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* One point to a line, each hung off a small dot, so a point that wraps starts
+ * its second line under its text rather than under the dot. The dot is centred
+ * on the first line: half of the 1.5 line height, less half the dot. */
+.choice-point {
+  position: relative;
+  display: block;
+  padding-left: 11px;
+}
+.choice-point + .choice-point { margin-top: 2px; }
+.choice-point::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: calc(0.75em - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}

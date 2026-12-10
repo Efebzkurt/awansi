@@ -1,0 +1,38 @@
+/* ---------------------------------------------------------------------------
+   A select: the current value in a box, and a caret saying it opens a list
+   ---------------------------------------------------------------------------
+   The book's pair and a chart's timeframe and range span all wear this. Put
+   on the button a Picker draws (its `className`), or on a button of your own
+   with a .pick-caret in it. Width is the caller's.
+*/
+.sel-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel2);
+  color: var(--text);
+  cursor: pointer;
+  font: 600 11px/1 var(--font);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.sel-btn:hover,
+.sel-btn[aria-expanded="true"] { border-color: var(--dim); color: var(--bright); }
+/* Nothing chosen from this list: a chart on range bars has no timeframe, and
+   one on a clock has no span. The name of the list stands in, quieter. */
+.sel-btn .sel-empty { color: var(--dim); font-weight: 400; }
+
+/* The small one, for a setting at the end of a widget's row of controls: the
+   book's band width, the trades' size line. A figure rather than a name, so
+   lighter and on even digits. */
+.sel-btn.sel-sm {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  font: 10px/1 var(--font);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,79 @@
+/* Shortcuts panel -------------------------------------------------------- */
+.shortcuts { position: relative; display: flex; }
+
+.sc-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  /* Anchored to the button's left edge, because the button is on the left now.
+     Right-anchored, it opened towards a window edge six pixels away and most of
+     the sheet was off screen. */
+  left: 0;
+  z-index: 40;
+  width: 310px;
+  padding: 10px;
+  /* Two sections of shortcuts is taller than a short window. Scroll the panel
+     rather than letting the last few rows fall off the bottom of the screen. */
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+.sc-head {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bright);
+}
+
+.sc-table { width: 100%; border-collapse: collapse; }
+.sc-table td { padding: 4px 0; vertical-align: top; }
+
+/* The group label. Second table onward gets a rule above it, the two halves
+   are a page break, not a heading. */
+.sc-table td.sc-sub {
+  padding-top: 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+.sc-table + .sc-table td.sc-sub {
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+/* Wider than it was, and allowed to wrap. The rows are sequences now, "L then
+   left click", and 92px with nowrap was sized for a single chip. */
+.sc-keys { width: 148px; vertical-align: top; padding-right: 10px; }
+.sc-keys kbd { margin-right: 3px; }
+
+/* The word between two presses. Small and dim: it is punctuation for the chips,
+   not a third thing to read. */
+.sc-then {
+  margin: 0 4px 0 1px;
+  font-size: 10px;
+  color: var(--text);
+}
+
+/* The sentence the whole section is a variation of. */
+.sc-lead {
+  padding: 0 0 7px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.sc-hold {
+  margin-right: 5px;
+  font-size: 10px;
+  color: var(--text);
+}
+
+.sc-what { font-size: 11px; line-height: 1.45; }
+.sc-note { display: block; font-size: 10px; }
+
+.sc-foot {
+  margin: 9px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  line-height: 1.5;
+}
+

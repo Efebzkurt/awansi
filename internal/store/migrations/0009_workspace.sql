@@ -1,0 +1,13 @@
+-- The terminal's arrangement, kept with the account rather than with the browser.
+--
+-- Colours, indicators, the watchlist, how the window is split: all of it lived
+-- in localStorage, which means it belonged to one browser on one machine and was
+-- gone the moment somebody signed in from another. This is the same document,
+-- stored against the user, so the terminal opens the way they left it wherever
+-- they open it.
+--
+-- One JSONB column rather than a table of settings. The client owns the shape --
+-- it is the only thing that reads it -- and every field in it is a preference
+-- whose loss costs nothing but a re-arranged screen. A schema here would be a
+-- migration every time a switch is added to the rail.
+ALTER TABLE users ADD COLUMN workspace JSONB;

@@ -1,0 +1,393 @@
+/* ---------------------------------------------------------------------------
+   Order history and trade history, the blotter's other two tabs
+   ---------------------------------------------------------------------------
+   The rows are the live tabs' rows: the same rail, the same air, the same
+   figure register, so the four tabs read as one panel. What differs is the
+   columns, and the line above the rows that says what the range can and cannot
+   show.
+*/
+
+/* The range picker and the "as of", on a row of their own under the tabs,
+   set to the left edge the rows start at. */
+.hist-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 10px 0;
+}
+
+/* The start and end of the rows, each a button that opens a month. In the
+   range buttons' own box, so the row reads as one set of controls. */
+.hist-dates {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.hist-dates-arrow { color: var(--dim); }
+.hist-date {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  font: 12px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.hist-date:hover { color: var(--bright); }
+.hist-date.on { border-color: var(--dim); background: var(--panel2); color: var(--bright); }
+
+/* The month a date is picked from. Drawn into the body, see DateRange, whose
+   POP_W and POP_H are this box's size and have to move with it. */
+.date-pop {
+  position: fixed;
+  z-index: 60;
+  width: 300px;
+  box-sizing: border-box;
+  padding: 14px;
+  font: 13px var(--font);
+  color: var(--text);
+}
+.date-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.date-pop-title { font-weight: 600; color: var(--bright); }
+.date-pop-nav {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  font: 20px/1 var(--font);
+}
+.date-pop-nav:hover:not(:disabled) { background: var(--panel2); color: var(--bright); }
+.date-pop-nav:disabled { color: var(--line); cursor: default; }
+.date-pop-hint { margin: 2px 0 10px; text-align: center; color: var(--dim); font-size: 11px; }
+.date-pop-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px 0;
+}
+.date-pop-wd { padding-bottom: 6px; text-align: center; color: var(--dim); font-size: 11px; }
+.date-pop-day {
+  height: 36px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  font: 13px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.date-pop-day:hover:not(:disabled) { background: var(--panel2); color: var(--bright); }
+.date-pop-day.out { color: var(--dim); }
+.date-pop-day.today { box-shadow: inset 0 0 0 1px var(--line); }
+/* The days between the two ends, tinted; the ends themselves lit. */
+.date-pop-day.in { border-radius: 0; background: var(--accentSoft); color: var(--bright); }
+.date-pop-day.end,
+.date-pop-day.end:hover { background: var(--accent); color: var(--accentText); font-weight: 600; }
+.date-pop-day:disabled { color: var(--line); cursor: default; }
+
+/* The market filter, after the dates. Its list scrolls: the picker is drawn
+   for four options, and an account can have traded forty markets. */
+/* The button in the range buttons' own shape, lit the way a chosen one is:
+   it always holds a choice, All Markets included. */
+.hist-market-btn {
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel2);
+  color: var(--bright);
+  cursor: pointer;
+  font: 10px/1 var(--font);
+  letter-spacing: 0.04em;
+}
+
+/* Set apart from the dates: they describe the range, the filter narrows it,
+   and at the row's own gap the two read as one phrase. */
+.hist-market { margin-left: 18px; }
+
+.hist-market .pick-menu {
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+/* What the range cannot show, in words, above the rows it is about. Quiet,
+   because most of the time it is a fact about the exchange rather than a
+   problem, and read before the rows, because it changes what they mean. */
+.hist-notices {
+  padding: 12px 15px 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.hist-notices p { margin: 0 0 4px; }
+
+.hist-error {
+  margin: 0;
+  padding: 10px 15px 0;
+  font-size: 11px;
+  color: var(--ask);
+}
+
+/* The history list scrolls inside the panel rather than growing it.
+ *
+ * The live tabs grow with their rows because there are only ever a handful;
+ * a history of three months is a hundred rows and more, and grown into the
+ * page it pushed the terminal down by its whole length. So it keeps a height
+ * of its own and scrolls within it, and the label line stays at the top of
+ * what is scrolling, where the figures under it can still be named. */
+.hist-list {
+  max-height: 520px;
+  overflow-y: auto;
+  padding-bottom: 12px;
+}
+.hist-list .ord-cols {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+}
+
+/* Trade history only: every other fill a shade darker, so a long list of
+   near-identical fills can be followed across without losing the line.
+   Counted over the fills alone, the column heads share the row's classes and
+   would shift the count. Half way to panel2, so the hover, which is panel2,
+   still stands out from both. */
+.hist-list > .hist-trd:nth-child(even of .hist-trd:not(.ord-cols)) {
+  background: color-mix(in srgb, var(--panel2) 50%, var(--panel));
+}
+/* Through the same "of" as the stripe, or the stripe outweighs it and the
+   darker rows never light up under the pointer. */
+.hist-list > .hist-trd:nth-child(n of .hist-trd:not(.ord-cols)):hover { background: var(--panel2); }
+
+/* Order history: time, market, side, type, price, trigger, average, filled,
+   status. The time leads, because a history is read by when. */
+.hist-ord {
+  grid-template-columns:
+    minmax(124px, 0.9fr) minmax(112px, 1.1fr) 40px minmax(120px, 1fr) minmax(84px, 0.8fr)
+    minmax(96px, 0.8fr) minmax(84px, 0.8fr) minmax(112px, 1fr) minmax(128px, 1fr);
+}
+/* The one tab whose rows are shorter than the rest. Every cell is a single
+   line of text, and a history of orders is long and mostly cancelled, so it is
+   set tighter to be scanned rather than stopped at. */
+.ord-row.hist-ord { min-height: 0; }
+
+/* Trade history: time, market, direction, price, amount, value, fee, role,
+   pnl. The direction is wide enough for CLOSE SHORT. */
+.hist-trd {
+  grid-template-columns:
+    minmax(124px, 0.9fr) minmax(112px, 1.1fr) 76px minmax(84px, 0.8fr) minmax(84px, 0.8fr)
+    minmax(84px, 0.8fr) minmax(112px, 1fr) 52px minmax(96px, 0.9fr);
+}
+
+/* Reduce only or close position, worn by the type it qualifies. */
+.hist-flag {
+  margin-left: 6px;
+  color: var(--text);
+  font: 10px/1 var(--font);
+  font-style: normal;
+}
+
+/* The outcome. Filled in the row's white, the rest dim: a history is mostly
+   orders that did not fill, and the ones that did are what it is read for. */
+.hist-status { color: var(--dim); }
+.hist-status.st-filled,
+.hist-status.st-triggered,
+.hist-status.st-finished { color: var(--bright); }
+
+/* Realized profit and loss, in the fixed green and red the position tab's
+   pnl wears, so a gain reads the same on both tabs under any chart theme. */
+.hist-trd .up { color: var(--bid); }
+.hist-trd .down { color: var(--ask); }
+
+.hist-more {
+  display: block;
+  margin: 12px auto 0;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  font: 11px/1 var(--font);
+}
+.hist-more:hover { color: var(--bright); background: var(--panel2); }
+.hist-more:disabled { opacity: 0.5; cursor: default; }
+
+/* The list's shape while it is read. The bars sit on the figures' baseline
+   height, and the rows do not light up under the pointer: there is nothing in
+   them to point at yet. */
+.hist-skel-row:hover { background: none; }
+/* On the line colour rather than panel2: these bars sit on the panel itself,
+   where panel2 is one step off it and all but vanished at the low end of the
+   breathe. */
+.hist-skel { height: 9px; max-width: 120px; background: var(--line); }
+
+/* The direction in title case, as Hyperliquid writes it: Close Long rather
+   than the shared side style's CLOSE LONG. */
+.ord-side.hist-dir {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 11px;
+  color: var(--bright);
+}
+
+/* Realized PnL on a pill of its own colour: a dark green or red behind, the
+   fixed green or red mixed into the panel, and a light one for the figure, the
+   same colour mixed toward white, so the figure reads clearly against it. The
+   unit inside takes the figure's colour, held back, rather than the grey it
+   wears elsewhere, which went muddy on the pill. */
+.ord-px .hist-pnl {
+  display: inline-flex;
+  align-items: baseline;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+/* In the green and red the palette cannot move, not the candles': under Mono
+   the candles are light and dark grey, and a gain and a loss came out as two
+   greys. */
+.ord-px .hist-pnl.up {
+  color: color-mix(in srgb, var(--bid) 45%, white);
+  background: color-mix(in srgb, var(--bid) 28%, var(--panel));
+}
+.ord-px .hist-pnl.down {
+  color: color-mix(in srgb, var(--ask) 45%, white);
+  background: color-mix(in srgb, var(--ask) 28%, var(--panel));
+}
+/* A fill that made nothing: the same pill in the panel's grey, so a zero is
+   still in the column's shape but says nothing about a side. */
+.ord-px .hist-pnl.zero {
+  color: var(--text);
+  background: var(--panel2);
+}
+.ord-px .hist-pnl .ord-trg { color: inherit; opacity: 0.7; }
+
+/* Position history: the trade history's rows, three columns of them, each a
+   button that opens the rest of the position under it. See
+   blotter/PositionHistory.jsx. */
+/* The three columns share the row's width evenly, the way the trade
+   history's spread across it, with the arrow at the far edge, where the eye
+   ends a row. */
+.hist-pos {
+  grid-template-columns: repeat(3, minmax(120px, 1fr)) 14px;
+}
+/* What it made sits against the arrow, its heading over it: the figure and
+   the way into the rest of the position read as one thing at the row's end. */
+.hist-pos > :nth-child(3) { justify-self: end; text-align: right; }
+button.hist-pos {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+/* Every other position a shade darker, the trade history's stripe. Counted
+   over the position rows alone: the label line shares their classes, and an
+   opened position puts its figures and chart between two rows, and neither
+   may shift the count. */
+.hist-list > .hist-pos:nth-child(even of .hist-pos:not(.ord-cols)) {
+  background: color-mix(in srgb, var(--panel2) 50%, var(--panel));
+}
+/* Over the stripe, which outweighs a plain hover: the row under the pointer,
+   and the opened one, which shares its ground with what it opened. */
+.hist-list > .hist-pos:nth-child(n of .hist-pos:not(.ord-cols)):hover,
+.hist-list > .hist-pos.open:nth-child(n of .hist-pos:not(.ord-cols)) { background: var(--panel2); }
+.hist-pos:focus-visible { outline: 1px solid var(--dim); outline-offset: -1px; }
+/* Pointing right while shut, the way a row that leads somewhere does, and
+   down once it is open, at what it opened. */
+.hist-pos-arrow {
+  display: inline-flex;
+  justify-content: center;
+  color: var(--dim);
+  transform: rotate(-90deg);
+  transition: transform 140ms ease, color 140ms ease;
+}
+.hist-pos:hover .hist-pos-arrow { color: var(--bright); }
+.hist-pos.open .hist-pos-arrow { transform: none; color: var(--bright); }
+/* The rest of the position, under its row and on the same ground, label over
+   value, in a row of its own that wraps on a narrow panel. */
+.hist-pos-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 14px 12px;
+  margin: 0;
+  padding: 4px 10px 18px;
+  background: var(--panel2);
+  font-size: 11px;
+}
+.hist-pos-more dt {
+  margin-bottom: 4px;
+  color: var(--dim);
+  font-size: 10px;
+}
+.hist-pos-more dd {
+  margin: 0;
+  color: var(--bright);
+  font-variant-numeric: tabular-nums;
+}
+.hist-pos-more .up { color: var(--bid); }
+.hist-pos-more .down { color: var(--ask); }
+.hist-pos-more .ord-trg { color: var(--dim); }
+
+/* The way to post a closed position, under its figures. See SharePosition.jsx. */
+.hist-pos-share { display: flex; padding: 0 6px 12px; }
+
+/* The chart under an opened position, on the same ground as its figures.
+   See blotter/PositionChart.jsx. The box keeps its height while it is read,
+   so the list does not jump when the candles arrive. */
+.hist-pos-open { background: var(--panel2); }
+.pos-chart {
+  position: relative;
+  margin: 0 10px;
+  padding: 0 0 14px;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+.pos-chart-svg { display: block; margin-top: 10px; }
+.pos-chart-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  color: var(--dim);
+  font-size: 11px;
+}
+.pos-chart-grid { stroke: var(--line); stroke-width: 1; opacity: 0.6; }
+.pos-chart-axis {
+  fill: var(--dim);
+  font: 10px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.pos-chart-up line { stroke: var(--up); }
+.pos-chart-up rect { fill: var(--up); }
+.pos-chart-down line { stroke: var(--down); }
+.pos-chart-down rect { fill: var(--down); }
+/* A fill: a light neutral tag with the word in it, the same for both sides.
+   The word says which side; a green or red tag sat on candles of the same
+   two colours and was lost among them. Outlined in the panel's colour so it
+   stands off the candle under it. */
+.pos-chart-fill { cursor: default; }
+.pos-chart-fill path,
+.pos-chart-fill rect { fill: var(--bright); stroke: var(--panel2); stroke-width: 1; }
+.pos-chart-fill text {
+  fill: var(--panel);
+  font: 700 11px var(--font);
+  letter-spacing: 0.04em;
+}
+/* Only the candle size, at the right under the scale, where a chart says it. */
+.pos-chart-key {
+  padding-top: 4px;
+  text-align: right;
+  font-size: 10px;
+}

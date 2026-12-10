@@ -1,0 +1,256 @@
+/* The frame: the header, the panel on screen, the trade bar and the tabs. */
+
+:root[data-device="phone"] .app-phone {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Taps are taps. A double tap that zooms the page is the browser taking a
+     gesture the chart wants for itself. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The terminal on a phone does not scroll as a page: each panel scrolls inside
+   itself, between a header and a tab bar that stay put. The profile is a page,
+   and scrolls as one. */
+:root[data-device="phone"] .app-phone:not(.app-profile) { overflow-y: hidden; }
+
+:root[data-device="phone"] .app-phone [hidden] { display: none !important; }
+
+/* No hover on glass. The desk's tips open on a resting pointer and a phone has
+   none; a tap would put one up and leave it there over what it opened. */
+:root[data-device="phone"] .tip { display: none !important; }
+
+/* The header. */
+:root[data-device="phone"] .ph-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: env(safe-area-inset-top, 0px) 12px 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+:root[data-device="phone"] .ph-brand { flex: 0 0 auto; display: flex; align-items: center; }
+:root[data-device="phone"] .ph-brand .brand { height: 18px; width: auto; }
+:root[data-device="phone"] .ph-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+:root[data-device="phone"] .ph-head .status { font-size: 11px; white-space: nowrap; }
+
+/* The account menu and the balance menu, both hung from the right edge of a
+   screen they now have to fit inside. */
+:root[data-device="phone"] .ph-head .acct-menu,
+:root[data-device="phone"] .ph-head .bal-menu {
+  position: fixed;
+  top: calc(48px + env(safe-area-inset-top, 0px));
+  right: 8px;
+  left: auto;
+  /* A column hung from the right edge rather than a band across the screen:
+     narrower, and roomier down its length, rows a finger tall. */
+  width: min(280px, calc(100vw - 16px));
+  min-width: 0;
+  max-height: calc(100dvh - 64px - env(safe-area-inset-top, 0px));
+  overflow-y: auto;
+  z-index: 70;
+}
+:root[data-device="phone"] .ph-head .bal-menu { padding: 14px 14px 12px; }
+:root[data-device="phone"] .ph-head .bal-menu-k { padding-bottom: 10px; font-size: 13px; }
+:root[data-device="phone"] .ph-head .bal-row { padding: 10px 0; }
+:root[data-device="phone"] .ph-head .bal-row-k { font-size: 13px; }
+:root[data-device="phone"] .ph-head .bal-row-v { font-size: 14px; }
+:root[data-device="phone"] .ph-head .bal-move { margin: 4px 0 8px auto; font-size: 12px; }
+:root[data-device="phone"] .ph-head .bal-row-total { margin-top: 6px; padding-top: 12px; }
+:root[data-device="phone"] .ph-head .acct-menu { padding: 16px 14px 14px; }
+:root[data-device="phone"] .ph-head .acct-who { padding-bottom: 14px; }
+
+/* The balance in the header is its figure alone: the menu under it says
+   what it is the total of. The marks beside the words stay. */
+:root[data-device="phone"] .ph-head .bal-label { display: none; }
+/* One button to a row, down the narrow menu. */
+:root[data-device="phone"] .ph-acct-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+:root[data-device="phone"] .ph-acct-row {
+  height: 44px;
+  font-size: 13px;
+  justify-content: center;
+}
+
+
+/* The desk, one panel at a time. */
+:root[data-device="phone"] .ph-desk {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+:root[data-device="phone"] .ph-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* The two ways in at the market, under the thumb. */
+:root[data-device="phone"] .ph-tradebar {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+:root[data-device="phone"] .ph-tb-btn {
+  height: 42px;
+  border: 0;
+  border-radius: 8px;
+  font: 600 15px var(--font);
+  color: #fff;
+  cursor: pointer;
+}
+:root[data-device="phone"] .ph-tb-btn.long { background: var(--bid); }
+:root[data-device="phone"] .ph-tb-btn.short { background: var(--ask); }
+:root[data-device="phone"] .ph-tradebar.locked .ph-tb-btn { opacity: 0.55; }
+:root[data-device="phone"] .ph-tb-px {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--bright);
+  min-width: 72px;
+}
+:root[data-device="phone"] .ph-tb-px em {
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+/* MKT or LMT on an endless wheel, like a phone clock's hours and minutes.
+   One row tall and as tall as the Long and Short beside it (WHEEL_ROW in
+   PhoneDesk.jsx is that row): the band is the whole wheel, and the labels roll
+   through it, leaning and fading at its edges as they go. Rows snap, so a
+   swipe always stops on one. Both choices look the same; the label is what
+   says which. */
+:root[data-device="phone"] .ph-wheel {
+  position: relative;
+  width: 80px;
+  height: 42px;
+  perspective: 120px;
+}
+:root[data-device="phone"] .ph-wheel-band {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: var(--panel2, #1e232c);
+  border: 1px solid var(--edge);
+  pointer-events: none;
+}
+:root[data-device="phone"] .ph-wheel-track {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  box-sizing: border-box;
+  transform-style: preserve-3d;
+  /* On the track, not the wheel, so the band's own edge stays sharp. */
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+}
+:root[data-device="phone"] .ph-wheel-track::-webkit-scrollbar { display: none; }
+:root[data-device="phone"] .ph-wheel-row {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+  /* Centred by the flex box, not by line-height: the font shorthand below
+     resets line-height, which left the label at the top of its row. */
+  font: 600 13px var(--font);
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  opacity: 0.45;
+  transition: opacity 120ms, color 120ms, transform 120ms;
+  cursor: pointer;
+  user-select: none;
+}
+:root[data-device="phone"] .ph-wheel-row.on { color: var(--bright); opacity: 1; }
+
+/* A plan drawn: the same bar, now the confirmation for it. */
+:root[data-device="phone"] .ph-tb-btn.discard {
+  background: var(--panel2, #1e232c);
+  border: 1px solid var(--edge);
+  color: var(--bright);
+}
+
+/* The tabs. */
+:root[data-device="phone"] .ph-nav {
+  flex: 0 0 auto;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+:root[data-device="phone"] .ph-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 54px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: 500 11px var(--font);
+  cursor: pointer;
+}
+:root[data-device="phone"] .ph-tab.on { color: var(--bright); }
+:root[data-device="phone"] .ph-tab.on svg { color: var(--bright); }
+
+/* Toasts across the top, the width of the screen, clear of the header. */
+:root[data-device="phone"] .toasts {
+  top: calc(52px + env(safe-area-inset-top, 0px));
+  right: 8px;
+  left: 8px;
+  bottom: auto;
+  width: auto;
+  max-width: none;
+}
+
+/* Sixteen pixels in every field, or iOS zooms the page to read what is typed
+   into it and leaves it zoomed. A floor, not a size: the leverage dialog's
+   figure is set far larger on purpose, and this took it down to 16. */
+:root[data-device="phone"] .app-phone input:not(.lev-big),
+:root[data-device="phone"] .app-phone select,
+:root[data-device="phone"] .app-phone textarea,
+:root[data-device="phone"] .scrim input:not(.lev-big),
+:root[data-device="phone"] .scrim textarea {
+  font-size: 16px;
+}
+
+/* The menu's other rows at the same finger height: the exchange it trades on
+   and the history of deposits and withdrawals. */
+:root[data-device="phone"] .ph-head .acct-menu .acct-row { padding-top: 12px; font-size: 12px; }
+:root[data-device="phone"] .ph-head .acct-menu .acct-wide { min-height: 40px; margin-top: 10px; font-size: 12px; }

@@ -1,0 +1,486 @@
+/* ---------------------------------------------------------------------------
+   The drawing rail
+   ---------------------------------------------------------------------------
+   Down the left edge, outside the grid, so it does not move or duplicate when
+   the layout splits into two or four charts. 34px: an 18px icon with 8px of air
+   either side, which is as narrow as a click target can be and still be one.
+
+   Deliberately quiet. Every button here is off almost all of the time, and a
+   column of lit icons beside a chart reads as part of the chart. Only the tool
+   in your hand lights up.
+*/
+/* The rail scrolls when the window is short, so its tips cannot live inside it,
+   they would be clipped by the same overflow. This wrapper holds them, and it
+   does not scroll. */
+.rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 34px;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+
+
+.draw-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  padding: 6px 0;
+  overflow-y: auto;
+}
+
+.dt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+.dt:hover { background: var(--panel2); color: var(--text); }
+
+/* The tool in hand. Violet, matching what it draws, the button and the line
+   it makes are the same colour, so the rail answers "what am I holding" from
+   the corner of your eye. */
+.dt.on {
+  background: var(--accentSoft);
+  border-color: var(--accentEdge);
+  color: var(--bright);
+}
+
+/* Drawings hidden. Red, because that is a state the chart is lying to you in,
+   dimming the icon would put it among the seven other dim icons and the levels
+   would stay gone with nothing on screen admitting it. */
+.dt.off { color: var(--alarm); }
+
+.dt.danger:hover:not(:disabled) {
+  background: rgba(247, 82, 95, 0.15);
+  color: var(--alarm);
+}
+.dt:disabled { opacity: 0.3; cursor: default; }
+
+.dt-sep {
+  width: 18px;
+  height: 1px;
+  margin: 5px 0;
+  background: var(--line);
+}
+
+/* The rail's tooltip. See shared/ui/Tip.jsx for why it is not the browser's.
+   Fixed, and placed from the button's own rect: `.draw-rail` scrolls, so anything
+   inside it that points outward is clipped at the rail's 34px. */
+.tip {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* Centred on the button it describes, then pushed back inside the window if
+     that would hang it off an edge. Both are arithmetic on the measured box, in
+     Tip.jsx, which is the only place that knows where the window ends. */
+  max-width: 240px;
+  padding: 4px 8px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  font: 11px/1.45 var(--font);
+  color: var(--text);
+  white-space: nowrap;
+  /* It follows the pointer's target, and a tip that could be hovered would flicker
+     between showing and hiding wherever it overlapped the next button. */
+  pointer-events: none;
+}
+
+/* Pointing back at the button. A rotated square rather than a border triangle, so it
+   carries the same two edges the panel has and reads as part of it. */
+.tip::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  background: var(--panel2);
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transform: rotate(45deg);
+}
+
+/* Hanging under its button instead of beside it, for the rows of buttons: the
+   arrow moves to the top edge and shows its other two sides, and it is placed
+   from the left rather than centred, because a tip pushed off the window's edge
+   still has to point at the button it belongs to. */
+.tip.tip-below::before {
+  left: var(--tip-arrow, 50%);
+  top: -4px;
+  margin-top: 0;
+  margin-left: -3px;
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Text that wraps, the long magnet line, or a clear that names a count, is left
+   as prose. Only the short ones stay on one line, which is most of them. */
+.tip-label { white-space: normal; }
+
+/* The shortcut as a key cap rather than "(alt+T)" in the same grey as the label. The
+   caps are dimmer than the words: the label is what you came for, the keys are what
+   you take away. */
+.tip-keys {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 3px;
+  color: var(--dim);
+}
+.tip-keys kbd { border-color: var(--line); }
+
+.cp-presets {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.cp-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 0;
+  padding: 6px 2px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+  font: 10px/1 var(--font);
+  letter-spacing: 0.02em;
+}
+.cp-preset:hover { color: var(--text); }
+.cp-preset.on {
+  border-color: var(--accent);
+  background: var(--accentSoft);
+  color: var(--bright);
+}
+
+/* The palette in miniature: the two candle colours on the ground they sit on, which
+   is the whole of what a preset is. */
+.cp-chips {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+.cp-chips i { width: 9px; height: 14px; border-radius: 1px; }
+
+/* Relative, because the grid hangs off it. See .cp-grid. */
+.cp-row { display: block; position: relative; }
+
+/* The row whose grid is open.
+   Sixty-four swatches is long enough to lose track of which line you opened, and
+   the panel behind them lists half a dozen. The chip gets a white ring, so the
+   answer to "what am I changing" is on screen the whole time it is being
+   changed. */
+.cp-row.on .cp-chip {
+  border-color: var(--bright);
+  box-shadow: 0 0 0 1px var(--bright);
+}
+
+.cp-row.on .cp-name, .cp-row.on .cp-hex { color: var(--bright); }
+
+/* The row itself: the colour, what it is for, and what it currently is. The
+   whole line opens the grid, because the line is the target, a 26px chip is
+   not something to have to hit. */
+.cp-line {
+  display: flex;
+  /* The rail's buttons are uppercased by the rule that styles the tool strip;
+     this one is a label, and it carries the case it was written in. */
+  text-transform: none;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cp-chip {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+/* The grid, beside the row it belongs to rather than under it.
+   In the flow it pushed everything below it down, and the panel is taller than
+   what is left of the window, so opening a colour shunted the whole theme panel
+   up or down to make room, and the line being edited moved out from under the
+   pointer that had just clicked it. Floated to the right, the panel behind it
+   does not move at all. The rail is on the left of the window, so there is
+   always chart to open over. */
+.cp-grid {
+  /* Fixed, and placed by the component, see the measurement in DrawTools.jsx.
+     Absolute does not work here: the panel this lives in scrolls, so a child
+     reaching past its edge scrolls the panel sideways instead of floating over
+     the chart. */
+  position: fixed;
+  z-index: 30;
+  width: 196px;
+  padding: 8px;
+  /* A window shorter than the grid scrolls it rather than growing past the
+     edge, which is the failure this rule exists to end. */
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+}
+
+.cp-grid-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.cp-swatch {
+  flex: 1 1 0;
+  height: 18px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+/* The one in use, marked with a ring rather than a tick: a tick needs a colour
+   of its own and there is no colour that shows on all sixty-four of these. */
+.cp-swatch.on { border-color: var(--bright); box-shadow: 0 0 0 1px var(--bg) inset; }
+
+.cp-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--text);
+}
+
+/* A second group inside the colour panel. Ruled off rather than merely spaced,
+   because the five above it are the chart itself and these are things put on top of
+   it, and the list below changes length as indicators come and go. */
+.sub-head {
+  margin: 12px 0 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+
+/* The opacity readout beside the hex, quieter than the hex itself. */
+.cp-pct { margin-left: 5px; color: var(--dim); }
+
+/* The colours somebody added, and the plus that adds one. Ruled off from the
+   grid above, because these are theirs and the grid is ours. */
+.cp-custom {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  margin-bottom: 0;
+}
+
+/* A slot's width even when the row is only the plus, so it stays a square
+   and does not stretch across the grid. Nine to the row rather than the
+   grid's eight: a full row of eight added colours still has the pen beside
+   it. */
+.cp-custom .cp-swatch { flex: 0 0 calc((100% - 32px) / 9); }
+/* The pen at the row's right end, wherever the colours stop. */
+.cp-custom .cp-edit { margin-left: auto; }
+/* With the pen lit each added colour carries a cross, white on a dark ring so
+   it reads on a pale colour as well as a dark one. */
+.cp-custom.removing .cp-swatch:not(.cp-edit) {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  cursor: pointer;
+}
+.cp-custom.removing .cp-swatch:not(.cp-edit) svg {
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
+}
+
+.cp-add {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px dashed var(--edge);
+  color: var(--dim);
+  font: 500 13px/1 var(--font);
+}
+.cp-add.on { color: var(--bright); border-color: var(--text); }
+.cp-add:hover { color: var(--bright); }
+
+/* The code field under the grid's colours, ruled off like the opacity under
+   it, and across the grid. */
+.cp-code {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.cp-code-in { width: 100%; }
+
+.cp-opacity {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.cp-opacity-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+.cp-opacity-head code {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The track is the colour itself, clear on the left to solid on the right,
+   over the same squares the chips use. The background is set inline, because
+   it is the colour being edited. margin: 0 for the reason .stop-range gives. */
+.cp-opacity-range {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.cp-opacity-range:focus { outline: none; }
+.cp-opacity-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bright);
+  border: 2px solid var(--panel2);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.cp-opacity-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bright);
+  border: 2px solid var(--panel2);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+
+/* The picker the plus opens, level with the grid and beside it. Fixed and
+   placed by Swatch.jsx, like the grid. */
+.cp-picker {
+  position: fixed;
+  z-index: 31;
+  width: 196px;
+  padding: 8px;
+}
+
+/* Saturation left to right, brightness top to bottom, over the pure hue that
+   is the element's own background. */
+.cp-sv {
+  position: relative;
+  height: 128px;
+  border-radius: 3px;
+  background-image:
+    linear-gradient(to top, #000, rgba(0, 0, 0, 0)),
+    linear-gradient(to right, #fff, rgba(255, 255, 255, 0));
+  cursor: crosshair;
+  touch-action: none;
+}
+.cp-sv-knob {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.cp-hue {
+  position: relative;
+  height: 10px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  cursor: pointer;
+  touch-action: none;
+}
+.cp-hue-knob {
+  position: absolute;
+  top: -2px;
+  width: 6px;
+  height: 14px;
+  margin-left: -3px;
+  border: 1px solid #000;
+  border-radius: 2px;
+  background: #fff;
+  pointer-events: none;
+}
+
+.cp-picker-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+
+/* The picker's code field takes the row's room beside the chip. The look is
+   the widget's, widgets/hex-field.css. */
+.cp-hex-in { flex: 1 1 auto; }
+
+.cp-picker-acts { justify-content: flex-end; }
+
+/* The eyedropper, level with the hex field and the same height as it. */
+.cp-drop {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  color: var(--text);
+  cursor: pointer;
+}
+.cp-drop:hover { color: var(--bright); }
+
+.cp-btn {
+  padding: 4px 12px;
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  color: var(--text);
+  font: 500 11px/1.4 var(--font);
+  cursor: pointer;
+}
+.cp-btn:hover { color: var(--bright); }
+.cp-btn-ok { background: var(--accent); border-color: var(--accent); color: var(--accentText); }
+.cp-btn-ok:hover { color: var(--accentText); border-color: var(--accent); filter: brightness(1.1); }
+.cp-btn:disabled { opacity: 0.4; cursor: default; }

@@ -1,0 +1,443 @@
+/* ---------------------------------------------------------------------------
+   Open orders, under the chart
+   ---------------------------------------------------------------------------
+   A fixed height rather than a share of the column. What is above it is a
+   canvas that has to be worth looking at, and a panel that grew with its own
+   contents would take the chart apart every time a third order was placed.
+   Seven rows is what fits without argument; past that this scrolls and the
+   chart does not move.
+
+   The height is the same when the panel is empty. It used to collapse to the
+   one sentence saying there was nothing in it, so placing a first order moved
+   the chart up under your pointer, and an empty strip two lines tall did not
+   read as the place your orders live, which is exactly what somebody with no
+   orders yet needs it to say.
+*/
+.orders-panel {
+  /* As tall as what is on. It was a 220px slot with the rows scrolling inside
+     it, which meant the answer to "what have I got resting" was a list you had
+     to scroll a second scrollbar to finish reading, and the outer page,
+     already scrollable, had nothing to show for it.
+
+     Growing here is safe now that the chart is sized to the window rather than
+     to this row (see .grid). The panel gets its rows, the row gets the panel,
+     and the page gets long enough to reach the bottom of them. */
+  /* Grows past its rows to take whatever the row has left over. The page is as
+     tall as its tallest column, and that is usually the ladder and the ticket
+     beside this one, without the grow, the space under the last order was a
+     hole in the middle of the terminal rather than the foot of the panel it
+     belongs to. */
+  flex: 1 1 auto;
+  /* A floor of about eight rows.
+   *
+     Not because eight is a number, but because the panel's height should be a
+     property of the desk rather than of the account: a blotter that is a strip
+     with three orders on it and a section with eight is a layout that moves
+     under you as orders fill. The charts above are sized to the window for the
+     same reason.
+
+     Past eight it grows with what is on and the page scrolls to reach it, and
+     under eight the empty space is where the next order goes. */
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+/* The panel's heading, the Tabs widget (widgets/tabs.css), held off the
+   panel's sides. */
+.ord-head { gap: 2px; padding: 0 8px; }
+
+/* No scrollbar of its own. The rows are the page's now: the panel is as tall as
+   they are and the window scrolls to reach them, so there is one scroller for
+   the whole terminal rather than one per panel. A list that scrolls inside a
+   page that also scrolls is a list whose end you find by accident. */
+/* The list scrolls sideways before the columns give way.
+ *
+ * The rows are a table of ten fixed columns and one flexible one, and on a
+ * narrow window there is a width below which the flexible one, the market,
+ * which is the row's name, would be squeezed to nothing while every figure
+ * beside it kept its track. Scrolling is the honest failure: the columns stay
+ * the width they were designed at, the label line scrolls with the rows it
+ * names, and what is off the edge is off the edge rather than mangled.
+ *
+ * Rare in practice. The terminal is a desktop instrument and the panel is as
+ * wide as the charts above it, which is the whole window less the book. */
+/* The air under the last row. Without it the final position sits on the edge
+   of the panel, which reads as a list that has been cut off rather than one
+   that has ended. */
+.ord-list { flex: 1 1 auto; overflow-x: auto; padding-bottom: 22px; }
+
+/* The rows inside a scrolling list must be as wide as their own columns, not as
+   wide as the viewport, or the track widths are computed against a box narrower
+   than the one they are drawn in. */
+.ord-list > .ord-row { min-width: max-content; }
+
+
+/* An empty tab is the shared empty state, see widgets/empty-state.css. */
+
+/* One row, on a grid rather than flex, so every column lines up down the list.
+   Prices that do not share a left edge cannot be compared at a glance, which is
+   the only thing this panel is for. */
+/* The columns are shares of the row, not widths.
+ *
+ * They were fixed pixels, which was right while this panel was the width of the
+ * chart column and wrong the moment it ran under the ladder as well: every
+ * column kept the size it was designed at, the one flexible track, the market,
+ * swallowed the whole of the extra width, and the symbol ended up a hand's
+ * width from the side beside it.
+ *
+ * Each track now carries a floor and a share: nothing may be narrower than the
+ * figure it holds, and what is left over is divided between them all rather
+ * than landing in one gap. The two controls at the end keep fixed widths, being
+ * words rather than figures, and the side is 40px because "sell" is 40px.
+ */
+.ord-row {
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    minmax(112px, 1.2fr) 40px minmax(72px, 0.7fr) minmax(124px, 1fr)
+    minmax(112px, 1fr) minmax(80px, 1fr) 80px minmax(58px, 0.6fr) 30px;
+  align-items: center;
+  gap: 8px;
+  /* Room around the figures rather than a line between them. The rows carry
+     real money and a list packed to the leading reads as a log to scan past;
+     this one is meant to be stopped at and read.
+
+     The air and the type size move together and in opposite directions: small
+     figures with space around them read as a set of separate facts, where big
+     figures packed tight read as a wall. It is the ratio that does it, not
+     either number on its own. */
+  padding: 18px 10px;
+  font-size: 11px;
+  /* One height for every tab's rows, whatever their tallest cell. Left to the
+     content, the five tabs came out at five heights, 52 to 70 pixels, because
+     a TP and SL stack, a two line market and a pnl pill are each a different
+     size, and switching tabs read as switching panels. 70 is the tallest of
+     them, the position's two line market, so nothing is squeezed and the rest
+     are centred in the same band. Order history alone is let off, see
+     .hist-ord, and the label lines, see .ord-cols. */
+  min-height: 70px;
+}
+
+/* No rule between rows. The side rail already marks where each one starts, and
+   a hairline under every row on top of that draws a grid nobody asked for,
+   the eye follows the horizontals instead of reading across a row. The space
+   above does the separating, and the hover wash says which row you are on. */
+/* Every cell keeps to its track.
+ *
+ * A grid item's default min-width is auto, not zero, which means a cell wider
+ * than its column silently widens the column, and since the label line and
+ * the rows below it hold different content, each one widened differently and
+ * the headings stopped standing over the figures they name. The row is a table
+ * and a table's columns are the same width all the way down, so nothing here
+ * gets to grow: what does not fit is clipped, and the widths above are set so
+ * that nothing has to be.
+ */
+.ord-row > * { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.ord-row:hover { background: var(--panel2); }
+
+/* No side rail. The rows used to open with a green or red tick down the
+   left edge, and the same fact is the Side column's word, in the same colour,
+   a few pixels to the right. Two marks for one fact is one more thing on a row
+   that is read for its figures. */
+
+/* The market: an exchange and a symbol, read as one name. */
+.ord-sym {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The exchange's own mark, square.
+ *
+ * It was a 44px box holding each venue's wordmark, which read as a second
+ * column of text in front of every symbol. The square emblem is what the
+ * header and the balance menu show, so a row is recognised by the same mark.
+ *
+ * Held back a little, because it is there to be told apart at a glance rather
+ * than to be looked at, and brought up to full strength with the row under the
+ * pointer. */
+.ord-venue {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  opacity: 0.75;
+  object-fit: contain;
+}
+.ord-row:hover .ord-venue { opacity: 1; }
+
+/* A coin's logo in place of the exchange's, on the trade history's rows. The
+   watchlist's circle and ring at the size of the mark it replaces, and at full
+   strength: it is the thing the row is about, not a hint beside it. */
+.ord-coin-logo,
+.ord-coin-mark {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.ord-coin-logo { object-fit: cover; }
+.ord-coin-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel2);
+  color: var(--dim);
+  font: 600 7px/1 var(--font);
+}
+
+/* The mark as a way to that exchange. No chrome of its own, it is the logo
+   that is the target, and a box around it would make a second control out of
+   the one thing on the row that is already an emblem. It brightens under the
+   pointer like the rest of the row and takes a ring when tabbed to, because a
+   button reached by keyboard has to show where it is. */
+.ord-venue-go {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ord-venue-go:hover .ord-venue { opacity: 1; }
+.ord-venue-go:focus-visible { outline: 1px solid var(--dim); outline-offset: 2px; border-radius: 2px; }
+
+/* An exchange with no mark on file. Its name in the same box, so the column
+   keeps its rhythm and the row still says where it is. */
+.ord-venue-none {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  height: auto;
+  color: var(--text);
+  font-size: 10px;
+}
+/* Figures set to the left edge of their column, under the label that names
+   them. They were right-aligned, which is the rule for a table of prices read
+   down a column, but the headings above them are words and words set left, so
+   every column had its label at one edge and its figure at the other.
+
+   Digit alignment survives it. These are tabular figures: every numeral is the
+   same width, so a column of prices with the same number of decimals lines up
+   digit for digit from the left as readily as from the right. */
+.ord-px, .ord-qty { text-align: left; font-variant-numeric: tabular-nums; }
+
+/* Buy or sell, long or short. Set in the label register rather than the figure
+   one, it is the only word in a row of numbers, and at the figures' size it
+   competed with them. */
+.ord-side {
+  font-size: 10px;
+}
+.ord-side.long { color: var(--bid); }
+.ord-side.short { color: var(--ask); }
+
+/* How much of the order has already gone through, as the near half of a
+   fraction: "8.0000 / 25.0000". Dimmed because the size is the fact the column
+   is for and the fill is what has happened to it so far. */
+.ord-part { color: var(--dim); font-style: normal; }
+
+/* Leverage, worn by the market it applies to. A chip rather than a number in
+   the row, because it is not a quantity to compare down the column, it is a
+   property of the position, and reading it as one of the figures beside it is
+   how "10" ends up looking like a price. */
+/* What the position is worth, beside how many coins it is. Dim and small: the
+   quantity is the figure the row is stating and this is the one that makes it
+   mean something, the same relationship the pnl has with its percentage. */
+.pos-worth { margin-left: 6px; color: var(--dim); font-style: normal; }
+
+/* Cross or isolated, beside the market it belongs to. The register the venue
+   marks use: a label, not a figure, so it cannot be mistaken for one of the
+   eight numbers to its right. */
+.pos-mode {
+  color: var(--text);
+  font: 10px/1 var(--font);
+  font-style: normal;
+}
+
+/* A position's market on two lines: the pair, then the exchange's mark with
+   the margin mode and leverage beside it. */
+.pos-sym {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+}
+.pos-pair { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The B or S tag: the phone's card shows it, the desk has a side column. */
+.pos-side-tag { display: none; }
+.pos-held { display: flex; align-items: center; gap: 5px; }
+
+/* How much of the margin the venue has spoken for, beside the margin itself.
+   Same relationship the pnl has with its percentage: one figure, two units, and
+   the second is the one that ranks against the other rows. */
+.pos-ratio { margin-left: 6px; opacity: 0.72; font-style: normal; }
+
+/* The margin on an isolated position, which is a control as well as a figure:
+   pressing it opens the dialog that moves it. The figure itself, not a pencil
+   beside it, because the row already carries an editor, a share and two exits,
+   and because the thing being changed is the number.
+
+   No chrome until it is reached for, the way the bracket cell works a few rules
+   down. A blotter of outlined buttons reads as a form, and this cell is a
+   readout on every cross row on the same panel. */
+.pos-margin-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px;
+  margin: -1px -4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.pos-margin-edit:focus-visible {
+  border-color: var(--line);
+  background: var(--panel2);
+  color: var(--bright);
+}
+.pos-margin-edit:hover {
+  background: var(--panel2);
+  color: var(--bright);
+}
+.pos-margin-edit:disabled { cursor: default; opacity: 0.5; }
+/* Quieter than the figure it marks, and brighter with it on hover. */
+.pos-margin-icon { color: var(--dim); flex: none; }
+.pos-margin-edit:hover .pos-margin-icon,
+.pos-margin-edit:focus-visible .pos-margin-icon { color: var(--bright); }
+
+/* Add or Remove, above the box they decide the direction of. The .tf shape the
+   timeframes wear, so the pair reads as one choice with one of them on. */
+.pm-ways { display: flex; align-items: center; gap: 6px; }
+
+/* A position with nothing protecting it. The dashes rather than an empty cell,
+   because an empty cell reads as a column that did not load and this one is a
+   fact worth stating: there is no stop under this. */
+.pos-bare { color: var(--dim); font-style: normal; }
+
+/* The trigger on a stop-limit, beside the price it rests at once triggered. */
+.ord-trg { margin-left: 6px; color: var(--dim); font-style: normal; }
+
+/* When the order was placed. The quietest column on the row, it is read once,
+   when something has been resting longer than you thought. */
+.ord-when {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The target over the stop, not beside it.
+ *
+ * Side by side, two prices of nine characters each needed a hundred and twelve
+ * pixels of a row that has ten other things on it, and the pair read as one
+ * long figure with a gap in it. Stacked, the cell is two thirds narrower, the
+ * two levels sit in the order the market meets them, and TP and SL land in a
+ * column of their own so the eye can run down either one.
+ *
+ * The height is fixed rather than grown into, because it is the tallest cell on
+ * the row and a list where the protected rows are taller than the bare ones is
+ * a list that has to be read one row at a time.
+ */
+.ord-levels {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  /* Two lines of 11px at this leading, plus the padding the editable version
+     of this cell carries. It was 26px, which is the height of the text alone
+     and clipped the stop on every order that had one. */
+  height: 32px;
+  line-height: 1.1;
+  overflow: hidden;
+}
+
+.ord-levels em { font-style: normal; }
+
+/* On a position the cell holds the levels and the way to change them, so the
+   stack of two sits in a row beside its own pencil. */
+.pos-levels { flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px; }
+
+.pos-lv {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+}
+
+/* The same mark the orders tab wears for the same act, and as quiet: a column
+   of pencils beside live positions is a column of invitations, and most rows
+   are read rather than edited. */
+.pos-lv-edit {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+.ord-row:hover .pos-lv-edit { color: var(--text); }
+.pos-lv-edit:hover { color: var(--bright); background: var(--panel2); }
+.pos-lv-edit:disabled { opacity: 0.4; cursor: default; }
+
+/* The word carries the direction, the figure does not. Green and red are the
+   terminal's two loudest colours and a column of prices wearing them read as
+   six live numbers moving, when what is moving is the mark two cells away,
+   these two are levels somebody set and they sit still until they are changed.
+   So the label stays coloured, because TP and SL are what the colour is for,
+   and the price is a price like every other price on the row. */
+.ord-levels .lv-px { color: var(--bright); }
+
+/* The bracket cell on an entry, which is a control rather than a readout: the
+   levels are shown when there are any, and the invitation to set some when
+   there are not. Wearing no chrome until reached for, because a row of outlined
+   buttons down a blotter reads as a form. */
+.ord-lev-edit {
+  padding: 2px 5px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.ord-lev-edit:focus-visible {
+  border-color: var(--line);
+  background: var(--panel2);
+}
+.ord-lev-edit:hover {
+  background: var(--panel2);
+}
+.ord-lev-edit:disabled { cursor: default; opacity: 0.5; }
+
+/* The empty state of that cell: the mark for "change this", not a sentence.
+   Quiet enough not to compete with the rows that do have levels on them,
+   an unprotected order is a normal state, not an alarm, and brought up to
+   full strength under the pointer, where it is about to be pressed. */
+.ord-lev-add { color: var(--dim); }
+.ord-lev-edit:hover .ord-lev-add { color: var(--bright); opacity: 1; }
+
+/* Setting a target and a stop on an order that has not filled.
+ *
+ * Fixed to the viewport rather than placed in the row: the list scrolls and
+ * clips, and this is four times a row's height. Positioned from the button's
+ * own rectangle, the way the tooltip is. */
+
+/* A table's column names: small, as written, and brighter than the grey
+   capitals they were. Over .micro's field label size and .dim's grey. */
+.ord-row.ord-cols.micro { font-size: 11px; font-weight: 400; color: var(--text); }

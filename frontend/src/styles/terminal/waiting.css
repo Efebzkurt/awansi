@@ -1,0 +1,89 @@
+/* Waiting ----------------------------------------------------------------
+ *
+ * Two ways of saying "not yet", chosen by whether the shape of the answer is
+ * known. Where it is, a ladder, a list of symbols, a card of prose, the
+ * wait is drawn as that shape with nothing in it, so the panel is already the
+ * height it will be and nothing below it hops when the data lands. Where it is
+ * not, or where the wait belongs to a button rather than a panel, it is a
+ * spinner.
+ *
+ * Both replaced a sentence. "waiting for a quote" in the middle of an empty
+ * ladder reads as a panel that finished and found nothing, which is the one
+ * thing it does not mean.
+ */
+.skel {
+  display: block;
+  background: var(--panel2);
+  border-radius: 2px;
+  animation: skel-breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes skel-breathe {
+  0%, 100% { opacity: 0.32; }
+  50% { opacity: 0.7; }
+}
+
+/* Rows do not all breathe together. A stack pulsing in lockstep reads as one
+   object blinking; a small stagger reads as several things arriving. */
+.skel:nth-child(2n) { animation-delay: 0.2s; }
+.skel:nth-child(3n) { animation-delay: 0.4s; }
+
+.spin {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--dim);
+  border-radius: 50%;
+  animation: spin 720ms linear infinite;
+}
+
+.cta .spin { width: 13px; height: 13px; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .skel { animation: none; opacity: 0.45; }
+  .spin { animation: none; }
+  .bal-refresh.spinning svg { animation: none; }
+}
+
+/* The ladder before the first quote. Fourteen rows in the ladder's own grid, so
+   the panel does not change height when the book connects. */
+.dom-skel .skel { height: 7px; margin: 5px 0; }
+.dom-skel .dom-cell.bid .skel { margin-left: auto; }
+.dom-skel .dom-px .skel { width: 44px; margin: 5px auto; }
+
+/* The book before the first frame, in its own three columns. The size and the
+   cumulative bar are right-aligned, like the figures they stand in for. */
+.book-skel .skel { height: 7px; margin: 5px 0; }
+.book-skel .book-row .skel:not(.bk-skel-px) { justify-self: end; }
+.bk-skel-px { width: 58px; }
+/* The strip is a three column grid for its two prices and the spread between
+   them; with one bar in it, centring has to come from the container. */
+.book-skel .book-spread { display: flex; justify-content: center; }
+.bk-skel-spread { width: 96px; margin: 1px 0; }
+
+/* A pane whose candles have not arrived. Centred in the space the chart will
+   fill, because there is no shape to imitate: a chart is a picture of numbers
+   nobody has yet. */
+.pane-wait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+/* Bigger than the 14px one that sits inside a button. That size is right beside
+   a word, where the word is doing the explaining; here the ring is alone in a
+   pane the size of a chart, and at 14px it reads as a speck of dust on a black
+   rectangle rather than as the terminal working. */
+.pane-wait .spin { width: 22px; height: 22px; }
+
+/* The symbol list while it is being fetched. Rows of the same height as the
+   real ones, so the dialog does not resize under the search box. */
+.sym-skel { padding: 3px 0; }
+.sym-skel .skel { height: 8px; margin: 8px 10px; }
+.sym-skel .skel:nth-child(odd) { width: 96px; }
+.sym-skel .skel:nth-child(even) { width: 68px; }
+

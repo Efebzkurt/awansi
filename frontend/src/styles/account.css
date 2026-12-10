@@ -1,0 +1,26 @@
+/* The account half of the UI: balances, the venue switch, the connect dialog,
+   the size control and the toasts.
+
+   Split from styles.css because that file is the market side and is already
+   2,400 lines. Everything here borrows the idioms already established there,
+   .tf toggles, the uppercase micro-label, the .status divider, the
+   .ind-scrim/.dlg modal, and adds no new colour vocabulary.
+
+   The colour contract is the thing to hold on to. --up and --down are the
+   candle colours and the user can theme them to white under the mono preset;
+   they never appear in this file. Anything meaning buy or sell takes
+   --bid/--ask, which are fixed. Anything meaning wrong or dangerous takes
+   --alarm. Money itself is --bright, because a balance is neither a side nor an
+   alarm. */
+
+/* The parts below load in this order and the cascade depends on it: a later file
+   wins a tie with an earlier one. Add a new part at the end, or beside what it
+   overrides. */
+
+@import "./account/balances.css";
+@import "./account/venue-switch.css";
+@import "./account/connect.css";
+@import "./account/size.css";
+@import "./account/leverage.css";
+@import "./account/toasts.css";
+@import "./account/exchange-pane.css";

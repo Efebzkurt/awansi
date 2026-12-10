@@ -1,0 +1,108 @@
+/* The ticket under the book, and the dialogs it opens (leverage, margin mode,
+ * position margin, and the target and stop editor), on a ground of their own.
+ *
+ * The labels, units and figures there were drawn in --dim, #787B86, and the
+ * dialogs' notes in #5A5E6B, on grounds of #0E1117 to #161A21, and the buttons
+ * were an outline in --edge around a label in the same grey: hard to read, and
+ * hard to tell from the chart beside them. So the side panel is a step lighter
+ * than the charts, the ticket sits on a raised card above it with filled
+ * buttons and inset fields, and its text is lifted. The dialogs are the same
+ * card, and the button in them that sends is solid.
+ *
+ * Loaded last, beside glass.css, because it restates what the screen
+ * stylesheets set for these parts. */
+
+/* The card's ground, which the top bar and the drawing rail stand on too, so
+   the terminal's own furniture reads as one material around the charts. */
+:root { --furniture: #1A1F28; }
+.head,
+.rail { background: var(--furniture); }
+
+.side { background: #12161D; }
+
+.side .ticket {
+  /* The side panel is a flex column; the card keeps its height in it. */
+  flex: none;
+  margin: 8px 0;
+  padding: 12px;
+  background: var(--furniture);
+  border: 1px solid #2B323E;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.8);
+}
+.side .ticket .tk-size { border-top-color: #2B323E; }
+
+/* On the desk the ticket is its column, not a card inside one. The card was
+   a second frame inside the column's own, two edges and two insets around
+   one form, so the column takes the card's ground and the card goes. The
+   phone keeps the card, where it sits beside the book in one column.
+   Its top is a widget pane's, 5px, because its first row is the pair select
+   and the trades' and the book's stand that far under their tabs. */
+.tk-col { background: var(--furniture); padding: 0; }
+/* 10px each side. The right one is the scrollbar's room, which the column
+   keeps whether or not it scrolls (see .wf-ticket .tk-col): padding there as
+   well put the form 24px off its right edge and 14px off its left. */
+.tk-col .ticket {
+  margin: 0;
+  padding: 5px 0 12px 10px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The card's padding already keeps the veil's button off the edge, and with
+   the veil's own on top "Connect an exchange" was wider than the room left
+   and the clipped gate cut its sides off. */
+.side .ticket .tk-veil { padding: 0; }
+.side .ticket .tk-veil-cta {
+  max-width: 100%;
+  padding-inline: 12px;
+  white-space: normal;
+}
+
+.side .ticket,
+.dlg-ticket {
+  --dim: #A3A9B5;
+  --text: #E6E8EC;
+  --bright: #F4F5F7;
+  --bg: #10141A;
+  --line: #303845;
+  --edge: #465061;
+  --panel2: #252B35;
+}
+
+.dlg-ticket {
+  background: var(--furniture);
+  border-color: #303845;
+  border-radius: 10px;
+}
+
+.side .ticket .fig-row span:last-child { color: var(--bright); }
+.dlg-ticket .hint { color: var(--dim); }
+.dlg-ticket .hint b { color: var(--bright); }
+
+.side .ticket .lev-x,
+.dlg-ticket .dlg-btn,
+.dlg-ticket .tf {
+  background: #262D38;
+  border: 1px solid #3C4554;
+  border-radius: 6px;
+  color: var(--bright);
+}
+.side .ticket .lev-x:hover,
+.dlg-ticket .dlg-btn:hover,
+.dlg-ticket .tf:hover { background: #2F3744; }
+.dlg-ticket .tf.on { background: #3A4352; border-color: #8B93A5; }
+
+/* The one that sends is the dialog widget's .dlg-primary, see
+   widgets/dialog.css. Restated here because the rule above outweighs it. */
+.dlg-ticket .dlg-btn.dlg-primary {
+  background: var(--primary-bg);
+  border-color: var(--primary-bg);
+  color: var(--primary-text);
+}
+.dlg-ticket .dlg-btn.dlg-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}

@@ -1,0 +1,38 @@
+/* The terminal's styles, one file per part of the screen. Order is load order and
+   the cascade depends on it: a later file wins a tie with an earlier one, so add
+   a new part at the end or beside what it overrides, not wherever it reads best. */
+@import "./terminal/base.css";
+@import "./widgets.css";
+@import "./terminal/pane-bar.css";
+@import "./terminal/log.css";
+@import "./terminal/chart.css";
+@import "./terminal/layout.css";
+@import "./terminal/dock.css";
+@import "./terminal/rail.css";
+@import "./terminal/indicators.css";
+@import "./terminal/watchlist.css";
+@import "./terminal/header.css";
+@import "./terminal/book.css";
+@import "./terminal/ticket.css";
+@import "./terminal/grid.css";
+@import "./terminal/pickers.css";
+@import "./terminal/brand.css";
+@import "./terminal/entry.css";
+@import "./terminal/shortcuts.css";
+@import "./terminal/menu.css";
+@import "./terminal/scrollbars.css";
+@import "./terminal/identity.css";
+@import "./terminal/orders.css";
+@import "./terminal/positions.css";
+@import "./terminal/history.css";
+@import "./terminal/funding.css";
+@import "./terminal/waiting.css";
+@import "./terminal/build-tag.css";
+@import "./terminal/colours.css";
+@import "./terminal/balance.css";
+@import "./terminal/indicator-list.css";
+@import "./terminal/indicator-settings.css";
+@import "./terminal/profile.css";
+@import "./terminal/tape.css";
+@import "./terminal/fstat.css";
+@import "./terminal/hub.css";

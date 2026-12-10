@@ -1,0 +1,17 @@
+/* ---------------------------------------------------------------------------
+   The surface a menu or picker opens on
+   ---------------------------------------------------------------------------
+   The picker's list, the symbol search, the layout menu and the date picker
+   each wrote these four lines out and they matched to the pixel. Where one
+   sits and how wide it is stays with each; what it is drawn on is here.
+*/
+.pop-surface {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+}
+
+/* The same surface a shade lighter, for one that opens over another: a
+   colour grid off a panel, a setting off an indicator row. */
+.pop-surface.pop-raised { background: var(--panel2); }

@@ -1,0 +1,34 @@
+/* ---------------------------------------------------------------------------
+   A period's name between a step back and a step on, see shared/ui/PeriodNav.jsx
+   ---------------------------------------------------------------------------
+   The calendar's month, week or year, and the recap's month, on a row under
+   the card's heading.
+*/
+.period-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 12px;
+}
+.period-title {
+  min-width: 150px;
+  font: 600 13px/1 var(--font);
+  text-align: center;
+  color: var(--text);
+}
+
+/* The chevron points down; turned a quarter either way for back and on. */
+.period-step {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+.period-step:hover:not(:disabled) { color: var(--text); }
+/* Nothing further on: the recap's month running now. */
+.period-step:disabled { opacity: 0.35; cursor: default; }
+.period-step.prev svg { transform: rotate(90deg); }
+.period-step.next svg { transform: rotate(-90deg); }

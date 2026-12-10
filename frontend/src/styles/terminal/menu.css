@@ -1,0 +1,48 @@
+/* Right-click entry ------------------------------------------------------ */
+.ctx {
+  position: absolute;
+  z-index: 20;
+  min-width: 140px;
+  padding: 4px;
+}
+
+.ctx-px {
+  padding: 4px 8px 6px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+  font: 11px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  color: var(--bright);
+}
+
+.ctx-item {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  color: var(--text);
+  cursor: pointer;
+  font: 11px/1 var(--font);
+  text-align: left;
+}
+.ctx-item:hover { background: var(--panel2); }
+.ctx-item.long:hover { background: var(--bid); color: #fff; }
+.ctx-item.short:hover { background: var(--ask); color: #fff; }
+/* Closing at market is the one item here that acts on the position rather than
+   opening something, so it is set apart from the two entries above it. */
+.ctx-item.flat { color: var(--bright); border-top: 1px solid var(--line); }
+.ctx-item.flat:hover { background: var(--panel2); color: #fff; }
+.ctx-item.plain { color: var(--dim); }
+
+/* A resting limit. Neither green nor red, those two are the side, and this is
+   not about the side. It is the one state in the ticket that is waiting rather
+   than happening, and the amber the status readout already uses for "not wrong,
+   not right yet" is the colour this terminal has for that. */
+.side-tag.working {
+  background: transparent;
+  border: 1px solid var(--warn, #F0A020);
+  color: var(--warn, #F0A020);
+}
+

@@ -1,0 +1,17 @@
+/* ---- venue switch --------------------------------------------------------- */
+
+.venues { display: flex; gap: 2px; }
+
+/* Says whether you could trade there, not whether you can chart it: clicking
+   always switches the data, because market data is public. */
+.venue-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.venue-dot.ok { background: var(--bid); }
+.venue-dot.bad { background: var(--alarm); }
+.venue-dot.none { background: var(--dim); opacity: 0.5; }
+

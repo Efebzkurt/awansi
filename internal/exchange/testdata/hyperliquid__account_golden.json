@@ -1,0 +1,596 @@
+{
+  "frames": [
+    {
+      "dex": "",
+      "fills": [],
+      "orders": [],
+      "open_orders_seen": true,
+      "open_orders": [
+        {
+          "venue_order_id": "563191264115",
+          "coid": "5317edabdfce6c96f248c583524cb97a",
+          "venue": "hyperliquid",
+          "symbol": "XRPUSDC",
+          "purpose": "entry",
+          "side": "buy",
+          "type": "limit",
+          "price": 1.277,
+          "qty": 9,
+          "filled_qty": 0,
+          "status": "open",
+          "at_ms": 1790924774124
+        },
+        {
+          "venue_order_id": "562620132218",
+          "coid": "0628b53caf767638543e64882669ff92",
+          "venue": "hyperliquid",
+          "symbol": "XRPUSDC",
+          "purpose": "sl",
+          "side": "sell",
+          "type": "market",
+          "trigger_price": 1.3602,
+          "qty": 0,
+          "filled_qty": 0,
+          "reduce_only": true,
+          "close_position": true,
+          "status": "open",
+          "at_ms": 1790874940623
+        },
+        {
+          "venue_order_id": "562625984293",
+          "coid": "a894e00ac29b4051f32a4fd30ff5b1cd",
+          "venue": "hyperliquid",
+          "symbol": "XRPUSDC",
+          "purpose": "entry",
+          "side": "buy",
+          "type": "stop",
+          "trigger_price": 1.6009,
+          "qty": 7,
+          "filled_qty": 0,
+          "status": "open",
+          "at_ms": 1790875278242
+        }
+      ],
+      "positions": []
+    },
+    {
+      "dex": "",
+      "fills": [],
+      "orders": [],
+      "open_orders_seen": true,
+      "open_orders": [
+        {
+          "venue_order_id": "614952492685",
+          "coid": "1a7755638f3905c0228dd6e0c4fea071",
+          "venue": "hyperliquid",
+          "symbol": "HYPEUSDC",
+          "purpose": "sl",
+          "side": "sell",
+          "type": "market",
+          "trigger_price": 62.7,
+          "qty": 0,
+          "filled_qty": 0,
+          "reduce_only": true,
+          "close_position": true,
+          "status": "open",
+          "at_ms": 1795510838478
+        },
+        {
+          "venue_order_id": "614952465708",
+          "coid": "64623fafc601a7c2cdbca588e9b42dce",
+          "venue": "hyperliquid",
+          "symbol": "HYPEUSDC",
+          "purpose": "tp",
+          "side": "sell",
+          "type": "market",
+          "trigger_price": 64.3,
+          "qty": 0,
+          "filled_qty": 0,
+          "reduce_only": true,
+          "close_position": true,
+          "status": "open",
+          "at_ms": 1795510837302
+        }
+      ],
+      "positions": []
+    },
+    {
+      "dex": "xyz",
+      "fills": [],
+      "orders": [],
+      "open_orders_seen": true,
+      "open_orders": [
+        {
+          "venue_order_id": "77",
+          "venue": "hyperliquid",
+          "symbol": "XYZ:TSLAUSDC",
+          "purpose": "entry",
+          "side": "sell",
+          "type": "limit",
+          "price": 412.5,
+          "qty": 0.1,
+          "filled_qty": 0.060000000000000005,
+          "status": "partial",
+          "at_ms": 1795510000000
+        }
+      ],
+      "positions": []
+    },
+    {
+      "dex": "xyz",
+      "fills": [],
+      "orders": [],
+      "open_orders_seen": true,
+      "open_orders": [],
+      "positions": []
+    },
+    {
+      "changed": true,
+      "dex": "",
+      "fills": [],
+      "orders": [
+        {
+          "venue_order_id": "5",
+          "coid": "0123456789abcdef0123456789abcdef",
+          "venue": "hyperliquid",
+          "symbol": "BTCUSDC",
+          "side": "buy",
+          "type": "",
+          "qty": 0.002,
+          "filled_qty": 0.002,
+          "status": "filled",
+          "at_ms": 9
+        },
+        {
+          "venue_order_id": "6",
+          "venue": "hyperliquid",
+          "symbol": "ETHUSDC",
+          "side": "sell",
+          "type": "",
+          "qty": 1,
+          "filled_qty": 0.5,
+          "status": "canceled",
+          "at_ms": 9
+        },
+        {
+          "venue_order_id": "9",
+          "venue": "hyperliquid",
+          "symbol": "SOLUSDC",
+          "side": "buy",
+          "type": "",
+          "qty": 1,
+          "filled_qty": 0,
+          "status": "rejected",
+          "at_ms": 9
+        }
+      ],
+      "open_orders": [],
+      "positions": []
+    },
+    {
+      "changed": true,
+      "dex": "",
+      "fills": [],
+      "orders": [
+        {
+          "venue_order_id": "562609984906",
+          "coid": "9006dc74c1216c9ba1796fa76ae05a9e",
+          "venue": "hyperliquid",
+          "symbol": "XRPUSDC",
+          "side": "buy",
+          "type": "",
+          "qty": 9,
+          "filled_qty": 0,
+          "status": "open",
+          "at_ms": 1790874250426
+        }
+      ],
+      "open_orders": [],
+      "positions": []
+    },
+    {
+      "changed": true,
+      "dex": "",
+      "fills": [],
+      "orders": [
+        {
+          "venue_order_id": "1",
+          "coid": "9006dc74c1216c9ba1796fa76ae05a9e",
+          "venue": "hyperliquid",
+          "symbol": "XRPUSDC",
+          "side": "buy",
+          "type": "",
+          "qty": 9,
+          "filled_qty": 0,
+          "status": "canceled",
+          "at_ms": 2
+        }
+      ],
+      "open_orders": [],
+      "positions": []
+    },
+    {
+      "changed": true,
+      "dex": "",
+      "fills": [],
+      "orders": [
+        {
+          "venue_order_id": "614988676170",
+          "coid": "3365be9cbca378c15febc084a987831a",
+          "venue": "hyperliquid",
+          "symbol": "HYPEUSDC",
+          "side": "buy",
+          "type": "",
+          "qty": 0.17,
+          "filled_qty": 0.17,
+          "status": "filled",
+          "at_ms": 1795513120852
+        }
+      ],
+      "open_orders": [],
+      "positions": []
+    },
+    {
+      "changed": true,
+      "dex": "",
+      "fills": [
+        {
+          "venue_trade_id": "1001",
+          "venue_order_id": "614944336451",
+          "venue": "hyperliquid",
+          "symbol": "HYPEUSDC",
+          "side": "buy",
+          "price": 63.33,
+          "qty": 0.17,
+          "fee": 0.002114,
+          "fee_asset": "USDC",
+          "at_ms": 1795510835000
+        },
+        {
+          "venue_trade_id": "1002",
+          "venue_order_id": "77",
+          "venue": "hyperliquid",
+          "symbol": "XYZ:TSLAUSDC",
+          "side": "sell",
+          "price": 412.5,
+          "qty": 0.06,
+          "fee": 0.012,
+          "fee_asset": "USDC",
+          "realized_pnl": 1.25,
+          "at_ms": 1795510836000
+        }
+      ],
+      "orders": [],
+      "open_orders": [],
+      "positions": []
+    },
+    {
+      "snapshot": true,
+      "dex": "",
+      "fills": [
+        {
+          "venue_trade_id": "999",
+          "venue_order_id": "1",
+          "venue": "hyperliquid",
+          "symbol": "HYPEUSDC",
+          "side": "sell",
+          "price": 63,
+          "qty": 0.17,
+          "fee": 0.004,
+          "fee_asset": "USDC",
+          "realized_pnl": -0.01,
+          "at_ms": 1795500000000
+        }
+      ],
+      "orders": [],
+      "open_orders": [],
+      "positions": []
+    },
+    {
+      "dex": "",
+      "fills": [],
+      "orders": [],
+      "open_orders": [],
+      "spot_seen": true,
+      "spot_usdc": 7.152964,
+      "positions": []
+    },
+    {
+      "dex": "",
+      "fills": [],
+      "orders": [],
+      "open_orders": [],
+      "positions": [
+        {
+          "venue": "hyperliquid",
+          "symbol": "HYPEUSDC",
+          "side": "buy",
+          "qty": 0.17,
+          "entry": 63.33,
+          "mark": 63.340999999999994,
+          "leverage": 10,
+          "upnl": 0.00187,
+          "liq": 33.4938204334,
+          "margin": 1.076797,
+          "margin_mode": "cross",
+          "at_ms": 1795510848782
+        }
+      ],
+      "plain": {
+        "venue": "hyperliquid",
+        "asset": "USDC",
+        "equity": 5.36067,
+        "free": 4.283873,
+        "assets": null,
+        "free_known": true,
+        "at_ms": 1795510848782,
+        "dexes": null
+      },
+      "manual": {
+        "venue": "hyperliquid",
+        "asset": "USDC",
+        "equity": 5.36067,
+        "free": 4.283873,
+        "assets": [
+          {
+            "asset": "USDC",
+            "free": 4.283873,
+            "used": 1.076797,
+            "total": 5.36067
+          }
+        ],
+        "free_known": true,
+        "at_ms": 1795510848782,
+        "dexes": [
+          {
+            "dex": "",
+            "equity": 5.36067,
+            "free": 4.283873
+          }
+        ]
+      },
+      "unified": {
+        "venue": "hyperliquid",
+        "asset": "USDC",
+        "equity": 7.154834,
+        "free": 6.078037,
+        "assets": [
+          {
+            "asset": "USDC",
+            "free": 6.078037,
+            "used": 1.076797,
+            "total": 7.154834
+          }
+        ],
+        "free_known": true,
+        "at_ms": 1795510848782,
+        "dexes": [
+          {
+            "dex": "",
+            "equity": 7.154834,
+            "free": 6.078037
+          }
+        ],
+        "shared": true
+      }
+    },
+    {
+      "dex": "xyz",
+      "fills": [],
+      "orders": [],
+      "open_orders": [],
+      "positions": [
+        {
+          "venue": "hyperliquid",
+          "symbol": "XYZ:TSLAUSDC",
+          "side": "sell",
+          "qty": 0.1,
+          "entry": 379,
+          "mark": 378.99999999999994,
+          "leverage": 10,
+          "upnl": -0.21,
+          "margin": 4,
+          "margin_mode": "isolated",
+          "iso_wallet": 4,
+          "at_ms": 1795510848000
+        }
+      ],
+      "plain": {
+        "venue": "hyperliquid",
+        "asset": "USDC",
+        "equity": 5,
+        "free": 1.21,
+        "assets": null,
+        "free_known": true,
+        "at_ms": 1795510848000,
+        "dexes": null
+      },
+      "manual": {
+        "venue": "hyperliquid",
+        "asset": "USDC",
+        "equity": 5,
+        "free": 0,
+        "assets": [
+          {
+            "asset": "USDC",
+            "free": 0,
+            "used": 3.79,
+            "total": 5
+          }
+        ],
+        "free_known": true,
+        "at_ms": 1795510848000,
+        "dexes": [
+          {
+            "dex": "xyz",
+            "equity": 5,
+            "free": 1.21
+          }
+        ]
+      },
+      "unified": {
+        "venue": "hyperliquid",
+        "asset": "USDC",
+        "equity": 6.942964,
+        "free": 3.152964,
+        "assets": [
+          {
+            "asset": "USDC",
+            "free": 3.152964,
+            "used": 3.79,
+            "total": 6.942964
+          }
+        ],
+        "free_known": true,
+        "at_ms": 1795510848000,
+        "dexes": [
+          {
+            "dex": "xyz",
+            "equity": 6.942964,
+            "free": 3.152964
+          }
+        ],
+        "shared": true
+      }
+    },
+    {
+      "dex": "",
+      "fills": [],
+      "orders": [],
+      "open_orders": [],
+      "positions": [],
+      "plain": {
+        "venue": "hyperliquid",
+        "asset": "USDC",
+        "equity": 5.358462,
+        "free": 5.358462,
+        "assets": null,
+        "free_known": true,
+        "at_ms": 1795509074199,
+        "dexes": null
+      },
+      "manual": {
+        "venue": "hyperliquid",
+        "asset": "USDC",
+        "equity": 5.358462,
+        "free": 5.358462,
+        "assets": [
+          {
+            "asset": "USDC",
+            "free": 5.358462,
+            "used": 0,
+            "total": 5.358462
+          }
+        ],
+        "free_known": true,
+        "at_ms": 1795509074199,
+        "dexes": [
+          {
+            "dex": "",
+            "equity": 5.358462,
+            "free": 5.358462
+          }
+        ]
+      },
+      "unified": {
+        "venue": "hyperliquid",
+        "asset": "USDC",
+        "equity": 7.152964,
+        "free": 7.152964,
+        "assets": [
+          {
+            "asset": "USDC",
+            "free": 7.152964,
+            "used": 0,
+            "total": 7.152964
+          }
+        ],
+        "free_known": true,
+        "at_ms": 1795509074199,
+        "dexes": [
+          {
+            "dex": "",
+            "equity": 7.152964,
+            "free": 7.152964
+          }
+        ],
+        "shared": true
+      }
+    },
+    {
+      "ack": true,
+      "dex": "",
+      "fills": [],
+      "orders": [],
+      "open_orders": [],
+      "positions": []
+    },
+    {
+      "ack": true,
+      "dex": "",
+      "fills": [],
+      "orders": [],
+      "open_orders": [],
+      "positions": []
+    }
+  ],
+  "combined": {
+    "manual": {
+      "venue": "hyperliquid",
+      "asset": "USDC",
+      "equity": 10.360669999999999,
+      "free": 4.283873,
+      "assets": [
+        {
+          "asset": "USDC",
+          "free": 4.283873,
+          "used": 4.866797,
+          "total": 10.360669999999999
+        }
+      ],
+      "free_known": true,
+      "at_ms": 1795510848782,
+      "dexes": [
+        {
+          "dex": "",
+          "equity": 5.36067,
+          "free": 4.283873
+        },
+        {
+          "dex": "xyz",
+          "equity": 5,
+          "free": 1.21
+        }
+      ]
+    },
+    "unified": {
+      "venue": "hyperliquid",
+      "asset": "USDC",
+      "equity": 6.944834,
+      "free": 2.078037,
+      "assets": [
+        {
+          "asset": "USDC",
+          "free": 2.078037,
+          "used": 4.866797,
+          "total": 6.944834
+        }
+      ],
+      "free_known": true,
+      "at_ms": 1795510848782,
+      "dexes": [
+        {
+          "dex": "",
+          "equity": 6.944834,
+          "free": 2.078037
+        },
+        {
+          "dex": "xyz",
+          "equity": 6.944834,
+          "free": 2.078037
+        }
+      ],
+      "shared": true
+    }
+  }
+}

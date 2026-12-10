@@ -1,0 +1,49 @@
+/* ---- the exchange pane, and the way to it -------------------------------- */
+
+/* The account menu's exchange row, once one is connected. A button rather than
+   a label because it is the way to the exchanges dialog, but quiet: a
+   connected exchange is a fact first and a link second. */
+.acct-venue {
+  color: var(--dim);
+  border-color: var(--line);
+}
+
+.acct-venue:hover { color: var(--text); }
+
+
+/* The seam between the three things this pane is about.
+ *
+ * Which key is connected, what the account is set to, and the way out. They are
+ * separate questions with separate answers, and stacked at the 4px the fact
+ * rows use they read as one long list where the Disconnect button is simply the
+ * next item. A rule and real room above each one says where each begins.
+ *
+ * One class rather than a margin per block, so the three are the same distance
+ * apart. They were not: the collateral block carried its own 10px and the
+ * disconnect button inherited the 16px meant for the first button in the pane,
+ * which put the heaviest control closest to the thing above it. */
+.exch-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* A section's title: API Key, Margin Settings, Remove Key.
+ *
+ * Brighter and heavier than the .micro labels that name the fields and rows
+ * inside a section, and not in capitals, so a title and a field label never
+ * read as the same rank. Title Case, as every label here is. */
+.exch-sub {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--bright);
+}
+
+/* The button that removes the key, and the sentence about what that does and
+ * does not do. No extra seam inside the section, they are one statement. */
+.exch-danger .cta { margin-top: 0; }

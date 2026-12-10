@@ -1,0 +1,17 @@
+# One line ending everywhere.
+#
+# This is a Windows machine shipping to a Linux box, and without this the two
+# disagree: a checkout with core.autocrlf on rewrites source to CRLF, gofmt then
+# reports every such file as unformatted, and the CI that reads the same files
+# with LF endings disagrees with the developer running gofmt locally. It went
+# unnoticed until one file, cmd/dbcheck/main.go, drifted while the rest of
+# the tree stayed LF.
+#
+# A shell script is the case where this stops being cosmetic: /bin/sh will not
+# run a script whose shebang line ends in a carriage return.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary

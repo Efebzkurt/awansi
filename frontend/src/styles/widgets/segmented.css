@@ -1,0 +1,26 @@
+/* ---------------------------------------------------------------------------
+   A row of words where one is chosen, see shared/ui/Segmented.jsx
+   ---------------------------------------------------------------------------
+   The history's range, the profile's period, the balance chart's window and
+   the calendar's view.
+*/
+.seg-group { display: flex; gap: 4px; }
+
+/* A word, lit when chosen. 12px, a size up from the panel's rows, because
+   these are what is pressed to change what the rows are. */
+.seg-btn {
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+  font: 12px/1 var(--font);
+  letter-spacing: 0.04em;
+}
+.seg-btn:hover { color: var(--text); }
+.seg-btn.on {
+  border-color: var(--line);
+  background: var(--panel2);
+  color: var(--bright);
+}

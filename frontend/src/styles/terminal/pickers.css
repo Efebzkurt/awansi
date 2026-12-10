@@ -1,0 +1,204 @@
+/* Symbol picker ---------------------------------------------------------- */
+.sym-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  width: 300px;
+  overflow: hidden;
+}
+
+/* The kinds of market, the shared Segmented a size down so seven words fit
+   in two rows across the picker. */
+.sym-kinds { flex-wrap: wrap; gap: 2px; margin: 0 6px 6px; }
+.sym-kinds .seg-btn { padding: 4px 6px; font-size: 10px; }
+
+.sym-input {
+  display: block;
+  width: calc(100% - 12px);
+  margin: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.sym-list { max-height: 280px; overflow-y: auto; }
+
+/* The list's headings are the shared .pick-head, set in from the edge by the
+   rows' own 10px so a heading sits over its column. */
+.sym-list .pick-head { padding-left: 10px; padding-right: 10px; }
+
+/* The ticker, then its base and quote against the right edge in fixed order. */
+.sym-row {
+  display: block;
+  width: 100%;
+  padding: 5px 10px;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+  font: 11px/1.5 var(--font);
+  text-align: left;
+}
+.sym-row.on { background: var(--panel2); }
+.sym-row.current .sr-sym { color: var(--accent); }
+/* One line tall, and the base and quote wrap off it, out of sight, as one
+   piece when the ticker and they do not fit across the picker together: a
+   narrow widget's picker lists BTCUSDT alone rather than a BTCUSDT cut short
+   beside a BTC and a USDC. The ticker takes the rest of the line. */
+.sr-fit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  height: 1.5em;
+  overflow: hidden;
+}
+.sr-sym { flex: 1 0 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-tail { display: flex; align-items: baseline; column-gap: 10px; min-width: 0; }
+/* A name can be long ("Direxion Semiconductor Bull 3x"); the ticker keeps the
+   room and the name gives way. */
+.sr-base { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The quote asset, narrower than the four characters it holds so the column
+ * does not move when a three-letter one turns up. */
+.sr-quote { min-width: 32px; text-align: right; font-size: 10px; }
+
+.sym-empty, .sym-error { padding: 10px; font-size: 11px; }
+.sym-error { color: var(--alarm); }
+
+/* Picker ----------------------------------------------------------------- */
+/* The replacement for <select>. See shared/ui/Picker.jsx for why there is one:
+   the native control's list is drawn by the operating system, so it lands on
+   this page as a white sheet with a blue highlight and nothing in here can
+   reach it.
+
+   The button keeps whatever class the caller gives it, .sel-btn still looks
+   like .sel-btn, and everything below is the list, which is the .layout-menu geometry
+   rather than a second set of numbers for the same idea. */
+.pick { position: relative; display: flex; }
+
+.pick-btn {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Every option stacked in one grid cell, all but the current one hidden. The
+   cell is as wide as the longest of them, so the button holds its width as the
+   value changes, see the note in Picker.jsx for what it does to the row it
+   sits in when it does not. The value starts at the cell's left, as a select's
+   does: a button centres its text, and a short value in a cell sized for a
+   long one floated off towards the middle ("All sizes" in a cell as wide as
+   "Under $100K"). `nums` and `mid` align it their own way, below. */
+.pick-val { display: grid; text-align: left; }
+.pick-now, .pick-ghost { grid-area: 1 / 1; }
+.pick-ghost { visibility: hidden; }
+/* The caret dims with the button's own text so the two move together, and it is
+   the part that says this is a list rather than a number. */
+.pick-caret { flex: 0 0 auto; opacity: 0.55; }
+.pick-btn:hover .pick-caret, .pick.on .pick-caret { opacity: 1; }
+
+.pick-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  z-index: 30;
+  min-width: 100%;
+  padding: 3px;
+}
+.pick-left { left: 0; }
+.pick-right { right: 0; }
+
+/* A row is sized and aligned to match the button it opened from, the menu is
+   that control opened up, and a list whose numbers line up differently from the
+   number on the button reads as a second control. The menu is a sibling of the
+   button rather than a child, so this is stated rather than inherited. */
+.pick-row {
+  padding: 4px 8px;
+  border-radius: 2px;
+  color: var(--text);
+  cursor: pointer;
+  font: 11px/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pick-nums .pick-row, .pick-nums .pick-now { font-size: 10px; text-align: right; }
+.pick-mid .pick-row, .pick-mid .pick-now { font-size: 12px; text-align: center; }
+/* Two different things, and they are allowed to be true at once: `on` is the
+   step you are grouped by, `at` is the row the pointer or the arrow keys are
+   over. Colouring the chosen row and washing the hovered one keeps "where I am"
+   and "what is set" from being the same signal. */
+.pick-row.on { color: var(--accent); }
+.pick-row.at { background: var(--panel2); color: var(--bright); }
+.pick-row.at.on { color: var(--accent); }
+
+/* Layout picker ---------------------------------------------------------- */
+.layout-picker { position: relative; display: flex; }
+
+/* Deposit and Withdraw in the header: the icon button's box and border, with a
+   word in it instead of a glyph. */
+.line-btn {
+  height: 26px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text);
+  font: 12px var(--font);
+  cursor: pointer;
+}
+.line-btn:hover { color: var(--bright); }
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--dim);
+  cursor: pointer;
+}
+.icon-btn:hover { color: var(--text); }
+
+/* Switched on. The accent wash rather than the panel shade the hover uses,
+   because that wash is what "this one is selected" looks like everywhere else
+   in this terminal, on .tf groups and on the venue row. This button had two
+   answers before, one per copy of it: the keyboard button lit the panel shade
+   and the watchlist button took the accent. One of them had to go and the
+   accent is the one the rest of the product already speaks. */
+.icon-btn.on {
+  background: var(--accentSoft);
+  border-color: var(--accentEdge);
+  color: var(--bright);
+}
+
+/* Hung from the right edge of its button, which is where the button now is. Left
+   aligned it opened off the side of the window. */
+.layout-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+}
+
+
+
+
+/* Where a list changes kind: the timeframes and the range spans in a chart's
+   bar-size select. */
+.pick-sep { height: 1px; margin: 3px 2px; background: var(--line); }
+/* A group's name over its rows, written as it is spelled and dimmer than the
+   rows. Ruled off from the group above it, so the heading belongs to what
+   follows. */
+.pick-head {
+  padding: 5px 8px 3px;
+  color: var(--dim);
+  font: 10px/1 var(--font);
+  cursor: default;
+}
+.pick-head-rule { margin-top: 3px; padding-top: 8px; border-top: 1px solid var(--line); }

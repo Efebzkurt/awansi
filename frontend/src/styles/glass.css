@@ -1,0 +1,244 @@
+/* Glass: the surface and the controls made of it.
+ *
+ * Paired with shared/ui/Glass.jsx, which is what components should reach for. The
+ * class names are the implementation of those components rather than an API;
+ * nothing outside this folder should be spelling `glass-panel` by hand.
+ *
+ * Loaded after tokens.css and after every screen stylesheet, because a panel
+ * that opts into this material is saying it wants this material rather than
+ * whatever ground it would otherwise have had.
+ */
+
+/* ---- the glass edge, as a material ---------------------------------------- */
+
+/* The treatment the wallet card wears, lifted out of it so more than one thing
+ * can have it.
+ *
+ * It was written into `.pw` because `.pw` was the only thing with it. The rule
+ * for who earns it is in the note on .share-card in styles.css and has not
+ * changed: the screens somebody meets once and looks at, rather than the ones
+ * they use. A card edged like this is asking to be read; a form opened whenever
+ * a stop moves is not, and would be tiring lit up twenty times an afternoon.
+ *
+ * Kept here rather than in styles.css because it is made of the landing page's
+ * materials and because this file is loaded last, which is what lets it paint
+ * over the plain ink ground the panels underneath it set for themselves.
+ *
+ * The edge is two backgrounds rather than a border colour: the ink clipped to
+ * the padding box, the gradient clipped to the border box, and the 1px of
+ * transparent border between them is what shows. The clip values are in the
+ * same order as the images, and the border has to be transparent or there is
+ * nothing for the gradient under it to show through.
+ *
+ * White and grey, where the wallet card's is purple.
+ *
+ * The purple is right where it is: that card is money moving in and out, and
+ * purple says nothing about a side; the only other thing drawn in it is the open position, which is
+ * money too. These two are not that. They open over a working chart a dozen
+ * times a week, and a coloured edge on a panel that appears that often reads as
+ * a mood the terminal is in rather than as a material it is made of.
+ *
+ * So the same glass with the colour taken out: light and the absence of it,
+ * which is what everything else on this screen is made of. It also leaves the
+ * purple meaning exactly one thing, which is money, rather than meaning
+ * "dialog". */
+/* One thing this does not set: position.
+ *
+ * The lights hang off it and need a containing block, so a host has to be
+ * positioned, and the obvious move is to put `position: relative` here. That
+ * broke the account menu the first time: this file is loaded last, so relative
+ * beat the menu's own `position: absolute`, the popover fell back into the flow
+ * and grew the header it was hanging from. A mixin loaded after everything else
+ * has no business deciding where its host sits. Hosts position themselves;
+ * absolute, fixed and relative all give the lights what they need. */
+.glass-panel {
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--skin-ink);
+  background-image:
+    linear-gradient(var(--skin-ink), var(--skin-ink)),
+    var(--glass-panel-edge);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  border: 1px solid transparent;
+  /* The hairline of light along the top, and the drop that lifts the whole
+     thing off the desk.
+   *
+     The inset line is what actually sells this as a material at small sizes.
+     The gradient edge and the lights behind it are generous washes, and a wash
+     needs room: across a 560px card it reads as a lit surface, and inside a
+     236px menu it is a faint grey suggestion. A one-pixel highlight where the
+     light would catch does not care how big the panel is, which is why the
+     landing page's own button has one.
+   *
+     Set here so both panels take it from one place, and so the drop travels
+     with the material rather than being restated by each host. */
+  box-shadow: var(--glass-panel-lip), var(--glass-panel-lift);
+}
+
+/* The two lights. Neutral, like the edge above them: a room lit rather than a
+ * room coloured.
+ *
+ * Sized in percentages rather than the pixels the wallet card uses, because
+ * this now hangs on things of very different sizes: the same 340px of light
+ * that washes the wallet card would drown a 236px menu. Proportion keeps one
+ * treatment looking like one treatment at both ends.
+ *
+ * No blur filter. A radial gradient is already a blur, and blurring one pays
+ * twice for the same edge. */
+.glass-panel::before {
+  content: '';
+  position: absolute;
+  inset: -35% -18% auto;
+  height: 85%;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--glass-light-top);
+}
+
+/* A second light, low and centred. Glass is only a material over something lit,
+ * and one light at the top leaves the foot of the card in flat black. */
+.glass-panel::after {
+  content: '';
+  position: absolute;
+  inset: auto -18% -40%;
+  height: 75%;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--glass-light-foot);
+}
+
+/* ---- the landing page's buttons, inside a glass panel ---------------------- */
+
+/* The .cta and .flat already in these dialogs, drawn as the page draws them.
+ *
+ * Scoped to .glass-panel rather than applied by renaming classes in the markup,
+ * for the same reason the token remap was: the buttons are already there and
+ * already correct about what they do, and a rule that finds them converts every
+ * one at once instead of leaving the next person to remember a second class
+ * name.
+ *
+ * Scoped to .glass-panel in particular, and not to .skin: this material is
+ * mostly the ground showing through, so it needs a lit ground to be made of,
+ * and a translucent fill over flat black is a grey rectangle. .glass-panel is
+ * exactly the set of panels that have the lights behind them. */
+/* The same button the landing page's hero ends on, down to the proportions.
+ *
+ * It is matched by construction rather than by eye: both read --glass-pad and --glass-size. The
+ * terminal's own .cta is drawn tighter, 9 and 16 at 13px, which is right on a
+ * desk where a button sits in a row of controls and wrong in a dialog where it
+ * is the thing being offered.
+ * A glass face at the terminal's size reads as a control somebody has to find;
+ * at this size it reads as the way out of the dialog. */
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  cursor: pointer;
+  transition: box-shadow 140ms ease, border-color 140ms ease, background 140ms ease;
+  gap: 8px;
+  padding: var(--glass-pad-tight);
+  background: var(--glass-fill);
+  background-origin: border-box;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--glass-radius);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--glass-lip), var(--glass-lift);
+  color: var(--skin-fg);
+  font-family: var(--skin-text);
+  /* The dialog scale rather than the hero's. See --glass-pad-tight. */
+  font-size: var(--glass-size-tight);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* A glass button has no colour to brighten, so the hover is the material
+   catching more of the room. */
+.glass-btn:hover {
+  background: var(--glass-fill-hover);
+  box-shadow: var(--glass-lip-hover), var(--glass-lift-hover);
+  color: var(--skin-fg);
+}
+
+/* .flat is in here with .cta rather than below it as a quieter variant.
+ *
+ * It was the quieter variant for a while, a four percent fill and a faint edge,
+ * on the argument that Re-check and Disconnect are not what you came to press.
+ * That argument is fine and it was answering a question nobody asked, and it
+ * had one consequence that made it wrong: on a dialog whose key is already
+ * connected, and on the account menu, *every* button is a .flat. So the whole
+ * point of the exercise, buttons made of the same glass as the one on the
+ * landing page, reached none of the buttons anybody could actually see.
+ *
+ * One material for everything in these two panels. Where something needs to be
+ * quieter it can be said with size or position, which is what the small ones
+ * below do. */
+
+/* The ones that sit inline in a row of facts keep their own box. Connect and
+   Subscribe live beside a label in a 236px menu, and the full button at 13 and
+   20 would break the row open. Same glass, smaller. */
+.glass-btn-sm {
+  width: auto;
+  padding: 4px 11px;
+  font-size: 11px;
+}
+
+/* Danger keeps its own reading. The ask red is the one colour in here that
+   already means something, and a disconnect that looks like every other button
+   is a disconnect somebody presses by accident. */
+.glass-btn-danger:hover {
+  color: var(--skin-ask);
+}
+
+/* A button with nothing to do.
+ *
+ * There was no disabled look at all, so a Confirm with no change to send wore
+ * the same lit glass as the Cancel beside it and took the pointer, and a press
+ * on it was a press that silently did nothing. Dimmed, flat, and deaf to the
+ * hover, including the danger red.
+ *
+ * Not while busy. GlassButton disables itself while its request is out, and that
+ * button is showing a spinner and "Switching", which is the one thing on screen
+ * worth reading; it keeps its glass and says so with the cursor instead. */
+.glass-btn:disabled:not([aria-busy]),
+.glass-btn:disabled:not([aria-busy]):hover {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: var(--glass-fill);
+  border-color: var(--glass-edge);
+  box-shadow: none;
+  color: var(--skin-fg);
+}
+.glass-btn[aria-busy] { cursor: progress; }
+
+/* ---- the scrim ------------------------------------------------------------ */
+
+/* Paired with shared/ui/Scrim.jsx. See there for why align and tone are options
+ * rather than one answer.
+ *
+ * This replaces .ind-scrim and the .lev-back/.share-wrap pair, which were the
+ * same rule written twice with two different washes and two different
+ * alignments, and no way to tell from a call site which you were getting. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px;
+  /* Dark rather than a blur: a blur is resampled every frame the thing behind
+     it changes, and behind this one that is a chart that changes every frame.
+     Enough to put the dialog clearly in front and say the terminal is
+     waiting; the chart behind stays legible, only quieter. */
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.scrim-center { align-items: center; }
+
+/* The product talking rather than the instrument. */
+.scrim-deep { background: rgba(3, 5, 8, 0.8); }
+
+

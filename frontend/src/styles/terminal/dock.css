@@ -1,0 +1,235 @@
+/* ---------------------------------------------------------------------------
+   The row of widgets
+   ---------------------------------------------------------------------------
+   The chart and whatever the reader has put beside it, left to right, in the
+   instrument row above the ledger. The chart takes what the others leave.
+*/
+.dock {
+  display: flex;
+  gap: var(--gutter);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* When the room runs short. Every widget is drawn no narrower than its floor,
+   an inline min-width from dock.js (CHART_MIN for the chart). The chart grows
+   from nothing, so once it is at its floor it gives no more; the others are
+   drawn at their own widths, and give way in proportion to them, each down to
+   its floor. Their saved widths are left alone and come back with the room. */
+.dock > .wf,
+.dock > .dock-col,
+.dock > .dock-ghost { flex-shrink: 1; }
+
+/* A column of widgets one under another, see DockColumn. The column is what
+   the row lays out and resizes sideways; each widget fills the width and its
+   share of the height. */
+.dock-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.dock-cell {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.dock-cell > .wf { flex: 1 1 auto; width: auto; }
+
+/* The strip between two widgets of a column, dragged to share the height.
+   It is the gutter between them, the way a widget's side grip is. */
+.row-grip {
+  flex: 0 0 var(--gutter);
+  cursor: row-resize;
+}
+.row-grip:hover { background: var(--accentSoft); }
+
+/* The column's side grip sits in the gutter beside it, as a widget's does
+   (widget-frame.css). */
+.dock-col > .col-grip { width: calc(var(--gutter) + 1px); }
+.dock-col > .col-grip.at-left { left: calc(-1px - var(--gutter)); }
+.dock-col > .col-grip.at-right { right: calc(-1px - var(--gutter)); }
+
+/* And when even the floors do not fit, the row scrolls sideways rather than
+   draw the chart under its floor. Only then: a row that scrolls clips what
+   hangs out of it, and the menus inside the widgets are better unclipped. See
+   App's dockOver. */
+.dock.dock-over { overflow-x: auto; overflow-y: hidden; }
+
+/* The chart widget: the rail and the charts. */
+.wf-chart { flex: 1 1 0; }
+.chart-row {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+.chart-row > .stack { flex: 1 1 auto; }
+
+/* The ticket widget's body. `.side` is what the ticket's surface is written
+   against, see ticket-surface.css; the width and the edge are the frame's
+   now, so the side panel's own are let go. */
+.wf-ticket .tk-col {
+  flex: 1 1 auto;
+  width: auto;
+  border-left: 0;
+  /* The scrollbar's room is kept whether or not the ticket overflows. Without
+     it the card narrowed by a scrollbar's width whenever it grew taller than
+     the column, a limit's price box against a market's none, and the whole
+     form jumped sideways on the switch. */
+  scrollbar-gutter: stable;
+}
+
+/* The chart's full screen is the row, holding the chart and the ticket and
+   nothing else, see App's chart onFull. */
+.dock:fullscreen { background: var(--bg); padding: var(--gutter); }
+.dock:fullscreen > .wf:not([data-widget="chart"]):not([data-widget="ticket"]),
+.dock:fullscreen > .dock-col { display: none; }
+
+/* The header's add-widget button; what it opens is the widget hub, hub.css. */
+.add-widget { position: relative; }
+/* The header's line button with its glyph before the words. */
+.add-widget-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.add-widget-btn.on { color: var(--bright); border-color: var(--edge); }
+
+/* A widget on the pointer: the cursor says so, and no text gets selected
+   while it is carried. Nothing under it hears the pointer either, so no row
+   lights up and no crosshair follows it: the pointer is placing a widget, not
+   pressing what it is over. The placing is heard at the window, see
+   useDockPlacement, and the cursor is the body's, which keeps the pointer. */
+body.dock-placing { cursor: grabbing !important; user-select: none !important; }
+body.dock-placing * { cursor: grabbing !important; user-select: none !important; pointer-events: none !important; }
+
+/* The place a new widget would land in, held open in the row at the gap under
+   the pointer, the widget's own width: a widget's shape, its tab and its body,
+   outlined. In the row rather than over it, so the widgets either side make
+   room for it the way they will once it lands. See DockGhost. */
+.dock-ghost {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  min-height: 0;
+  box-sizing: border-box;
+  border: 1px dashed var(--accentEdge);
+  background: var(--accentSoft);
+  pointer-events: none;
+}
+/* Kept open while the pointer is over another widget's middle, so the row
+   holds still, but not where the widget is going: faint. */
+.dock-ghost.is-idle { opacity: 0.35; }
+.dock-ghost-tab {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 12px;
+  border-bottom: 1px dashed var(--accentEdge);
+  color: var(--bright);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  word-spacing: -0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.dock-ghost-body {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+
+.dock-preview {
+  position: fixed;
+  z-index: 1001;
+  pointer-events: none;
+  transform: translate(10px, 10px);
+}
+
+/* A widget being carried: lifted off the row, over everything, and out of
+   the pointer's way, so the press that carries it never reaches what is in
+   it. The transform that moves it is set on the frame by useDockPlacement. */
+.wf[data-carried] {
+  z-index: 1001;
+  pointer-events: none;
+  border-color: var(--accentEdge);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+}
+
+/* Carried over a widget whose column it would join: see-through, so the
+   widget and the outline on it read through it. */
+.wf[data-carried][data-stacking] { opacity: 0.45; }
+
+/* The half of a widget a carried or new one would take in its column, above
+   it or below it, outlined, with what letting go does said in the middle.
+   Over the carried widget, which is see-through by then. */
+.dock-stack {
+  position: fixed;
+  z-index: 1002;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 2px solid var(--accent);
+  background: var(--accentSoft);
+  pointer-events: none;
+}
+.dock-stack-say {
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: var(--panel);
+  border: 1px solid var(--accentEdge);
+  color: var(--bright);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* The empty place a carried widget will settle into. Drawn under it, on the
+   row's own ground, so where it is going reads before it is let go. */
+.dock-slot {
+  position: fixed;
+  z-index: 0;
+  box-sizing: border-box;
+  border: 1px dashed var(--edge);
+  background: rgba(255, 255, 255, 0.02);
+  pointer-events: none;
+}
+
+/* The new widget, small: its tab and a body with its mark in it. */
+.dock-preview {
+  display: flex;
+  flex-direction: column;
+  width: 140px;
+  height: 90px;
+  overflow: hidden;
+  border: 1px solid var(--accentEdge);
+  border-radius: 4px;
+  background: var(--panel);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+  opacity: 0.92;
+}
+.dock-preview-tab {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  color: color-mix(in srgb, var(--text) 78%, var(--dim));
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  word-spacing: -0.05em;
+}
+.dock-preview-body {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}

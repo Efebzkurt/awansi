@@ -1,0 +1,206 @@
+/* Ticket ---------------------------------------------------------------- */
+/* The old ticket floated over the chart, which suited a single readout on a
+   full-window chart. In the terminal it lives in the rail, so the absolute
+   positioning and the horizontal flex both have to be undone explicitly,
+   they are still wanted by nothing else, but they are earlier in the file. */
+.ticket {
+  position: static;
+  display: block;
+  padding: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  top: auto; right: auto;
+}
+
+.fig-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+  padding: 2px 0;
+  font: 11px/1.7 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+/* On a narrow rail a large figure does not fit beside its label ("Available
+   12,480.55 USDC" wants 148px of the 126 a 180px rail leaves). The row wraps
+   and the value takes the line under the label, still on the right, rather
+   than running out past the ticket's edge. */
+.fig-row > :last-child { margin-left: auto; text-align: right; }
+
+/* A figure with a button after it, held together on the right. */
+.fig-with { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Beside Avbl on a market whose exchange is funded apart (xyz on a manual
+   account): the transfer mark, Binance's place for it. A bare glyph in the
+   accent, no box, and no taller than the row's line. */
+.icon-btn.tk-fund {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--accent);
+}
+.icon-btn.tk-fund:hover { color: var(--bright); background: var(--accentSoft); }
+
+.side-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font: 600 10px/1.5 var(--font);
+  letter-spacing: 0.08em;
+  color: #fff;
+}
+.side-tag.long { background: var(--bid); }
+.side-tag.short { background: var(--ask); }
+
+/* The gap under the tag belongs to the one place the tag stands on a line of
+   its own.
+ *
+ * It was on .side-tag itself, which is the rule every tag in the product
+ * matches: the blotter's L and S and the fills list. Both sit in a row that
+ * centres its children, and a box with 6px under it and none above centres 3px
+ * high, so every tag outside this panel was riding above the text beside it.
+ *
+ * The child combinator rather than a descendant one: these two are the tags
+ * that stack, and a tag that turns up inside some future row nested in this
+ * panel should align like every other row's. */
+/* The panel this applied to is gone, the ticket no longer carries a position
+   readout. Kept as a note rather than a rule: the same 6px belongs to any tag
+   that ever stacks above a row again. */
+
+
+/* The button that means "do the thing this panel is for".
+   The landing page's nav CTA, its shape, its weight, its press, brought
+   inside, but not its green. On this screen green is a bid and red is an offer,
+   and a filled green Connect asks the reader to read a direction into a button
+   that has nothing to do with the market. It is the rule already written down
+   over `accent` in theme.js: colour is direction here, so a control that is
+   not about the market does not take one.
+
+   Dark rather than a white slab. A block of white on a black panel is the
+   brightest thing on the screen by some distance, which on a terminal means it
+   outshouts the candles; the button only has to be the brightest thing on its
+   own panel. So it keeps the ground it sits on and takes its prominence from a
+   lit edge, bright text and the weight, the same accent, spent on the outline
+   instead of the fill. */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  background: var(--bg);
+  border: 1px solid var(--accentEdge);
+  border-radius: 2px;
+  color: var(--bright);
+  font: 600 13px/1 var(--font);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+/* Reached for: the edge goes to full strength and the face lifts off the
+   ground it was flush with. */
+.cta:hover { background: var(--panel2); }
+.cta:active { transform: translateY(1px); }
+.cta:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+/* A button that removes something. It reads like every other .cta until the
+   pointer is on it, and then takes the alarm red: a disconnect that looks like
+   every other button is a disconnect somebody presses by accident, and one
+   that is red at rest is shouting about a thing nobody has asked to do. */
+.cta-danger:hover:not(:disabled) { color: var(--alarm); }
+
+/* Full width, for a button at the foot of a form or a dialog. */
+.cta-block { width: 100%; }
+
+/* In a row of facts, where 13px would tower over the labels beside it. */
+.cta-sm { padding: 4px 11px; font-size: 11px; }
+
+/* The quiet sibling. Everything that is not what the panel is for: disconnect,
+   close at market, cancel, copy. Same corner and same rhythm as .cta so a
+   panel holding one of each reads as one family, and no fill, because the
+   whole point of the fill is that only one button on a panel has it. */
+.flat {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.flat:hover { background: var(--panel2); color: var(--bright); }
+
+.hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.up { color: var(--up); }
+.down { color: var(--down); }
+
+
+/* The ticket's labels as they are spelled, Margin Mode rather than MARGIN
+   MODE: the ticket is read in the middle of placing an order, and a column of
+   capitals is slower to read than words. A size up to make up for it. */
+.ticket .micro { font-size: 11px; text-transform: none; letter-spacing: 0.01em; }
+
+/* The classic form's order type, the Tabs widget, a size down from the
+   blotter's heading to sit in the card. */
+.tk-type { margin-bottom: 10px; }
+/* The desk's pair select over it, with air between: the pair and the kind of
+   order are two questions, not one row. */
+.tk-pair { margin-bottom: 10px; }
+.tk-type .tab { padding: 8px 2px 9px; font-size: 12px; }
+
+/* The margin mode and the leverage, side by side and the same width, under
+   the order type and over the price. */
+.tk-settings { display: flex; gap: 6px; margin-bottom: 10px; }
+.tk-settings .lev-x { flex: 1 1 0; padding: 8px 10px; }
+
+/* The currency inside the ticket's boxes, price, size, target and stop, at
+   the figure's own size and a regular weight: the figure is what is read,
+   and the unit beside it is a label. */
+.ticket .amount-boxed .amount-unit { font-size: 12px; font-weight: 400; }
+
+/* The classic form's price: its label over the box, spaced as the size's. */
+.tk-price { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+
+/* The classic form's TP/SL: the box, and under it when ticked the two
+   prices, each labelled over its field as the size is. */
+.tk-bracket {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+}
+.tk-bracket .check { align-self: flex-start; margin-bottom: 4px; }
+/* Each price's label stands off what is above it, the box or the stop's
+   field, by the room the price and the size have between them. Tight under
+   the tick box, Take Profit read as the box's own caption. */
+.tk-bracket .micro { margin-top: 6px; }
+
+/* Buy and sell, in the colours the book uses for the two sides, and the
+   only things in the form that send. */
+.tk-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.tk-side {
+  padding: 15px 4px;
+  border: 0;
+  border-radius: 4px;
+  color: #fff;
+  font: 600 12px/1 var(--font);
+  cursor: pointer;
+}
+.tk-buy { background: var(--bid); }
+.tk-sell { background: var(--ask); }
+.tk-side:hover:not(:disabled) { filter: brightness(1.1); }
+.tk-side:disabled { opacity: 0.45; cursor: default; }

@@ -1,0 +1,120 @@
+/* ---------------------------------------------------------------------------
+   A widget of the terminal, and the grip a column is resized by
+   ---------------------------------------------------------------------------
+   Every widget in the row wears the same tab: the name, the widget's own
+   controls, full screen and close. The tab is the handle the widget is dragged
+   by, so it reads as one: the grab cursor anywhere that is not a control.
+*/
+.wf {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel);
+  /* Whole, on every side: widgets stand apart, see .terminal's gutter. */
+  border: 1px solid var(--line);
+}
+
+.wf-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--furniture, var(--panel));
+  font-size: 10px;
+  color: var(--dim);
+  user-select: none;
+}
+.wf-tab.grabbable { cursor: grab; }
+
+/* The name gives way first when the widget is narrow: the controls beside it
+   are what the tab is for, and a clipped close button is no button at all. */
+/* The widget's name, in capitals, a size up from the tab and in the text
+   colour: grey 10px capitals were hard to read. On the name alone rather
+   than the whole tab, so a panel or dialog opened from a button in the tab
+   does not inherit them. */
+.wf-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--text) 78%, var(--dim));
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  word-spacing: -0.05em;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wf-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+/* The tab's own buttons, a size down from the header's. */
+.wf-btn.icon-btn { width: 22px; height: 22px; padding: 0; flex: 0 0 auto; }
+/* The glyph fills most of its box. Set here rather than by each caller's
+   size, so every widget's tab draws its icons the same. */
+.wf-btn.icon-btn svg { flex: 0 0 auto; width: 18px; height: 18px; }
+
+.wf-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* What a market widget draws inside its frame: its controls and its rows, held
+   off the edge by the inset the ticket column uses, on the ticket's surface,
+   filling the frame and scrolling inside it. The book, the trades and the
+   funding all sit on one. A widget whose rows scroll on their own (the trades'
+   list) turns the scroll off with a class of its own. */
+.wf-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 5px 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #12161D;
+}
+
+/* Full screen: the widget is the whole window, on the terminal's own ground
+   rather than the black the browser puts behind it. */
+.wf:fullscreen { background: var(--bg); border: 0; }
+
+/* The handle a column is dragged wider by. Sat over the border rather than
+   beside it, so the column keeps its hairline and the grab area is six pixels
+   wider than the line it appears to be. */
+.col-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  z-index: 5;
+  cursor: col-resize;
+}
+.col-grip.at-left { left: -3px; }
+.col-grip.at-right { right: -4px; }
+.col-grip:hover { background: var(--accentSoft); }
+.wf:fullscreen > .col-grip { display: none; }
+
+/* A widget's grip is the gutter beside it, not its border: it fills the gap
+   between this widget and the next exactly, so the border stays a border and
+   the handle is the space somebody reaches for. */
+/* The gutter and the border beside it, so a zoomed window that rounds the
+   border under a pixel leaves no sliver of the gap that does not grab. */
+.wf > .col-grip { width: calc(var(--gutter) + 1px); }
+.wf > .col-grip.at-left { left: calc(-1px - var(--gutter)); }
+.wf > .col-grip.at-right { right: calc(-1px - var(--gutter)); }

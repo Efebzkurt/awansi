@@ -1,0 +1,128 @@
+/* ---------------------------------------------------------------------------
+   A slider with stops on it, see shared/ui/StopTrack.jsx
+   ---------------------------------------------------------------------------
+   The leverage dialog's track at full size, the ticket's size line small.
+   Every left: on a stop or a value is written in StopTrack.jsx against
+   --stop-half, half the dot, so a stop sits under the dot's centre at its
+   value.
+*/
+.stop-track {
+  --stop-half: 11px;
+  --stop-line: 6px;
+  position: relative;
+}
+.stop-track-small {
+  --stop-half: 7px;
+  --stop-line: 4px;
+}
+
+.stop-rail { position: relative; }
+
+/* margin: 0, because the browser gives a range input 2px of its own, which
+   set the dot 2px off the stops placed on the rail around it. */
+.stop-range {
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: var(--stop-line);
+  -webkit-appearance: none;
+  appearance: none;
+  /* Filled behind the dot, so how far along its range the value sits reads
+     without going to the number. */
+  background: linear-gradient(
+    to right,
+    var(--accentEdge) 0 var(--stop-fill, 0%),
+    var(--panel2) var(--stop-fill, 0%) 100%
+  );
+  border-radius: calc(var(--stop-line) / 2);
+  cursor: pointer;
+}
+.stop-range:focus { outline: none; }
+.stop-range:disabled { cursor: default; }
+
+/* The dot. Not --bid or --ask: neither leverage nor size has a side. */
+.stop-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: calc(var(--stop-half) * 2);
+  height: calc(var(--stop-half) * 2);
+  border-radius: 50%;
+  background: var(--accentEdge);
+  border: 3px solid var(--panel);
+  box-shadow: 0 0 0 1px var(--accentEdge);
+  cursor: pointer;
+}
+.stop-range::-moz-range-thumb {
+  width: calc(var(--stop-half) * 2);
+  height: calc(var(--stop-half) * 2);
+  border-radius: 50%;
+  background: var(--accentEdge);
+  border: 3px solid var(--panel);
+  box-shadow: 0 0 0 1px var(--accentEdge);
+  cursor: pointer;
+}
+.stop-track-small .stop-range::-webkit-slider-thumb { border-width: 2px; }
+.stop-track-small .stop-range::-moz-range-thumb { border-width: 2px; }
+
+/* A 14px target around an 8px mark, sitting on the line. */
+.stop-dot {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.stop-dot::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 0 0 1.5px var(--dim);
+}
+.stop-track-small .stop-dot::before { inset: 4px; }
+
+/* Behind the dot, on the filled part of the line. */
+.stop-dot.past::before { box-shadow: 0 0 0 1.5px var(--accentEdge); }
+
+/* The one the dot is standing on is under the dot, and must not take the
+   press that picks the dot up. */
+.stop-dot.under { opacity: 0; pointer-events: none; }
+.stop-dot:disabled { cursor: default; }
+
+.stop-scale {
+  position: relative;
+  height: 18px;
+  margin-top: 8px;
+}
+.stop-track-small .stop-scale { margin-top: 6px; }
+
+.stop-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 3px 4px;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  color: var(--dim);
+  font: 10px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.stop-tick:hover:not(:disabled) { color: var(--text); }
+
+/* The value the dot is standing on. */
+.stop-tick.on { color: var(--accentEdge); }
+.stop-tick:disabled { cursor: default; }
+
+/* Small: the end values inside the line's width, the first starting at its
+   left edge and the last ending at its right, so 100% does not run past a
+   narrow column. */
+.stop-track-small .stop-tick:first-child { transform: translateX(calc(-1 * var(--stop-half) - 4px)); }
+.stop-track-small .stop-tick:last-child { transform: translateX(calc(-100% + var(--stop-half) + 4px)); }

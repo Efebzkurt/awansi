@@ -1,0 +1,256 @@
+/* Watchlist -------------------------------------------------------------
+   What else is moving, while you are looking at one thing. A widget, added
+   from the header and put wherever the reader drops it. */
+
+/* .watch-btn is gone. It was .icon-btn with two numbers changed, 26 by 24
+   against 28 by 26, which is the drift a second copy buys you: nobody chose
+   that difference, it just happened, and for a while the two buttons at either
+   end of the same bar were different sizes. Both are IconButton now. */
+
+/* A widget of the terminal. The frame draws the tab, the border and the width;
+   this keeps the table from spilling past it. On the body rather than the
+   frame, which would clip the resize grip that sits over its edge. */
+.watch > .wf-body { overflow: hidden; }
+
+.watch-count { margin-right: auto; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+
+/* The symbol search, borrowed whole from the pane title. It positions itself
+   absolutely against its container, so it gets one to sit in. */
+.watch-pick { position: relative; height: 0; z-index: 10; }
+.watch-pick .sym-menu { top: 4px; left: 8px; right: 8px; width: auto; }
+
+.watch-err { padding: 12px; font-size: 11px; color: var(--alarm); }
+/* An empty list is the shared empty state (widgets/empty-state.css), given
+   room of its own: the list is as tall as its rows, so there is no height to
+   centre it in. */
+.watch-empty { height: auto; padding: 48px 16px; }
+
+.watch-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px; }
+
+/* What the columns are, on the same tracks the rows use so each label sits over
+   its own figures. Inside the scroller rather than above it, so it cannot drift
+   out of line by the width of a scrollbar, and stuck to the top so the answer is
+   still there twenty rows down. */
+.watch-cols {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 70px 58px 66px;
+  align-items: center;
+  column-gap: 8px;
+  margin: -4px -4px 2px;
+  padding: 8px 12px 6px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--text);
+}
+
+/* The three numeric labels sit over right-aligned figures and go right with
+   them. The name column is the only one reading left. */
+.watch-cols span:nth-last-child(-n + 3) { text-align: right; }
+
+.watch.narrow .watch-cols {
+  grid-template-columns: minmax(0, 1fr) 62px 52px 60px;
+  column-gap: 6px;
+  padding: 8px 10px 6px;
+}
+
+.watch-row { position: relative; display: flex; align-items: center; }
+.watch-row:hover { background: var(--panel2); border-radius: 3px; }
+
+/* The row is the button, and it is a grid rather than a flex line: the three
+   numeric columns are fixed so that every price, every percentage and every
+   change sits under the one above it. Flexed, each column would be as wide as
+   its own longest row and the decimals would wander down the panel.
+
+   The remove control overlays the right end rather than sitting beside it, so
+   the target does not change width when edit mode puts it there. */
+.watch-go {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 70px 58px 66px;
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.watch-go:focus-visible { outline: 1px solid var(--dim); outline-offset: -1px; }
+
+/* Dragged in past NARROW_W. The logo is gone from the markup, so its track goes
+   with it, and the three number columns step down to what the figures in them
+   actually measure, 66px was room for a comma and five digits with air around
+   it, and air is the first thing a narrow column has none of. What all of that
+   buys is the name: it comes out of this a few pixels wider than it went in,
+   which is the point of taking anything away. */
+.watch.narrow .watch-go {
+  grid-template-columns: minmax(0, 1fr) 62px 52px 60px;
+  column-gap: 6px;
+  padding: 6px 6px;
+}
+
+/* The symbol already on the active chart. Marked rather than hidden: the list
+   is also where you are, not only where you could go. */
+.watch-row.on { background: var(--accentSoft); border-radius: 3px; }
+.watch-row.on .watch-base { color: var(--bright); }
+
+.watch-logo {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  /* Logos arrive as squares on transparent or white grounds, in whatever the
+     coin's own brand is. The circle and the ring make twenty of them read as
+     one column instead of twenty stickers. */
+  box-shadow: 0 0 0 1px var(--line);
+  object-fit: cover;
+}
+
+/* What a coin with no logo gets. Same size and same ring, so a missing icon
+   leaves the column straight rather than a hole in it. */
+.watch-mark {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line);
+  background: var(--panel2);
+  color: var(--dim);
+  font: 600 8px/1 var(--font);
+  letter-spacing: 0.02em;
+}
+
+.watch-name { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.watch-base { font: 500 12px/1.2 var(--font); color: var(--text); }
+
+/* The quote asset, on the rows that are not quoted in the usual one.
+ *
+ * Smaller and dimmer than the ticker beside it, because it qualifies the name
+ * rather than being part of it: what the eye is scanning down this column is
+ * BTC, ETH, SOL, and this is what stops two rows of the same coin on two
+ * contracts reading identically. Not italic despite the <em>, which is a
+ * semantic tag here and not a typographic one. */
+.watch-quote {
+  margin-left: 4px;
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+.watch-full {
+  font-size: 10px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.watch-abs, .watch-pct, .watch-px {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* The price is last and reads as the fact; the two change columns before it are
+   the reading of it, so they are a size down. */
+.watch-px { font: 12px/1.2 var(--font); color: var(--text); }
+/* The two change columns alike, at one size and one weight: the dollar column
+   was set back a shade and read as the thinner of the two. */
+.watch-abs, .watch-pct { font: 11px/1.2 var(--font); color: var(--dim); }
+/* Coloured off the fixed pair rather than the candles. These are columns of
+   twenty numbers read by scanning for a sign, and they sit outside the chart,
+   under mono the candles are white and grey, which is a fine way to read one
+   instrument and no way at all to pick the two that moved out of twenty. Same
+   reasoning as the book; see the note in theme.js. */
+.watch-abs.up, .watch-pct.up { color: var(--bid); }
+.watch-abs.down, .watch-pct.down { color: var(--ask); }
+/* Steady: neither column lights up, changes weight or brightens on a print.
+   The colour is the day's direction and holds. */
+
+/* Only rendered in edit mode, so it is always visible when it is there: a bin
+   that appeared under the pointer would be a control you had to go looking for
+   on a panel whose whole point at that moment is changing the list. */
+.watch-x {
+  position: absolute;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+/* Down from the 15px the rest of this set is drawn at. The others sit in the
+   header with room around them; this one is inside a row 32px tall, beside a
+   logo and three columns of figures, and at full size it is the loudest thing
+   on a panel you are only passing through. */
+.watch-x svg { width: 14px; height: 14px; }
+.watch-x:hover { background: rgba(247, 82, 95, 0.18); color: var(--alarm); }
+
+/* Editing. The rows stop being buttons, see the note in Watchlist.jsx, so
+   they stop looking like them too, and the room the crosses need comes off the
+   right of the grid rather than out of any one column. */
+.watch.editing .watch-go { cursor: default; padding-right: 26px; }
+/* The bin sits 4px off the right edge and is 20px across; narrow, the row has
+   nothing spare to give it, so it takes the smallest gutter that still keeps it
+   off the price. */
+.watch.narrow.editing .watch-go { padding-right: 22px; }
+.watch.editing .watch-row:hover { background: var(--panel2); }
+
+/* Carrying a row, see shared/lib/reorder.js. Edit mode opens a gutter on the
+   left for the grip, as it does on the right for the bin, and the headings
+   step in by the same two gutters so each still sits over its own figures. */
+.watch.editing .watch-go { padding-left: 22px; cursor: grab; }
+.watch.narrow.editing .watch-go { padding-left: 20px; }
+.watch.editing .watch-cols { padding-left: 26px; padding-right: 30px; }
+.watch.narrow.editing .watch-cols { padding-left: 24px; padding-right: 26px; }
+
+/* A held finger selects the ticker under it, or opens the long press menu,
+   before the hold has become a carry. */
+.watch.editing .watch-row { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+.watch-grip {
+  position: absolute;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  color: var(--dim);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.watch.narrow .watch-grip { left: 3px; }
+.watch-row:hover .watch-grip { opacity: 1; }
+
+/* The rows a carried one passes step aside to show where it will land. The
+   carried row itself follows the pointer with no easing, which would leave it
+   trailing behind the hand. */
+.watch.carrying .watch-row { transition: transform 140ms ease; }
+.watch.carrying, .watch.carrying .watch-go { cursor: grabbing; }
+.watch.carrying .watch-row:not(.on):hover { background: none; }
+.watch-row.carried,
+.watch.carrying .watch-row.carried:hover {
+  z-index: 2;
+  transition: none;
+  background: var(--panel2);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.watch-row.carried .watch-grip { opacity: 1; color: var(--text); }
+

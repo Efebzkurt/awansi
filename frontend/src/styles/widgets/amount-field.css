@@ -1,0 +1,52 @@
+/* ---------------------------------------------------------------------------
+   A figure typed in a currency, see shared/ui/AmountField.jsx
+   ---------------------------------------------------------------------------
+   The box takes the row's width, and the unit sits after it in the dim of a
+   label. The box's look is the text field's, see field.css.
+*/
+.amount-field { display: flex; align-items: center; gap: 6px; }
+
+.amount-input {
+  flex: 1 1 auto;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-unit { font-size: 11px; color: var(--dim); }
+
+/* `boxed`: the row is the box, and the unit and anything after it sit inside
+   its right end. The row takes the field's look and the input inside it
+   gives its own up, so there is one border and it lights on focus as a
+   field's does. */
+.amount-boxed {
+  gap: 8px;
+  padding-right: 12px;
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  transition: border-color 120ms ease;
+}
+.amount-boxed:hover { border-color: var(--field-border-hover); }
+.amount-boxed:focus-within { border-color: var(--field-border-focus); }
+.amount-boxed[aria-invalid='true'] { border-color: var(--alarm); }
+.amount-boxed .amount-input,
+.amount-boxed .amount-input:hover,
+.amount-boxed .amount-input:focus {
+  background: transparent;
+  border-color: transparent;
+}
+.amount-boxed .amount-unit { color: var(--bright); font-size: 13px; font-weight: 600; }
+
+/* MAX, the button inside a boxed field that fills in all there is: the
+   Transfer dialog's and the withdrawal's. Capitals, in the unit's weight. */
+.link-btn.amount-max {
+  align-self: center;
+  margin: 0;
+  font: 600 12px/1 var(--font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bright);
+  text-decoration: none;
+}
+.link-btn.amount-max:disabled { opacity: 0.4; cursor: default; }

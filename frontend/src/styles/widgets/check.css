@@ -1,0 +1,52 @@
+/* ---------------------------------------------------------------------------
+   A tick box, see shared/ui/Checkbox.jsx
+   ---------------------------------------------------------------------------
+   The indicator list's rows and the ticket's TP/SL.
+
+   An outlined square when off, filled with a tick when on. It used to light a
+   smaller square inside the outline, which read as a white square rather than
+   as "ticked"; a tick is the mark everybody already reads. On is the `i`
+   inside, which the markup renders only when ticked. The outline is --edge,
+   the token for the edge of something you can press: --line is the shade of
+   the panels these sit on, and an empty box drawn in it vanished.
+*/
+.check-box {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+}
+.check-box:has(> i) { background: var(--bright); border-color: var(--bright); }
+/* The tick, drawn as the two lower edges of a box turned 45 degrees, in the
+   ground's colour so it reads as cut out of the fill. */
+.check-box i {
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid var(--bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* The box with its words, pressed as one. Aligned by its top rather than its
+   baseline: the tick inside the box moved the baseline, and a row of them sat
+   0.4px lower ticked than unticked, a jump each time it was pressed. */
+.check {
+  vertical-align: top;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 12px/1 var(--font);
+  cursor: pointer;
+}
+.check:hover:not(:disabled) .check-box { border-color: var(--bright); }
+.check:focus-visible { outline: 1px solid var(--dim); outline-offset: 2px; }
+.check:disabled { opacity: 0.45; cursor: default; }

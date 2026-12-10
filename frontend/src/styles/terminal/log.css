@@ -1,0 +1,226 @@
+/* The trade log sits under the chart rather than floating over it, because unlike the
+   ticket it is something you read down rather than glance at, and a drawer that
+   covers the candles is a drawer you close before you have finished reading.
+
+   No max-height: it is as long as the session was, and the page scrolls. */
+.trades {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  font: 11px var(--font);
+}
+
+.trades-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 14px;
+  color: var(--dim);
+  border-bottom: 1px solid var(--line);
+}
+
+.trades-head b { color: var(--bright); font-weight: 500; letter-spacing: 0.4px; }
+.trades-head .up { color: var(--up); }
+.trades-head .down { color: var(--down); }
+.trades-head .see-all { margin-left: auto; }
+
+/* Sits with the other footer controls rather than floating over the candles: it is
+   about the page, not about what the chart is showing. */
+.to-trades {
+  background: transparent;
+  border: 1px solid var(--edge);
+  color: var(--text);
+  padding: 3px 9px;
+  border-radius: 3px;
+  cursor: pointer;
+  font: 11px var(--font);
+}
+
+.to-trades:hover { color: var(--bright); }
+
+.trades-empty { margin: 0; padding: 12px 14px; color: var(--dim); max-width: 60ch; }
+
+
+
+.trade-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 14px;
+  border-bottom: 1px solid rgba(42, 46, 57, 0.5);
+  color: var(--dim);
+}
+
+.trade-row:hover { background: var(--panel2); }
+
+.play {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--dim);
+  width: 22px;
+  height: 20px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 9px;
+  line-height: 1;
+  padding: 0;
+}
+
+.play:hover { color: var(--accentText); background: var(--accent); border-color: var(--accent); }
+.play.big { width: 30px; height: 24px; font-size: 11px; }
+
+.side-tag.sm { padding: 1px 5px; font-size: 10px; }
+.tr-time { min-width: 140px; }
+.tr-px { min-width: 150px; color: var(--text); }
+.tr-r { min-width: 62px; text-align: right; font-variant-numeric: tabular-nums; }
+.tr-r.up { color: var(--up); }
+.tr-r.down { color: var(--down); }
+.tr-why { color: #5C6070; }
+.tr-why.tp { color: var(--bid); }
+.tr-why.sl { color: var(--ask); }
+
+/* Same button as the replay arrow beside it, and deliberately quieter than it: one
+   moves the chart, the other starts something. */
+.show-chart {
+  background: transparent;
+  border: 1px solid var(--edge);
+  color: var(--text);
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 3px;
+  cursor: pointer;
+  font: 11px var(--font);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.show-chart:hover { color: var(--accentText); background: var(--accent); border-color: var(--accent); }
+
+/* ---- the full log, as its own page ---------------------------------------- */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  font: 11px var(--font);
+}
+
+/* Stays put while a long log scrolls under it, so the way back to the chart is never
+   a scroll away. */
+.page-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.page-head .title { gap: 14px; }
+.page-head .title strong { letter-spacing: 0.06em; }
+
+.page-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--dim);
+}
+
+.page-stats .up { color: var(--up); }
+.page-stats .down { color: var(--down); }
+
+.page-list { border-top: 1px solid var(--line); }
+
+/* Roomier than the panel's rows: this is a page you read, not a strip you glance at,
+   and there is width here for the plan as well as the outcome. */
+.trade-row.wide {
+  gap: 16px;
+  padding: 9px 16px;
+}
+
+.trade-row.wide .tr-time { min-width: 160px; }
+.trade-row.wide .tr-px { min-width: 170px; }
+
+.tr-pct {
+  min-width: 70px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-pct.up { color: var(--up); }
+.tr-pct.down { color: var(--down); }
+.tr-plan { min-width: 210px; color: #5C6070; }
+
+/* The replay controls take the trade list's place while one is running. */
+.replay {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  font: 11px var(--font);
+  color: var(--dim);
+}
+
+.rp-label b { margin-left: 8px; font-weight: 500; }
+.rp-label .up { color: var(--up); }
+.rp-label .down { color: var(--down); }
+
+/* The scrubber. The visible bar is 4px, the grab area is the full row height,
+   aiming at four pixels with a mouse is a coin toss. */
+.rp-scrub {
+  flex: 1 1 auto;
+  position: relative;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.rp-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: #2A2E39;
+  overflow: hidden;
+}
+
+.rp-track i { display: block; height: 100%; background: var(--accent); }
+
+.rp-knob {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.rp-scrub:hover .rp-knob { box-shadow: 0 0 0 4px var(--accentSoft); }
+
+.rp-at {
+  min-width: 150px;
+  text-align: right;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.speeds { display: flex; gap: 2px; }
+
+.sp {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--dim);
+  padding: 3px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  font: 11px var(--font);
+}
+
+.sp:hover { color: var(--text); background: var(--panel2); }
+.sp.on { color: var(--accentText); background: var(--accent); border-color: var(--accent); }
+

@@ -1,0 +1,20 @@
+/* ---------------------------------------------------------------------------
+   An empty list, see shared/ui/EmptyState.jsx
+   ---------------------------------------------------------------------------
+   Centred in the panel rather than pinned to its top left. The panel keeps its
+   height whether or not there is anything in it, and a single line of text in
+   the corner of that much space reads as a row that failed to draw.
+*/
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 100%;
+  padding: 16px;
+  text-align: center;
+}
+
+.empty-state p { margin: 0; }
+.empty-mark { color: var(--dim); opacity: 0.6; }

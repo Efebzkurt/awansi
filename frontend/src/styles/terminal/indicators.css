@@ -1,0 +1,199 @@
+/* Indicator dialog -----------------------------------------------------------
+   A dialog in the middle of the window, not a panel on an edge. Choosing an indicator
+   is a thing you stop to do; the scrim says so, and says the chart is not what your
+   next click is going to hit. */
+/* Full-window, but not tinted. It is here to catch the click that dismisses the
+   dialog, not to put the chart in shadow, you open this to change what is drawn and
+   then look at what changed, so dimming the thing you are about to judge is exactly
+   backwards. The dialog carries its own border and shadow to sit apart. */
+/* The dialog itself is the shared one, see widgets/dialog.css. */
+
+.ind-top { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+
+.ind-search {
+  flex: 1 1 auto;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* The list is what scrolls. The search stays put above it and the note below it, so
+   neither goes looking for you as the list gets longer. */
+/* No overflow anchoring: the pressed row is held in place by keepPlace in
+   Indicators.jsx, once and exactly, and the browser's own would be a second guess. */
+.ind-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px; overflow-anchor: none; }
+
+.ind-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 4px;
+}
+.ind-entry:hover { background: var(--panel2); }
+
+/* The whole row, up to the arguments, see the note in Indicators.jsx. Sized to take
+   the slack so the empty space between the blurb and the period is part of the
+   target, and the row's hover highlight describes something that is true everywhere
+   it is lit. */
+.ind-tick {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 2px;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ind-tick:focus-visible { outline: 1px solid var(--dim); outline-offset: 2px; }
+
+/* The tick box is the Checkbox widget, see widgets/check.css. Here only its
+   press on a row: a ticked box lights in the accent under the pointer. */
+.ind-tick:hover .check-box:has(> i) { border-color: var(--bright); background: var(--accent); }
+
+.ind-text { flex: 1 1 auto; min-width: 0; }
+/* The name is the thing being chosen, so it reads as text rather than as a
+   caption; the sentence under it is the caption. Both were dim, and a list where
+   every line is the same grey is a list you have to hunt through. An indicator
+   that is drawn on the chart goes brighter still. */
+.ind-name { display: block; font-size: 13px; color: var(--text); }
+.ind-entry.on .ind-name { color: var(--bright); }
+.ind-blurb {
+  display: block;
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ind-args { flex: 0 0 auto; display: flex; gap: 6px; align-items: center; }
+/* An indicator that is off keeps its controls visible but out of the way: they
+   are what you are about to change before turning it on.
+
+   On the controls themselves rather than on the box that holds them, which is
+   what it used to be. Opacity below 1 does two things at once: it makes every
+   descendant translucent, and it opens a stacking context. The settings panel
+   is a descendant, so on a row that was off it opened at 45%, see-through,
+   and its z-index was scoped inside a box that paints under everything
+   positioned in the dialog, which put it behind the list as well. */
+.ind-entry:not(.on) .ind-gear { opacity: 0.45; }
+
+.ind-num, .ind-kind {
+  width: 58px;
+  padding: 6px;
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.ind-kind { width: 66px; cursor: pointer; justify-content: center; }
+
+.ind-empty { padding: 24px 8px; font-size: 12px; line-height: 1.6; }
+
+.ind-note {
+  flex: 0 0 auto;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* The button that opens it, sitting with the timeframes. Wider than they are because
+   it is a word rather than a number, and set apart so the run of timeframes still
+   reads as one group. */
+/* The icon and the word after it. The gap sets it apart from the bar size: that
+   chooses what is drawn, this chooses what is drawn on top. */
+.tf-ind {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-right: 8px;
+  padding: 5px 7px;
+}
+.pane-tfs .tf-ind .tf-ind-t { font-size: 11px; line-height: 1; white-space: nowrap; }
+
+/* Follow was a character until the icons came from a pack, and a character sits
+   on the text baseline: left as a plain .tf the glyph hangs high and off centre,
+   with the font's descender space under it. The other two icon buttons up here
+   already centre theirs this way. */
+.tf-follow,
+.tf-full {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 7px;
+}
+/* On, which it is by default, as the icon lit rather than a box around it:
+   borderless like Indicators beside it, so a setting left on does not sit in
+   the header as the loudest thing in it. */
+.pane-tfs .tf-follow.on,
+.pane-tfs .tf-full.on { border-color: transparent; background: transparent; color: var(--bright); }
+.pane-tfs .tf-follow.on:hover,
+.pane-tfs .tf-full.on:hover { border-color: transparent; background: var(--panel2); }
+
+/* Only shown when there is more than one chart, so it is never the control that
+   empties the window. Red on hover, because it is the one button up here that throws
+   something away. */
+.tf-close {
+  margin-left: 8px;
+  padding: 3px 8px;
+  font-size: 15px;
+  line-height: 1;
+}
+.tf-close:hover {
+  color: #fff;
+  background: rgba(247, 82, 95, 0.22);
+}
+
+.cp-hex {
+  font: 10px/1 var(--font);
+  color: var(--dim);
+}
+
+.chart-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The right-hand rail: book or ladder, the ticket, the trade log.
+   The inset is written here rather than on each panel, so the ladder, the ticket and
+   the log all start on the same vertical. It used to arrive from a `.side` rule meant
+   for a pair of long/short buttons that no longer exist, which was also handing the
+   whole rail a pointer cursor over rows that do not click, and white inherited text. */
+.side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* The width is dragged and comes in as an inline style; this is what a
+     browser draws before that lands. */
+  width: 300px;
+  min-height: 0;
+  padding: 5px 14px;
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+  /* The ladder's columns are sized to their content, so without this a wide
+     size briefly makes the whole rail scroll sideways and clips everything
+     below it. */
+  overflow-x: hidden;
+}
+
+.loading, .err {
+  padding: 24px;
+  font-size: 13px;
+}
+.err { color: var(--alarm); }
+

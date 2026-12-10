@@ -1,0 +1,57 @@
+/* ---------------------------------------------------------------------------
+   The parts of a form that more than one form uses
+   ---------------------------------------------------------------------------
+   Written for connecting an exchange and named after it, then used by the
+   withdraw form, the mode pickers, position margin and the deposit. The names
+   now say what the part is rather than where it was first written.
+*/
+
+/* A form's fields, one under the other. */
+.form-stack { display: flex; flex-direction: column; gap: 4px; }
+
+/* What went wrong with the whole request, in a box under the form. */
+.form-error {
+  margin: 8px 0 0;
+  padding: 7px 9px;
+  background: rgba(247, 82, 95, 0.12);
+  border: 1px solid var(--alarm);
+  border-radius: 3px;
+  color: var(--alarm);
+  font-size: 11px;
+}
+
+/* A button that only changes what is on screen: Max, Change, the
+ * switch that unfolds a checklist.
+ *
+ * Quiet on purpose. The real buttons near these do something at the exchange
+ * or the wallet; this does not, and giving it the same weight would put
+ * equal-looking controls side by side where one of them sends money.
+ *
+ * Left aligned with what is above it rather than centred, because it is a
+ * continuation of that and not a new block. */
+.link-btn {
+  align-self: flex-start;
+  margin-top: 12px;
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  color: var(--dim);
+  font: 11px/1.4 var(--font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link-btn:hover { color: var(--text); }
+
+
+/* What is about to be signed or sent, read first: a label column and what it
+ * says, the fee included. */
+.fact-grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+.fact-grid dt { color: var(--dim); }
+.fact-grid dd { margin: 0; color: var(--text); }

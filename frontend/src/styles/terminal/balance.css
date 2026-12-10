@@ -1,0 +1,50 @@
+/* Ask the exchanges again. Beside the total rather than in a menu: it is one
+   press and it belongs next to the number it refreshes. */
+.bal-refresh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.bal-refresh:hover { background: var(--panel2); color: var(--bright); }
+
+/* The icon turns, not the button.
+   It used to rotate the whole control a quarter turn on :active, which took
+   the hover square round with it, and did it in 120ms, so pressing it produced
+   a flick rather than something turning. What should move is the pair of arrows
+   the icon is drawn as, and it should keep moving for as long as the exchanges
+   are being asked, which is what the button is waiting on.
+
+   A whole turn each time: away at speed, and settling into the top of it.
+
+   The curve was ease-in-out, cubic-bezier(0.65, 0, 0.35, 1), whose slope at
+   zero is zero. Every turn began from a standstill and wound itself up, which
+   on a control you have just pressed reads as hesitation: the click happens,
+   and then the icon thinks about it. A thing that has been set going should
+   already be going.
+
+   So the first control point sits on the diagonal, which is what makes the
+   opening slope exactly 1 and holds it there through the middle, and only the
+   second one lifts, which is where the turn slows into its own top. The
+   deceleration is the half worth keeping: it is what makes a whole turn read as
+   one deliberate movement rather than as a motor. Linear all the way round is
+   what a spinner does, and a spinner is a thing that has not finished; this one
+   has, every time it comes back round.
+
+   Whole turns are also what makes stopping invisible: 360deg is the identity
+   transform, so the frame the animation comes off on is the frame it went on
+   at. */
+.bal-refresh svg { transition: transform 160ms ease; }
+.bal-refresh.spinning svg {
+  animation: spin 650ms cubic-bezier(0.4, 0.4, 0.65, 1) infinite;
+}
+

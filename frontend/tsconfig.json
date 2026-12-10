@@ -1,0 +1,32 @@
+{
+  // Only the two files that carry types, and only to check them.
+  //
+  // src/features/market/series.ts and ws.ts declare real interfaces, WireBar, the
+  // frame envelopes the daemon sends, and until this existed nothing read
+  // them. Vite strips the annotations with esbuild and never type-checks, so a
+  // field renamed on one side of the socket and not the other compiled happily.
+  //
+  // The rest of the project stays .jsx and stays unchecked: allowJs lets the
+  // two files import from it, checkJs keeps tsc from having an opinion about it.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "skipLibCheck": true,
+
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": false,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src/features/market/series.ts", "src/features/market/ws.ts"]
+}

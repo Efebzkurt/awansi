@@ -1,0 +1,295 @@
+/* ---------------------------------------------------------------------------
+   Multi-chart grid
+   ---------------------------------------------------------------------------
+   Every layout is a 2x2 grid with cells spanning it differently, so switching
+   between them is one class change and the pane elements keep their identity,
+   React reuses them, and a chart does not remount and refetch just because the
+   arrangement around it changed.
+*/
+/* Where the chart's palette starts applying, and the only place it does.
+   Variables rather than a `data-theme` on <html>, because the thing being
+   themed is the chart and not the terminal around it: everything in here reads
+   the user's ground, everything outside keeps the one in :root. The inks come
+   with the ground, so a light theme's legend and menus are dark on it. */
+.grid {
+  --bg: var(--chart-bg);
+  --panel: var(--chart-panel);
+  --panel2: var(--chart-panel2);
+  --line: var(--chart-line);
+  --text: var(--chart-text);
+  --dim: var(--chart-dim);
+  --bright: var(--chart-bright);
+  --accent: var(--chart-accent);
+  --accentSoft: var(--chart-accentSoft);
+  --accentEdge: var(--chart-accentEdge);
+  --accentText: var(--chart-accentText);
+
+  display: grid;
+  /* Sized to the window, not to the row it sits in.
+     The blotter under it grows with the orders on it and the page scrolls to
+     suit, and if the chart took its height from that row, every order placed
+     would stretch the candles. It is the one thing here whose size is a
+     property of the screen rather than of the account: as much of the window as
+     the chart can have, and the same amount whatever is on. */
+  /* The row track is the measure now, see .terminal, where the window's
+     share is set once for the charts and the ladder together. */
+  height: 100%;
+  min-width: 0;
+  gap: 1px;
+  background: var(--line);   /* the gap, showing through as hairlines */
+  position: relative;        /* for the grips on the borders, see .pane-grip */
+}
+
+/* minmax(0, 1fr), never a bare 1fr.
+   A bare 1fr is minmax(auto, 1fr), and that auto floor lets a track grow to fit
+   its content. The chart canvas carries a 200px floor of its own, so two
+   stacked panes claimed at least 460px between them while the pane spanning
+   both rows claimed only its own 230, the right column outgrew the left and
+   ran off the bottom of the window. With a zero minimum the tracks divide the
+   space they are given and the canvas fits itself to the result. */
+.grid.layout-single { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.grid.layout-split-v { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.grid.layout-split-h { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.grid.layout-quad { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+
+/* One large chart with two half-height ones beside it. The first pane spans
+   both rows; the other two fall into the remaining cells on their own. */
+.grid.layout-one-two {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+}
+.grid.layout-one-two > .pane:first-child { grid-row: 1 / span 2; }
+
+/* One chart of the layout given a full screen chart widget to itself, see
+   features/chart/lib/solo.js. The others are put away, not closed: the grid
+   wears the single class while it lasts and the layout is back on the next
+   press. */
+.grid.soloing > .pane:not(.solo) { display: none; }
+
+/* The handles on the borders between panes. The fractions they drag arrive as
+   an inline grid-template over the class above, see features/chart/lib/panesplit.js.
+   The same reach as the ladder's and the watchlist's: seven pixels over a one
+   pixel line, so the hairline stays a hairline and is still easy to catch. */
+.pane-grip {
+  position: absolute;
+  z-index: 5;
+}
+.pane-grip-x {
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: col-resize;
+}
+.pane-grip-y {
+  right: 0;
+  height: 7px;
+  cursor: row-resize;
+}
+.pane-grip:hover,
+.grid.splitting-x > .pane-grip-x,
+.grid.splitting-y > .pane-grip-y { background: var(--accentSoft); }
+
+/* While a border is held the charts under the pointer are not hovered, so no
+   crosshair follows the drag and letting go over a chart is not a click on it.
+   The cursor is the grid's for the same stretch, where the canvas would
+   otherwise draw its own. */
+.grid.splitting > .pane { pointer-events: none; }
+.grid.splitting-x { cursor: col-resize; }
+.grid.splitting-y { cursor: row-resize; }
+
+.pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+
+/* The chart the theme panel is setting, while it is open. Only then: the
+   rest of the time nothing marks a chart as chosen. */
+.pane.theming::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* The pane header.
+
+   Everything in here is sized by its own content and there are three panes'
+   worth of it in a window that also holds a book and a watchlist, so the first
+   job is that it can always fit: the header must never paint over its
+   neighbour. Two things make that true, and they are different things.
+
+   The flex rules below are the floor. The controls never shrink, each one is
+   the only way to reach what it does, so the title and the price are what
+   give ground, down to an ellipsis if it comes to that. With those in place the
+   row can always be made to fit, whatever it is asked to hold, including a
+   symbol like 1000000BOBUSDT.
+
+   The container queries under them are the taste. Left to the floor alone, the
+   first thing sacrificed would be the symbol name, which is the one word in the
+   header you cannot do without. So as the pane narrows the header gives up what
+   it can spare, in order: the padding around the buttons; then the price, which
+   is drawn on the axis of this very chart a few inches to the right; then the
+   quote asset. The symbol only ellipses after all three.
+
+   Measured against the header's own width rather than the window's, because
+   that is the thing that actually changed, the pane got narrow because the
+   watchlist opened, or because there are three charts, or because the book was
+   dragged wider. `container-type` sits here rather than on `.pane` on purpose:
+   it would make the pane the containing block for the indicator dialog's
+   fixed-position scrim, which is a child of the pane and wants the window.
+
+   The header is the terminal's furniture, not part of the chart, so it takes
+   the application's ground back, see --ui-* on :root. The palette on the
+   drawing rail recolours the candles and the field behind them; the row that
+   names the market and holds the timeframes stays the same whatever that
+   field is. Restated here rather than on each control, so the buttons, the
+   pickers and the menus opened from them all inherit it. */
+.pane-head {
+  --bg: var(--ui-bg);
+  --panel: var(--ui-panel);
+  --panel2: var(--ui-panel2);
+  --line: var(--ui-line);
+  --text: var(--ui-text);
+  --dim: var(--ui-dim);
+  --bright: var(--ui-bright);
+  --accent: var(--ui-accent);
+  --accentSoft: var(--ui-accentSoft);
+  --accentEdge: var(--ui-accentEdge);
+  --accentText: var(--ui-accentText);
+  background: var(--bg);
+  container-type: inline-size;
+  container-name: panehead;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  min-height: 30px;
+}
+
+/* overflow: hidden because the canvas will not shrink below its own floor.
+   Without it the canvas spills past the bottom of a short pane instead of being
+   clipped, which reads as the pane being taller than it is. */
+.pane-body {
+  position: relative;
+  /* A flex column, not a block. .chart-wrap sizes itself with flex: 1 1 auto,
+     which a block parent ignores, so the wrap fell back to auto height,
+     which is driven by the canvas, which is sized from the wrap. That loop
+     never shrinks: the right-hand panes drew a 550px chart inside a 285px box
+     and the bottom of it, time axis included, was simply clipped away. */
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Shrinkable but not growable: the price sits next to the name rather than
+   being pushed out to meet the buttons. */
+/* The title gives way before anything else in the header, and it has to be told
+   to twice: `min-width: 0` lets the flex item shrink past its content, and the
+   button inside needs the same plus a clip of its own, without one the button
+   keeps its full width and simply paints outside its box, over the timeframes.
+   Measured on 1000000MOGUSDT in a four-pane layout: a 61px title box holding
+   144px of content, drawn straight across the 1m button.
+
+   The clipping goes on the button and not here. This is what the symbol picker
+   is positioned against, so hiding overflow at this level takes a 250px menu
+   inside a 95px box and clips it out of existence. */
+.pane-title { position: relative; flex: 0 1 auto; min-width: 0; }
+
+.title-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 7px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+}
+.title-btn:hover { background: var(--panel2); }
+
+/* The whole name, opened out over the header when the button is showing a cut
+   one. The hovered button's own box, padding and type, so it reads as the
+   button growing rather than as something new arriving, and laid on top so
+   nothing beside it moves. The pointer passes through to the button. */
+.title-full {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 3px 7px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.title-btn { min-width: 0; max-width: 100%; overflow: hidden; }
+.title-btn .sym {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.title-btn .sym { font-weight: 600; font-size: 13px; }
+/* One of the two names shows at a time; the wide one by default. */
+.title-btn .sym-base { display: none; }
+
+/* Never shrinks. It used to give ground with the title, and with no ellipsis
+   that meant losing digits off its right edge without saying so: 1,331.94
+   drawn as 1,331.9, which is a different price. A price is whole or it is not
+   drawn, so the name is what ellipses, and the whole name is a hover away. The
+   container query below drops the price in a pane too narrow for both. */
+.pane-px {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font: 500 13px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  color: var(--bright);
+}
+
+/* flex: 0 0 auto, the run of controls is the one part of this header that
+   does not negotiate. A timeframe button squeezed to nothing is a timeframe you
+   cannot reach. */
+.pane-tfs { display: flex; gap: 3px; margin-left: auto; flex: 0 0 auto; }
+.pane-tfs .tf { padding: 3px 6px; font-size: 10px; }
+
+/* What a narrow pane gives up, in the order it gives it up. See the note on
+   .pane-head above for why these three and why in this order. */
+@container panehead (max-width: 480px) {
+  .pane-tfs { gap: 2px; }
+  .pane-tfs .tf { padding: 3px 4px; }
+}
+/* Below this the full contract is being cut mid-word, 1000000MOGUSDT in a
+   four-pane layout comes out as "1000...", so the quote currency goes instead.
+   It is the same on every pane, which makes it the cheapest thing on the header
+   to lose. */
+@container panehead (max-width: 420px) {
+  .title-btn .sym { display: none; }
+  .title-btn .sym-base { display: inline; }
+}
+@container panehead (max-width: 440px) {
+  /* The last price is drawn on this chart's own axis, right of the plot. Two
+     copies of it is what a wide pane can afford, not what a narrow one needs. */
+  .pane-px { display: none; }
+}
+

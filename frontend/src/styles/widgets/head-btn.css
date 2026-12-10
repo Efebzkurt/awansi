@@ -1,0 +1,15 @@
+/* ---------------------------------------------------------------------------
+   An icon in a panel's head, see shared/ui/ResetButton.jsx
+   ---------------------------------------------------------------------------
+   Drawn as the close cross beside it is: no box and no fill until the pointer
+   is on it, the dim of a control that is there when wanted. The icon button's
+   size and border are given up for that.
+*/
+.icon-btn.head-btn {
+  width: 28px;
+  height: 28px;
+  border-color: transparent;
+  border-radius: 4px;
+  color: var(--dim);
+}
+.icon-btn.head-btn:hover { background: var(--panel2); color: var(--bright); }
