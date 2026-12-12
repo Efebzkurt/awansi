@@ -44,7 +44,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -68,11 +67,6 @@ import (
 // the ones already known. AWANSI_DESKTOP_BIND moves it, for a test beside a
 // running development daemon.
 const bind = "127.0.0.1:8787"
-
-// dbPort is where the carried Postgres listens, on loopback only: beside the
-// development database's 5433 rather than on it, so both can run.
-// AWANSI_DESKTOP_DB_PORT moves it.
-const dbPort = 5434
 
 // noThrottle keeps the page running at full speed when the window is
 // minimised or covered. A hidden Chromium page has its timers slowed to once
@@ -347,7 +341,7 @@ func removeAwansi(settingsDir, localDir string, log *slog.Logger) int {
 	q.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
 	_ = q.Run()
 	for deadline := time.Now().Add(30 * time.Second); time.Now().Before(deadline); time.Sleep(300 * time.Millisecond) {
-		if free(bind) && free(fmt.Sprintf("127.0.0.1:%d", dbPort)) {
+		if free(bind) && free(fmt.Sprintf("127.0.0.1:%d", localdb.AppPort())) {
 			break
 		}
 	}
@@ -406,22 +400,8 @@ func startDatabase(ctx context.Context, settings, local, importFrom string, out 
 		return nil, err
 	}
 
-	port := dbPort
-	if v := os.Getenv("AWANSI_DESKTOP_DB_PORT"); v != "" {
-		if n, err := strconv.Atoi(v); err == nil {
-			port = n
-		}
-	}
-	db := &localdb.DB{
-		Bin:      filepath.Join(local, "postgres-"+postgresVersion),
-		Data:     filepath.Join(local, "db"),
-		Log:      filepath.Join(local, "postgres.log"),
-		Port:     port,
-		User:     "awansi",
-		Password: os.Getenv(desktop.EnvDBPassword),
-		Name:     "awansi",
-		Out:      out,
-	}
+	// The same database a development daemon started with -app-db opens.
+	db := localdb.ForApp(local, localdb.AppPort(), os.Getenv(desktop.EnvDBPassword), out)
 	if _, err := os.Stat(filepath.Join(db.Data, "PG_VERSION")); err != nil {
 		say("Setting up", "Preparing the database. The first launch takes about a minute.")
 	}

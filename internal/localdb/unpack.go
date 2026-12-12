@@ -16,10 +16,7 @@ import (
 // them. It unpacks to a folder beside dir and renames it into place, so an
 // unpack cut short is never mistaken for a whole one.
 func Unpack(txz io.Reader, dir string) error {
-	if _, err := os.Stat(filepath.Join(dir, "bin", "pg_ctl.exe")); err == nil {
-		return nil
-	}
-	if _, err := os.Stat(filepath.Join(dir, "bin", "pg_ctl")); err == nil {
+	if Unpacked(dir) {
 		return nil
 	}
 	tmp := dir + ".part"
@@ -79,6 +76,24 @@ func untar(txz io.Reader, dir string) error {
 				return err
 			}
 			if err := f.Close(); err != nil {
+				return err
+			}
+		case tar.TypeSymlink:
+			// The Linux and macOS builds name their libraries through links
+			// (libpq.so to libpq.so.5.16); the Windows one has none. A link
+			// is kept only if it is relative and resolves inside the folder.
+			link := filepath.FromSlash(h.Linkname)
+			if filepath.IsAbs(link) || strings.HasPrefix(h.Linkname, "/") {
+				return fmt.Errorf("%q links to an absolute path", h.Name)
+			}
+			resolved := filepath.Join(filepath.Dir(target), link)
+			if !strings.HasPrefix(resolved, filepath.Clean(dir)+string(os.PathSeparator)) {
+				return fmt.Errorf("%q links outside the folder", h.Name)
+			}
+			if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
+				return err
+			}
+			if err := os.Symlink(link, target); err != nil {
 				return err
 			}
 		}

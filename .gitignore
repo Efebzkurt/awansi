@@ -1,10 +1,8 @@
-# Every .env variant, not just the one: .env.local holds the master key every
-# connected exchange key is sealed under, and a backup copy (.env.bak,
-# .env.local.old) is the same secret. The template carries no values, so it is
-# the one exception.
+# Every .env variant: the settings live in the app's own folder now, but an
+# old .env.local holds a master key every connected exchange key was sealed
+# under, and a backup copy (.env.bak, .env.local.old) is the same secret.
 .env
 .env.*
-!.env.local.example
 # Terminal runtime state. The icon cache lives under the OS cache directory,
 # not here; anything a local run writes into this one is its own.
 /var/

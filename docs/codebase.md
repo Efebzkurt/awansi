@@ -118,7 +118,9 @@ run the same server inside its own process. Files:
 **`cmd/awansi-desktop` is the same server as a Windows app.** It calls
 `daemon.Run` inside its own process, with the page built into the binary
 (`frontend.Page`), on a Postgres it carries and runs itself
-(`internal/localdb`), and opens a window on it with Wails. No Docker. Its
+(`internal/localdb`), and opens a window on it with Wails. No Docker, in the
+app or in development: `awansid -app-db`, which `deploy/dev.sh` runs, opens
+the same database and settings the app does (`localdb.ForApp`). Its
 files build on Windows only (`//go:build windows`), and it carries the page
 and the database only when built with `-tags desktop`, after
 `deploy/fetch-postgres.sh` has fetched the Postgres binaries. What it keeps
@@ -398,7 +400,7 @@ to see the full reason.
 | `daemon` | how is the server assembled and run? | two programs run it: `awansid`, and the desktop app inside its own process |
 | `desktop` | what does the desktop app keep on disk, and where is it installed? | no window code, so it builds and is tested on every OS; its Windows parts (Start with Windows, the install) behind build tags |
 | `winres` | what icon and manifest does a Windows program carry? | a build step, not part of any program; tested by reading its output back |
-| `localdb` | how does the desktop app run its own Postgres? | the stock server driven through initdb and pg_ctl, so the store meets it exactly as it meets Docker's |
+| `localdb` | how does the desktop app run its own Postgres? | the stock server driven through initdb and pg_ctl, so the store meets it exactly as it meets any other; the daemon opens the same one in development |
 | `version` | what version is this? | every binary that runs the terminal says the same number |
 | `cmd/awansictl` | how does a developer probe or repair things? | risky one-off actions must not be HTTP routes |
 | `server` | how does the browser talk to us? | the only package that knows Gin; it reads a request, calls a use case, writes the answer |
@@ -570,10 +572,11 @@ internal/
   ratelimit/  backoff/  httpx/  iconstore/  candles/  book/
 
 deploy/           build-desktop.sh (the Windows app and its setup, which is how
-                  Awansi is used), fetch-postgres.sh (the database it carries),
-                  winres/ (go run: their icons); setup.sh, dev.sh and up.sh
-                  (working on it), env.sh (what those share)
-docker-compose.yml  the development Postgres, in Docker
+                  Awansi is used), fetch-postgres.sh (the database it carries,
+                  and this machine's for development), winres/ (go run: their
+                  icons); setup.sh, dev.sh and up.sh (working on it), env.sh
+                  (how dev.sh builds the daemon), testdb/ (go run: a test
+                  database beside the ledger)
 docs/             roadmap.md, venue-risks.md, this file
 frontend/         React + Vite UI; its one Go package, page.go, carries the
                   built page inside the desktop binary (-tags desktop)
@@ -633,7 +636,7 @@ understand every line. Read the comments: in this codebase they explain
 
 ### Stage 1: the server's entry point
 
-4. `cmd/awansid/main.go` (62 lines), then `internal/daemon/daemon.go`
+4. `cmd/awansid/main.go` (87 lines) and its `appdb.go`, then `internal/daemon/daemon.go`
    (214 lines). Read all of both. In `main.go` look for:
    - `flag.String`, `flag.Bool`, `flag.Duration`, `flag.Parse()`: stdlib flags.
    - `slog.New(slog.NewTextHandler(...))`: structured logging, stdlib since Go 1.21.
@@ -1093,9 +1096,11 @@ one caller place the bracket (`orders.protected_at`, migration 0023).
 ## 5. The database
 
 One Postgres database: the one the desktop app runs itself
-(`internal/localdb`), or in development the Docker container
-`docker-compose.yml` describes, which `deploy/dev.sh` starts. Only
-`--auth=local` uses it: `--auth=none` runs with no database at all.
+(`internal/localdb`), on port 5434 with its data in `%LOCALAPPDATA%\Awansi\db`.
+Development uses the same one: `deploy/dev.sh` starts the daemon with
+`-app-db` (`cmd/awansid/appdb.go`), which reads the app's settings and starts
+that Postgres if the app has not. Only `--auth=local` uses it: `--auth=none`
+runs with no database at all.
 
 Every query is hand-written SQL in `internal/store/`, one file per area, and
 the schema is built by the numbered files in `internal/store/migrations/`,
@@ -1178,8 +1183,11 @@ account among a hundred, which is far more than one terminal holds.
 
 ### 5.4 Looking at it yourself
 
+With the app or `deploy/up.sh` running, its password is
+`AWANSI_DESKTOP_DB_PASSWORD` in `%APPDATA%\Awansi\.env.local`:
+
 ```sh
-docker exec -it awansi-local-db-1 psql -U awansi -d awansi
+"$LOCALAPPDATA/Awansi/postgres-16.9.0/bin/psql" -h 127.0.0.1 -p 5434 -U awansi -d awansi
 \dt                      # the tables
 \d history_trades        # one table's columns and indexes
 go run ./cmd/awansictl counts
@@ -1195,7 +1203,7 @@ go run ./cmd/awansictl counts
 | Subcommands with `flag.NewFlagSet` | `cmd/awansictl/cred.go` |
 | `go:embed`, `-ldflags -X` | `internal/version/version.go:17`, `build_daemon` in `deploy/env.sh` |
 | Build tags, `go:embed` of a directory | `frontend/page.go`, `frontend/page_none.go` |
-| Root context and graceful shutdown | `cmd/awansid/main.go:46`, `internal/daemon/daemon.go:167` |
+| Root context and graceful shutdown | `cmd/awansid/main.go:52`, `internal/daemon/daemon.go:167` |
 | Structured logging with `slog` | everywhere |
 | Gin groups as auth gates | `internal/server/routes.go:75` |
 | Gin middleware and `c.Abort()` | `internal/server/middleware.go`, `auth.go:132` |

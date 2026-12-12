@@ -208,13 +208,15 @@ terminal disagree, and for its per-IP request limits.
 
 ## Working on it
 
-Development runs in a browser, against Postgres in Docker, so changes can be
-seen and driven before they ship in the app. You need
-[Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker
-Engine on Linux) as well as Go and Node.js.
+Development runs in a browser, so changes can be seen and driven before they
+ship in the app. You need Go and Node.js, and nothing else: no Docker. The
+development daemon runs on the app's own Postgres, ledger and settings, and
+starts that Postgres itself when the app is not running, so what you try is
+the account the app trades. On a machine that has never run the app, the
+first start sets them up, with a new master key in the app's settings file.
 
 ```sh
-./deploy/setup.sh                    # once: writes the repo's .env.local, builds the page and the daemon
+./deploy/setup.sh                    # once: fetches Postgres, builds the page and the daemon
 ./deploy/up.sh                       # the daemon and the Vite dev server: http://localhost:5175
 go test ./...                        # the daemon
 cd frontend && npm test              # the page (vitest)
@@ -223,8 +225,15 @@ cd frontend && npm run lint          # eslint
 
 The development daemon uses port 8787, as the app does: quit the app from the
 tray first. Tests that need Postgres run against `AWANSI_TEST_DATABASE_URL`
-and skip without it; point it at a database you can throw away, for example
-one more database in the Docker container. CI (`.github/workflows/ci.yml`)
+and skip without it. `go run ./deploy/testdb` prints one: an `awansi_test`
+database in the app's Postgres, beside the ledger and never in it, created if
+it is missing, while the app or `up.sh` has that Postgres running:
+
+```sh
+AWANSI_TEST_DATABASE_URL="$(go run ./deploy/testdb)" go test ./...
+```
+
+CI (`.github/workflows/ci.yml`)
 runs all of these on every push, runs `setup.sh` on Linux, and builds the
 Windows app and its setup on Windows.
 
@@ -247,7 +256,6 @@ internal/             the daemon's packages: market data, the account, the
 frontend/             React and Vite; the chart is a hand-written canvas
 deploy/               build-desktop.sh for the app, and setup.sh, dev.sh and up.sh
                       for development
-docker-compose.yml    the development database
 docs/                 the codebase guide, the venue's risks, the roadmap
 ```
 

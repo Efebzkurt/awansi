@@ -2,12 +2,12 @@
 #
 #   test     the daemon's and the page's suites, against a throwaway Postgres
 #   setup    what the README tells a contributor to do, on Linux: setup.sh,
-#            then the daemon it built, serving the page it built, is asked
-#            for that page and refuses another site's name
+#            then the daemon it built, on the Postgres setup.sh fetched,
+#            serving the page it built, is asked for that page and refuses
+#            another site's name
 #   windows  the Windows app and its setup, built as deploy/build-desktop.sh
 #            builds them for a release, and the tests only Windows runs
-#   macos    setup.sh under macOS's own bash 3.2, with a stand-in for Docker,
-#            which macOS runners do not have
+#   macos    setup.sh under macOS's own bash 3.2
 #   release  on a tag v<VERSION> only, once the four pass: the Windows setup
 #            on a GitHub release, for the README's download link
 name: ci
@@ -87,12 +87,14 @@ jobs:
 
       - name: the daemon setup.sh built answers
         run: |
-          # env.sh reads setup.sh's .env.local and starts the database, as
-          # it does for dev.sh. The log goes outside the checkout.
-          bash -c '. deploy/env.sh; exec ./bin/awansid.exe --auth=local --static ./frontend/dist' \
+          # As dev.sh starts it: on the app's own database, which on this
+          # fresh machine means writing the settings, unpacking the Postgres
+          # setup.sh fetched and creating the database. The log goes outside
+          # the checkout.
+          ./bin/awansid.exe --auth=local --app-db --static ./frontend/dist \
             > "$RUNNER_TEMP/daemon.log" 2>&1 &
           base=http://127.0.0.1:8787
-          for _ in $(seq 90); do
+          for _ in $(seq 120); do
             curl -fsS "$base/api/health" > "$RUNNER_TEMP/health.json" 2> /dev/null && break
             sleep 2
           done
@@ -135,11 +137,12 @@ jobs:
         run: ./deploy/build-desktop.sh release
 
       # The install, Start with Windows, the bundled Postgres from start to
-      # stop, the resources, and the page inside the binary.
+      # stop, the daemon on the app's database, the resources, and the page
+      # inside the binary.
       - name: the Windows tests
         run: |
           go vet -tags desktop ./cmd/awansi-desktop ./cmd/awansi-setup
-          go test ./internal/desktop ./internal/winres ./internal/localdb
+          go test ./internal/desktop ./internal/winres ./internal/localdb ./cmd/awansid
           go test -tags desktop ./frontend
 
       - uses: actions/upload-artifact@v4
@@ -161,14 +164,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-
-      # Stands in for Docker so the scripts can be run end to end here.
-      - name: a docker that says yes
-        run: |
-          mkdir -p "$RUNNER_TEMP/shim"
-          printf '#!/bin/sh\n[ "$1" = "--version" ] && echo "Docker version 0.0.0, build ci"\nexit 0\n' > "$RUNNER_TEMP/shim/docker"
-          chmod +x "$RUNNER_TEMP/shim/docker"
-          echo "$RUNNER_TEMP/shim" >> "$GITHUB_PATH"
 
       - name: setup.sh under bash 3.2
         run: /bin/bash ./deploy/setup.sh

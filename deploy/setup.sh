@@ -5,13 +5,15 @@
 #   ./deploy/setup.sh
 #
 # What it does:
-#   1. checks that Go, Node and Docker are installed
-#   2. writes .env.local with a new master key, if there is none yet
+#   1. checks that Go and Node are installed
+#   2. fetches the Postgres for this machine, unless it already has
 #   3. installs the frontend's packages and builds the page
 #   4. builds the daemon and awansictl into ./bin
 #
-# Then ./deploy/up.sh starts it for development. To use the terminal, install
-# the Windows app instead: ./deploy/build-desktop.sh, then bin/Awansi-setup.exe.
+# No Docker: the daemon runs on the Windows app's own Postgres and settings,
+# and the first ./deploy/up.sh starts them, see deploy/dev.sh. To use the
+# terminal rather than work on it, install the Windows app instead:
+# ./deploy/build-desktop.sh, then bin/Awansi-setup.exe.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -25,7 +27,6 @@ need_go="$(awk '/^go /{print $2}' go.mod)"
 command -v go > /dev/null || fail "Go is not installed. Get Go $need_go or newer from https://go.dev/dl/"
 command -v node > /dev/null || fail "Node.js is not installed. Get Node 20 or newer from https://nodejs.org/"
 command -v npm > /dev/null || fail "npm is not installed. It comes with Node.js: https://nodejs.org/"
-command -v docker > /dev/null || fail "Docker is not installed. Get Docker Desktop from https://www.docker.com/products/docker-desktop/"
 
 node_major="$(node -p 'process.versions.node.split(".")[0]')"
 [ "$node_major" -ge 20 ] || fail "Node $(node -v) is too old. Node 20 or newer is needed."
@@ -34,30 +35,11 @@ node_major="$(node -p 'process.versions.node.split(".")[0]')"
 # toolchain it names when it can), so it is only reported here.
 echo "go     $(go env GOVERSION)  (go.mod asks for $need_go)"
 echo "node   $(node -v)"
-echo "docker $(docker --version | awk '{print $3}' | tr -d ,)"
 echo
 
-# ---- 2. .env.local ----------------------------------------------------------
+# ---- 2. Postgres ----------------------------------------------------------------
 
-# Never overwritten: it holds the master key every connected exchange key is
-# sealed under, and a new one would leave them all unreadable.
-if [ -f .env.local ]; then
-  echo ".env.local is already there, leaving it as it is"
-else
-  key="$(node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("base64"))')"
-  port="${AWANSI_DB_PORT:-5433}"
-  # Written with a restrictive mask: the file is a secret.
-  (
-    umask 077
-    sed -e "s|^AWANSI_MASTER_KEY=.*|AWANSI_MASTER_KEY=$key|" \
-        -e "s|@127.0.0.1:5433/|@127.0.0.1:$port/|" \
-        .env.local.example > .env.local
-  )
-  unset key
-  echo "wrote .env.local with a new master key"
-  echo "  Back it up somewhere safe. If the key is lost, every exchange key"
-  echo "  connected to this terminal has to be connected again."
-fi
+./deploy/fetch-postgres.sh here
 echo
 
 # ---- 3. the page --------------------------------------------------------------
@@ -80,3 +62,8 @@ echo
 echo "Ready. Start the daemon and the Vite dev server with:"
 echo
 echo "  ./deploy/up.sh"
+echo
+echo "The first start writes the app's settings, with a new master key, unless"
+echo "the app already has: %APPDATA%\\Awansi\\.env.local on Windows. Back that"
+echo "file up. If the key is lost, every exchange key connected to the terminal"
+echo "has to be connected again."

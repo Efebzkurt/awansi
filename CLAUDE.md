@@ -11,13 +11,15 @@ that the press reaches the daemon, or that the venue accepts what the daemon
 sends.
 
 The path is `deploy/dev.sh` and `npm --prefix frontend run dev` (or
-`./deploy/up.sh` for both), which is the real account on the local database,
-so what happens there is what happens for anyone who runs the terminal. Go through what somebody would actually do: find the control, press it,
+`./deploy/up.sh` for both), which runs on the Windows app's own database and
+settings, the real account, so what happens there is what happens in the app.
+The app and the dev daemon both want port 8787: quit the app from its tray
+first (`bin/Awansi.exe --quit`), and start it again when done. Go through what somebody would actually do: find the control, press it,
 read the answer, and then check the same fact somewhere the browser did not
 draw it, the daemon's log, the exchange's own app, the ledger.
 
-Get there yourself. If the servers are down, start them with `./deploy/up.sh`;
-if that fails because Docker is not running, start Docker Desktop and try again.
+Get there yourself. If the servers are down, start them with `./deploy/up.sh`.
+No Docker is involved.
 Only when the Chrome extension is not connected, ask for it to be connected,
 then carry on once it is. Finish with a zoomed screenshot of what changed,
 saved to disk, so the result can be seen without opening the app.

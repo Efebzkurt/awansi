@@ -5,7 +5,7 @@
 #   ./deploy/up.sh             stop whatever is on the ports, start both
 #   ./deploy/up.sh --v         the same, with the daemon's debug logging
 #
-#   daemon    127.0.0.1:8787   deploy/dev.sh, with the local database under it
+#   daemon    127.0.0.1:8787   deploy/dev.sh, on the app's own database
 #   frontend  localhost:5175   npm --prefix frontend run dev
 #
 # Each server writes to var/log/<name>.log. Arguments go to the daemon.
@@ -38,7 +38,7 @@ stop_port() {
 # nohup and & from a shell that has no console, which is how an editor or an
 # agent runs this script, every console program the job then launched got a
 # console window of its own: go build runs the compiler and the linker as
-# separate programs, npm runs its scripts through cmd.exe, docker compose is
+# separate programs, npm runs its scripts through cmd.exe, and pg_ctl is
 # one more. Each flashed on screen for as long as it ran. A job started in a
 # console that is itself hidden hands that console down, and nothing appears.
 spawn() {

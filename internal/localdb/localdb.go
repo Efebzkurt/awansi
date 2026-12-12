@@ -1,11 +1,12 @@
 // Package localdb is the Postgres the desktop app carries and runs itself,
 // so the terminal needs no Docker: the same server the ledger was written
 // for, started from binaries the app unpacks into its own folder, listening
-// on loopback only, stopped when the app quits.
+// on loopback only, stopped when the app quits. In development the daemon
+// opens the same one, see ForApp.
 //
 // It runs initdb and pg_ctl as programs, with no console window of their
 // own, rather than linking anything: the Postgres is the stock one, and the
-// store and its migrations meet it exactly as they meet the Docker one.
+// store and its migrations meet it exactly as they meet any other.
 package localdb
 
 import (

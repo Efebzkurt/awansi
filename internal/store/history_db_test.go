@@ -14,10 +14,10 @@ import (
 // These run against a real Postgres, because what they check is Postgres:
 // that a NUMERIC column gives back the exact digits it was given, and that the
 // upsert rules hold. Set AWANSI_TEST_DATABASE_URL to a database that can be
-// written freely, never the dev or production one:
+// written freely, never the ledger; deploy/testdb makes one beside it in the
+// app's Postgres:
 //
-//	docker exec awansi-local-db-1 createdb -U awansi awansi_test
-//	AWANSI_TEST_DATABASE_URL=postgres://awansi:awansi@127.0.0.1:5433/awansi_test?sslmode=disable
+//	AWANSI_TEST_DATABASE_URL="$(go run ./deploy/testdb)" go test ./internal/store
 func testStore(t *testing.T) (*Store, uuid.UUID) {
 	t.Helper()
 	dsn := os.Getenv("AWANSI_TEST_DATABASE_URL")
