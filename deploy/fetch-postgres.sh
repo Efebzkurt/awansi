@@ -31,7 +31,13 @@ if [ "$got" != "$sum" ]; then
   exit 1
 fi
 mkdir -p "$(dirname "$out")"
-unzip -o -q -d "$tmp" "$tmp/pg.jar" postgres-windows-x86_64.txz
+if command -v unzip > /dev/null && [ -z "${AWANSI_NO_UNZIP:-}" ]; then
+  unzip -o -q -d "$tmp" "$tmp/pg.jar" postgres-windows-x86_64.txz
+else
+  # Git Bash on GitHub's Windows runners has no unzip; Windows' own tar
+  # reads a zip, and is given names relative to the folder it runs in.
+  (cd "$tmp" && "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf pg.jar postgres-windows-x86_64.txz)
+fi
 mv "$tmp/postgres-windows-x86_64.txz" "$out"
 rm -f "$out".*
 touch "$out.$version"
