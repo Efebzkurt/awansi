@@ -579,7 +579,8 @@ frontend/         React + Vite UI; its one Go package, page.go, carries the
                   built page inside the desktop binary (-tags desktop)
 .github/workflows/ci.yml  on every push: both suites against a throwaway Postgres,
                   setup.sh and its daemon on Linux, the Windows app and its
-                  setup on Windows, setup.sh under macOS's bash 3.2
+                  setup on Windows, setup.sh under macOS's bash 3.2; on a
+                  tag v<VERSION>, that setup published as a GitHub release
 ```
 
 How the layers depend on each other (arrows point at what is imported):

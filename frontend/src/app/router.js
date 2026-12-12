@@ -10,6 +10,7 @@
 
 import { useEffect, useState } from 'react'
 import { previewAs } from '../shared/api/session.js'
+import { inApp } from '../shared/lib/desktop.js'
 
 /** The pages, by name. Addresses are derived; these are the identity. */
 export const PAGES = {
@@ -120,8 +121,16 @@ export function linkTo(page) {
  * opens this way from the desk, so the charts and the ticket are not torn down
  * and built again to look at the account. With its opener kept, which is this
  * same site: that is what lets the new tab close itself again, see closeTab.
+ *
+ * Awansi's own window has no tabs: what it opens is a bare second window, so
+ * there the page opens in place, and its way back finds no opener and goes
+ * back the ordinary way.
  */
 export function openTab(page) {
+  if (inApp()) {
+    go(page)
+    return
+  }
   window.open(linkTo(page), '_blank')
 }
 

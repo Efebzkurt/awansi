@@ -34,23 +34,22 @@ async function amendTo(reply) {
 }
 
 // A stop buy let go of under the price comes back from the daemon as a limit.
-// The line on the chart looks the same either way, so the toast is where the
-// reader learns the order will now wait for a dip rather than a breakout.
+// The reader asked for a price, not a kind of order, so the toast says the
+// order was amended and where it rests, whichever kind came back.
 describe('an entry dragged across the market', () => {
-  it('says it is now a limit, at its price', async () => {
+  it('says amended, at its price, when it comes back as the other kind', async () => {
     const said = await amendTo({
       venue_order_id: 'r-2', coid: 'bb', symbol: 'BTCUSDC', side: 'buy', type: 'limit',
       price: 47500, qty: 0.31, status: 'open',
     })
-    expect(said).toMatch(/Now a Limit Order BTCUSDC 0\.31 at 47500/)
+    expect(said).toMatch(/^Order Amended BTCUSDC 0\.31 at 47500$/)
   })
 
-  it('says a stop triggers, rather than naming no level at all', async () => {
+  it('says the same for one that stays a stop', async () => {
     const said = await amendTo({
       venue_order_id: 'held:s:2', coid: 'cc', symbol: 'BTCUSDC', side: 'buy', type: 'stop',
       trigger_price: 47800, qty: 0.31, status: 'open',
     })
-    expect(said).toMatch(/Order Amended BTCUSDC 0\.31 triggers at 47800/)
-    expect(said).not.toMatch(/Now a/)
+    expect(said).toMatch(/^Order Amended BTCUSDC 0\.31 at 47800$/)
   })
 })

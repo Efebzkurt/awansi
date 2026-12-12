@@ -1,4 +1,4 @@
-# Runs on every push and pull request. Four jobs:
+# Runs on every push and pull request. Four jobs, and a fifth on a tag:
 #
 #   test     the daemon's and the page's suites, against a throwaway Postgres
 #   setup    what the README tells a contributor to do, on Linux: setup.sh,
@@ -8,6 +8,8 @@
 #            builds them for a release, and the tests only Windows runs
 #   macos    setup.sh under macOS's own bash 3.2, with a stand-in for Docker,
 #            which macOS runners do not have
+#   release  on a tag v<VERSION> only, once the four pass: the Windows setup
+#            on a GitHub release, for the README's download link
 name: ci
 
 on:
@@ -175,3 +177,40 @@ jobs:
         run: |
           /bin/bash -c 'set -euo pipefail; . deploy/env.sh; build_daemon; build_daemon release'
           ./bin/awansid.exe -h > /dev/null 2>&1
+
+  # A tag v<VERSION> is a release: once every job above has passed, the setup
+  # the windows job built goes on the release's page, which is where the
+  # README's download link points (releases/latest/download/Awansi-setup.exe).
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, setup, windows, macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: the tag names the version the app carries
+        run: |
+          want="v$(tr -d '[:space:]' < internal/version/VERSION)"
+          if [ "$GITHUB_REF_NAME" != "$want" ]; then
+            echo "tag $GITHUB_REF_NAME, but internal/version/VERSION says $want"
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: Awansi-setup
+          path: dist
+      - name: publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          Download **Awansi-setup.exe** below and run it. It installs Awansi for your Windows user, with its own database: nothing else to install.
+
+          The setup is not signed yet, so Windows SmartScreen stops it the first time: press **More info**, then **Run anyway**.
+          EOF
+          gh release create "$GITHUB_REF_NAME" dist/Awansi-setup.exe \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Awansi ${GITHUB_REF_NAME#v}" \
+            --notes-file "$RUNNER_TEMP/notes.md"

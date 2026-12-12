@@ -140,7 +140,6 @@ export function useOrderActions({
     // The kind it was placed as, read now rather than in the updater below,
     // which React runs when it renders: an answer quicker than that render
     // found nothing to compare its own kind against.
-    const wasKind = ordersRef.current[findOrderKey(ordersRef.current, v, id)]?.type
     setOrders((prev) => {
       key = findOrderKey(prev, v, id)
       before = key ? prev[key] : null
@@ -162,17 +161,17 @@ export function useOrderActions({
         }))
       }
       // An entry let go of on the other side of the market comes back as the
-      // other kind, a stop buy dragged under the price as a limit, and that is
-      // the news: the line looks the same, and what it will do does not.
-      const switched = o?.type && wasKind && o.type !== wasKind
+      // other kind, a stop buy dragged under the price as a limit. The reader
+      // moved a line to a price and needs no word for which kind carries it
+      // there, so every amendment reads the same, at its price.
       const level = o?.type === 'stop' ? o.trigger_price : o?.price
       announceOnce(`amend:${o?.venue_order_id || id}:${o?.qty || ''}:${level || ''}`, {
         kind: 'ok',
-        title: switched ? (o.type === 'stop' ? 'Now a Stop Order' : 'Now a Limit Order') : 'Order Amended',
+        title: 'Order Amended',
         // What it is now, rather than what changed: the row and the chart both
         // redraw from this, and "now 0.05 at 77,000" is checkable against them.
         detail: o
-          ? `${symbol} ${o.qty ? `${o.qty}` : ''}${level ? `${o.type === 'stop' ? ' triggers at' : ' at'} ${level}` : ''}`.trim()
+          ? `${symbol} ${o.qty ? `${o.qty}` : ''}${level ? ` at ${level}` : ''}`.trim()
           : symbol || '',
       })
       return o
@@ -189,7 +188,7 @@ export function useOrderActions({
       // the news the withdrawal frame would carry less clearly.
       answered()
     }
-  }, [toast, dismiss, announceOnce, hushEntry, setOrders, ordersRef])
+  }, [toast, dismiss, announceOnce, hushEntry, setOrders])
 
   const closePosition = useCallback(
 async (v, symbol, how = 'market', share = 1) => {

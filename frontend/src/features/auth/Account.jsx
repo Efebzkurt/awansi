@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import FactRow from '../../shared/ui/FactRow.jsx'
 import { GlassButton } from '../../shared/ui/Glass.jsx'
 import { go, linkTo, pageFor, PAGES, usePath } from '../../app/router.js'
+import { inApp } from '../../shared/lib/desktop.js'
 import Identicon from './Identicon.jsx'
 import { moneyLinkFor, nameOf } from '../../shared/lib/venues.js'
 import { useIsPhone } from '../../shared/lib/phone.js'
@@ -29,10 +30,11 @@ export default function Account({
   const [open, setOpen] = useState(false)
   const wrap = useRef(null)
   // From the desk the profile opens in a tab of its own, so the charts stay
-  // as they are. On the phone, and on the profile itself, it is this tab.
+  // as they are. On the phone, on the profile itself, and in Awansi's own
+  // window, which has no tabs, it is this one.
   const phone = useIsPhone()
   const page = pageFor(usePath())
-  const newTab = !phone && page !== PAGES.profile
+  const newTab = !phone && page !== PAGES.profile && !inApp()
 
   // Close on an outside click or Escape. Both, because a popover that only
   // closes on its own button is one the mouse has to travel back to.

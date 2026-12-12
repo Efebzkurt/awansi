@@ -22,10 +22,25 @@ else is drawn as what it is: a plan, dashed, labelled *not sent*.
 Awansi runs on Windows 10 and 11, 64-bit. It carries its own database, so
 there is nothing else to install: no Docker, no Postgres.
 
-There is no signed download yet, so the setup is built from this repository,
-once. You need [Git](https://git-scm.com/), [Go](https://go.dev/dl/) 1.26 or
-newer and [Node.js](https://nodejs.org/) 20 or newer. In Git Bash, which comes
-with Git:
+**[Download Awansi-setup.exe](https://github.com/Efebzkurt/awansi/releases/latest/download/Awansi-setup.exe)**
+and run it. Every release is on the
+[releases page](https://github.com/Efebzkurt/awansi/releases).
+
+The setup is not signed yet, so Windows SmartScreen stops it the first time:
+press **More info**, then **Run anyway**. Your browser may also ask whether to
+keep the file.
+
+The setup asks once, installs Awansi for your Windows user in
+`%LOCALAPPDATA%\Programs\Awansi` (no administrator), adds it to the Start menu
+and the desktop, and starts it. The first start takes about 15 seconds while
+the database is made; later ones take a second or two.
+
+### Building it yourself
+
+The download is built by this repository's CI from the tagged commit. To build
+the same setup on your own machine you need [Git](https://git-scm.com/),
+[Go](https://go.dev/dl/) 1.26 or newer and [Node.js](https://nodejs.org/) 20
+or newer. In Git Bash, which comes with Git:
 
 ```sh
 git clone <this repository's URL> awansi
@@ -34,14 +49,11 @@ cd awansi
 ./bin/Awansi-setup.exe
 ```
 
-The setup asks once, installs Awansi for your Windows user in
-`%LOCALAPPDATA%\Programs\Awansi` (no administrator), adds it to the Start menu
-and the desktop, and starts it. The first start takes about 15 seconds while
-the database is made; later ones take a second or two.
+Every push's CI run also keeps `Awansi-setup.exe` among its artifacts, and a
+tag `v<version>` (the version in `internal/version/VERSION`) publishes it as a
+release.
 
-Every push's CI run also keeps `Awansi-setup.exe` among its artifacts. A copy
-downloaded that way is unsigned, so Windows SmartScreen stops it the first
-time: press **More info**, then **Run anyway**.
+### Running it
 
 **Closing the window does not stop Awansi.** It keeps running in the tray,
 because it holds entries waiting to fill and places their target and stop
@@ -94,6 +106,10 @@ settings across once:
 ```
 
 ## Updating
+
+Download the latest
+[Awansi-setup.exe](https://github.com/Efebzkurt/awansi/releases/latest/download/Awansi-setup.exe)
+and run it, or, building it yourself:
 
 ```sh
 git pull

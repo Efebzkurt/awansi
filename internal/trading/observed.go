@@ -56,6 +56,12 @@ type seenLimits struct {
 // counts it if so. wait is how long to hold it first, when this order was
 // asked about a moment ago: the question is put off to the end of seenEvery,
 // not dropped.
+//
+// A report that comes while a question is already put off is the one it
+// covers, since that question is asked after the report: it is not queued
+// behind it. Queued, a tab reporting every two seconds pushed each wait two
+// seconds past the last, until they ran into the request's 20 s limit and
+// failed, live in the app on 2026-12-12.
 func (l *seenLimits) take(user uuid.UUID, id string, now time.Time) (ok bool, wait time.Duration) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -64,7 +70,9 @@ func (l *seenLimits) take(user uuid.UUID, id string, now time.Time) (ok bool, wa
 		l.spent = map[uuid.UUID][]time.Time{}
 	}
 	key := user.String() + ":" + id
-	if at, seen := l.asked[key]; seen && now.Sub(at) < seenEvery {
+	if at, seen := l.asked[key]; seen && at.After(now) {
+		return false, 0
+	} else if seen && now.Sub(at) < seenEvery {
 		wait = seenEvery - now.Sub(at)
 		now = at.Add(seenEvery)
 	}
