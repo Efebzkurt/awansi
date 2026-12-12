@@ -99,6 +99,10 @@ export default function ChartPane(
   onLoadOlder,
   resting, highlightID,
   onActivate, onHover, theming = false, onChangeSymbol, onChangeTf, onClose, onDiscardPosition, onDropLevel,
+  // The press on this chart's bar that may carry it onto another's, and
+  // whether it is the one being carried or the one it would land on. See
+  // usePaneSwap.
+  onCarry = null, carried = false, dropHere = false,
   onCommitEntry, onCancelOrder, onFlatten, onCommitLevel,
   onAddLevels, onSendLevels, onDiscardLevels, onSendLevelAt,
   onResize, onNotice,
@@ -389,14 +393,19 @@ export default function ChartPane(
 
   return (
     <section
-      className={`pane${theming ? ' theming' : ''}${solo ? ' solo' : ''}`}
+      className={`pane${theming ? ' theming' : ''}${solo ? ' solo' : ''}${carried ? ' carried' : ''}${dropHere ? ' drop-here' : ''}`}
       data-symbol={pane.symbol}
       style={skin}
       onMouseDown={onActivate}
       onMouseEnter={() => onHover?.(true)}
       onMouseLeave={() => onHover?.(false)}
     >
-      <div className="pane-head" ref={headRef}>
+      <div
+        className={`pane-head${onCarry ? ' can-carry' : ''}`}
+        ref={headRef}
+        data-pane-head={pane.id}
+        onPointerDown={onCarry || undefined}
+      >
         <div
           className="pane-title"
           ref={pickRef}

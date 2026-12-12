@@ -1076,7 +1076,7 @@ export default function Chart({ bars, view, setView, priceView, setPriceView, li
       />
       {menu && (
         <ChartMenu
-          menu={menu} setMenu={setMenu} plot={plot} priceDp={priceDp} position={position}
+          menu={menu} setMenu={setMenu} priceDp={priceDp} position={position}
           levelItems={levelItems} onFire={onFire} onFlatten={onFlatten}
           onCancelOrder={onCancelOrder} onDiscardPosition={onDiscardPosition}
           onRemoveDrawing={onRemoveDrawing}

@@ -567,6 +567,9 @@ const onContext = (e) => {
   const under = showDrawings ? pick(drawings, x, y, map) : null
   setMenu({
     x, y, price: toPrice(y), drawingId: under?.id || null,
+    // Where on the window it was opened, which is where the menu is drawn:
+    // fixed to the window, so a chart too short for it does not cut it off.
+    cx: e.clientX, cy: e.clientY,
     // Which line it landed on, if any. A target or a stop added from the chart
     // and not sent yet is sent from here, so the menu has to know it was opened
     // on that line rather than near it.

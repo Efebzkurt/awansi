@@ -23,7 +23,7 @@ export const makePane = (symbol, tf = DEFAULT_TF) => ({ id: `p${nextPaneId++}`, 
 // moment a pane changes. See features/market/store.js.
 export function usePaneLayout({
   panes, setPanes, setLayoutId, setActiveId, shelvedPanes,
-  instBySym, market, account, onClosed,
+  instBySym, market, account, onClosed, onSwapped,
 }) {
   // Match the pane count to the chosen layout.
   //
@@ -185,5 +185,24 @@ export function usePaneLayout({
     onClosed?.(at)
   }
 
-  return { setLayout, updatePane, closePane }
+  // Two charts trade places, carried by a chart's own bar onto another's. The
+  // layout and the split stay; the charts move, and what is set on each, kept
+  // by its place in the row like a close moves it, goes with it through
+  // `onSwapped`. The ticket stays on the chart it was pointed at, wherever
+  // that is now, since it follows the chart's id rather than its place.
+  //
+  // Read out of state rather than through an updater, for the reason
+  // closePane gives.
+  const swapPanes = (idA, idB) => {
+    const a = panes.findIndex((p) => p.id === idA)
+    const b = panes.findIndex((p) => p.id === idB)
+    if (a < 0 || b < 0 || a === b) return
+    const next = panes.slice()
+    next[a] = panes[b]
+    next[b] = panes[a]
+    setPanes(next)
+    onSwapped?.(a, b)
+  }
+
+  return { setLayout, updatePane, closePane, swapPanes }
 }

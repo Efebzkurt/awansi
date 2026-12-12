@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   HIDDEN_PANES_KEY, IND_PANES_KEY, PAL_PANES_KEY,
-  loadHiddenLevels, loadIndByPane, loadIndSeed, loadPaneColours, savePrefs, slotClosed,
+  loadHiddenLevels, loadIndByPane, loadIndSeed, loadPaneColours, savePrefs, slotClosed, slotsSwapped,
 } from './paneprefs.js'
 
 // One empty set for every chart with nothing hidden, so a chart's set only
@@ -136,10 +136,19 @@ export function usePanePrefs(activeSlot) {
     setHiddenByPane((cur) => slotClosed(cur, closed))
   }, [])
 
+  // Two charts traded places: each one's indicators, colours and hidden
+  // levels go with it. See slotsSwapped.
+  const swapSlots = useCallback((a, b) => {
+    if (a == null || b == null || a < 0 || b < 0 || a === b) return
+    setIndByPane((cur) => slotsSwapped(cur, a, b))
+    setColoursByPane((cur) => slotsSwapped(cur, a, b))
+    setHiddenByPane((cur) => slotsSwapped(cur, a, b))
+  }, [])
+
   return {
     indByPane, setIndByPane, indicatorsFor, setPaneIndicators, turnIndicatorOff, patchIndicator,
     colours, setColours, coloursByPane, setColoursByPane,
-    coloursFor, activeColours, changeColoursAt, closeSlot,
+    coloursFor, activeColours, changeColoursAt, closeSlot, swapSlots,
     hiddenByPane, setHiddenByPane, hiddenLevelsFor, setPaneHiddenLevels,
   }
 }

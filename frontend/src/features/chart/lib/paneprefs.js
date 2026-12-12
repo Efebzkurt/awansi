@@ -137,6 +137,23 @@ export function slotClosed(bySlot, closed) {
 }
 
 /**
+ * A map keyed by slot, after the charts in slots `a` and `b` have traded
+ * places: each one's indicators, colours and hidden levels go with it, so a
+ * chart carried across the grid arrives looking as it did. A slot with
+ * nothing set stays empty in its new place.
+ */
+export function slotsSwapped(bySlot, a, b) {
+  if (!bySlot || typeof bySlot !== 'object' || a === b) return bySlot
+  if (!(a in bySlot) && !(b in bySlot)) return bySlot
+  const out = { ...bySlot }
+  delete out[a]
+  delete out[b]
+  if (b in bySlot) out[a] = bySlot[b]
+  if (a in bySlot) out[b] = bySlot[a]
+  return out
+}
+
+/**
  * Store one of these, and say nothing when the browser will not.
  *
  * A private window, or one told to block site data, throws on setItem. Losing

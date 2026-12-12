@@ -177,12 +177,35 @@ export function drawingSlotClosed(d, closed) {
   return out
 }
 
-/** Every market's drawings, after a chart has been closed. See drawingSlotClosed. */
-export function slotClosedIn(bySym, closed) {
+/**
+ * A drawing, after the charts in slots `a` and `b` have traded places: one
+ * kept to either chart, or taken off either, goes with its chart. The same
+ * object back when it is kept to neither.
+ */
+export function drawingSlotsSwapped(d, a, b) {
+  const other = (s) => (s === a ? b : s === b ? a : s)
+  const atSlot = d.slot === a || d.slot === b
+  const offs = d.offSlots?.some((s) => s === a || s === b)
+  if (!atSlot && !offs) return d
+  const out = { ...d }
+  if (atSlot) out.slot = other(d.slot)
+  if (offs) out.offSlots = d.offSlots.map(other)
+  return out
+}
+
+/** Every market's drawings, after two charts traded places. See drawingSlotsSwapped. */
+export function slotsSwappedIn(bySym, a, b) {
+  if (a === b) return bySym
+  return mapDrawings(bySym, (d) => drawingSlotsSwapped(d, a, b))
+}
+
+// Every market's drawings with `fn` applied to each, the same object back
+// when it changed none.
+function mapDrawings(bySym, fn) {
   let changed = false
   const out = {}
   for (const [sym, list] of Object.entries(bySym || {})) {
-    const next = list.map((d) => drawingSlotClosed(d, closed))
+    const next = list.map(fn)
     if (next.some((d, i) => d !== list[i])) {
       out[sym] = next
       changed = true
@@ -191,6 +214,11 @@ export function slotClosedIn(bySym, closed) {
     }
   }
   return changed ? out : bySym
+}
+
+/** Every market's drawings, after a chart has been closed. See drawingSlotClosed. */
+export function slotClosedIn(bySym, closed) {
+  return mapDrawings(bySym, (d) => drawingSlotClosed(d, closed))
 }
 
 // How far an arrow key carries the picked drawing, in pixels, and how far

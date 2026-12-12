@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  loadDrawings, loadToolStyles, saveDrawings, saveToolStyles, slotClosedIn, styleOf,
+  loadDrawings, loadToolStyles, saveDrawings, saveToolStyles, slotClosedIn, slotsSwappedIn, styleOf,
 } from './drawings.js'
 import { isRangeTf } from './rangespan.js'
 import { typingInAField } from '../../ticket/hotkeys'
@@ -283,6 +283,22 @@ export function useDrawings({ onFull } = {}) {
   }, [])
 
   /**
+   * Two charts traded places: the drawings kept to either go with it, and
+   * the steps for Ctrl+Z are moved the same way, for the reason closeSlot
+   * gives. See drawingSlotsSwapped.
+   */
+  const swapSlots = useCallback((a, b) => {
+    if (a == null || b == null || a < 0 || b < 0 || a === b) return
+    const next = slotsSwappedIn(latest.current, a, b)
+    past.current = past.current.map((m) => slotsSwappedIn(m, a, b))
+    future.current = future.current.map((m) => slotsSwappedIn(m, a, b))
+    lastKey.current = null
+    if (next === latest.current) return
+    latest.current = next
+    setDrawingsBySym(next)
+  }, [])
+
+  /**
    * How many drawings of `d`'s tool on the market would change if its fields
    * `fields` were given to all of them: the others, on every chart.
    */
@@ -377,6 +393,6 @@ export function useDrawings({ onFull } = {}) {
     drawScope, setDrawScope, toolStyle,
     drawingsBySym, drawingsOn,
     addDrawing, updateDrawing, removeDrawing, clearDrawings, onToolDone,
-    undo, redo, copyDrawing, copiedFor, restyleAll, othersLike, closeSlot,
+    undo, redo, copyDrawing, copiedFor, restyleAll, othersLike, closeSlot, swapSlots,
   }
 }

@@ -1,17 +1,41 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { fmt } from '../../../shared/lib/format.js'
 import { ENTRY_ITEMS, entryItemClass } from '../../../shared/lib/menu.js'
+import { belowOrAbove, fit } from '../../../shared/lib/place.js'
+
+/**
+ * Where the menu goes on the window: hung from the point it was opened at
+ * when there is room under it, lifted over the point when there is room
+ * there instead, and kept inside the window either way. Fixed to the window
+ * rather than placed in the chart, because a chart is often shorter than the
+ * menu: opened low on the top chart of two, its last items were cut off at
+ * the chart's edge, and those are the closes.
+ */
+export function menuPlace(cx, cy, w, h, winW, winH) {
+  return { left: fit(cx, w, winW), top: belowOrAbove(cy, cy, h, winH, 0) }
+}
 
 // The right-click menu: the four ways in at the price it was opened at, and
 // what can be done to the line it was opened on. levelItems is the gear list,
 // drawn by the chart because it is the chart that knows the levels.
 export default function ChartMenu({
-  menu, setMenu, plot, priceDp, position, levelItems,
+  menu, setMenu, priceDp, position, levelItems,
   onFire, onFlatten, onCancelOrder, onDiscardPosition, onRemoveDrawing,
 }) {
+  // Placed once it can be measured, before it is painted.
+  const ref = useRef(null)
+  const [at, setAt] = useState({ left: menu.cx, top: menu.cy })
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    setAt(menuPlace(menu.cx, menu.cy, el.offsetWidth, el.offsetHeight, window.innerWidth, window.innerHeight))
+  }, [menu.cx, menu.cy])
+
   return (
     <div
+      ref={ref}
       className="ctx pop-surface"
-      style={{ left: Math.min(menu.x, plot.x + plot.w - 150), top: menu.y }}
+      style={at}
       onMouseDown={(e) => e.stopPropagation()}
     >
       <div className="ctx-px">{fmt(menu.price, priceDp)}</div>

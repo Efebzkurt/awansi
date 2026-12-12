@@ -1,7 +1,9 @@
 /* Right-click entry ------------------------------------------------------ */
+/* Fixed to the window, see menuPlace: a chart shorter than the menu used to
+   cut its bottom items off. */
 .ctx {
-  position: absolute;
-  z-index: 20;
+  position: fixed;
+  z-index: 60;
   min-width: 140px;
   padding: 4px;
 }

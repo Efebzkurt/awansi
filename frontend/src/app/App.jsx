@@ -355,6 +355,7 @@ export default function App({ view = 'terminal', phone = false }) {
     drawScope, setDrawScope, toolStyle,
     drawingsOn, addDrawing, updateDrawing, removeDrawing, clearDrawings, onToolDone,
     copyDrawing, copiedFor, restyleAll, othersLike, closeSlot: closeDrawingSlot,
+    swapSlots: swapDrawingSlots,
   } = useDrawings({
     onFull: () => account.toast({
       kind: 'error',
@@ -448,7 +449,7 @@ export default function App({ view = 'terminal', phone = false }) {
   const {
     indByPane, setIndByPane, indicatorsFor, setPaneIndicators, turnIndicatorOff, patchIndicator,
     colours, setColours, coloursByPane, setColoursByPane,
-    coloursFor, changeColoursAt, closeSlot: closePrefsSlot,
+    coloursFor, changeColoursAt, closeSlot: closePrefsSlot, swapSlots: swapPrefsSlots,
     hiddenByPane, setHiddenByPane, hiddenLevelsFor, setPaneHiddenLevels,
   } = usePanePrefs(activeSlot)
   // The charts the theme panel is setting while it is open, outlined on the
@@ -565,12 +566,14 @@ export default function App({ view = 'terminal', phone = false }) {
   }, [watch, watchShown, setWatch])
 
   // How many charts, on which markets. See hooks/usePaneLayout.js.
-  const { setLayout, updatePane, closePane } = usePaneLayout({
+  const { setLayout, updatePane, closePane, swapPanes } = usePaneLayout({
     panes, setPanes, setLayoutId, setActiveId, shelvedPanes,
     instBySym, market: store, account,
     // Each chart's colours, indicators and own drawings move up a place with
     // it when a chart before it is closed.
     onClosed: (slot) => { closePrefsSlot(slot); closeDrawingSlot(slot) },
+    // And with it when it trades places with another.
+    onSwapped: (a, b) => { swapPrefsSlots(a, b); swapDrawingSlots(a, b) },
   })
 
   // The whole arrangement, as one document, and the way back from one.
@@ -884,7 +887,7 @@ export default function App({ view = 'terminal', phone = false }) {
   // draws them, from the store. See features/market/live.jsx.
   const chartProps = {
     layout, layoutId, panes, active,
-    setActiveId, updatePane, closePane,
+    setActiveId, updatePane, closePane, swapPanes,
     instBySym,
     sessionBySym, watch, loadOlder,
     indicatorsFor, setPaneIndicators,

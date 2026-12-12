@@ -18,6 +18,7 @@ import { bordersOf, rowGripTop, rowTracksFor, tracksFor, usePaneSplit } from './
 import { chartKind } from './lib/useDrawings.js'
 import { TOOLS } from './lib/drawings.js'
 import { useSoloPane } from './lib/solo.js'
+import { usePaneSwap } from './lib/paneswap.js'
 
 // The empty list, shared, so a pane with nothing resting on it does not hand
 // back a new array on every render.
@@ -29,6 +30,9 @@ const FIELD_WORDS = { colour: 'colour', width: 'thickness', priceTag: 'price on 
 export default function ChartGrid({
   // The arrangement and which chart the ticket is pointed at.
   layout, layoutId, panes, active, setActiveId, updatePane, closePane,
+  // Two charts traded places, by pane id: one carried by its bar onto
+  // another's. See usePaneSwap.
+  swapPanes,
   // The charts the theme panel is setting while it is open, by slot.
   themeSlots = null,
   // Told which pane the pointer is over, and null when it leaves them all.
@@ -72,6 +76,9 @@ export default function ChartGrid({
   // stylesheet, because they arrive as an inline style and a rule cannot
   // outrank one. The split itself is untouched and comes back with the rest.
   const solo = useSoloPane(fullScreen, panes)
+  // A chart carried by its bar onto another's trades places with it. Not
+  // with one chart, nor with one alone on a full screen.
+  const swap = usePaneSwap({ enabled: !!swapPanes && panes.length > 1 && !solo.id, onSwap: swapPanes })
   const borders = solo.id ? { x: false, rows: [] } : bordersOf(layout)
   const split = usePaneSplit(layoutId)
   const tracks = {}
@@ -110,7 +117,7 @@ export default function ChartGrid({
   return (
       <div
         ref={split.gridRef}
-        className={`grid layout-${solo.id ? 'single' : layoutId}${solo.id ? ' soloing' : ''}${rowTracks.step ? ` rows-step-${rowTracks.step}` : ''}${split.dragging ? ` splitting splitting-${split.dragging === 'x' ? 'x' : 'y'}` : ''}`}
+        className={`grid layout-${solo.id ? 'single' : layoutId}${solo.id ? ' soloing' : ''}${swap.carry ? ' carrying' : ''}${rowTracks.step ? ` rows-step-${rowTracks.step}` : ''}${split.dragging ? ` splitting splitting-${split.dragging === 'x' ? 'x' : 'y'}` : ''}`}
         style={tracks}
       >
         {panes.map((p, i) => (
@@ -236,6 +243,10 @@ export default function ChartGrid({
                take the screen's whole content away, the way the widget's own
                close is put away while it is full screen. */
             onClose={panes.length > 1 && !solo.id ? () => closePane(p.id) : null}
+            /* Carried by its bar onto another chart's, the two trade places. */
+            onCarry={swapPanes && panes.length > 1 && !solo.id ? swap.press(p.id) : null}
+            carried={swap.carry?.from === p.id}
+            dropHere={swap.carry?.over === p.id}
             solo={solo.id === p.id}
             onSolo={solo.can ? () => solo.toggle(p.id) : null}
             tools={paneTools}
