@@ -78,6 +78,23 @@ describe('a line over time', () => {
     expect(onRead).toHaveBeenLastCalledWith(null)
     expect(container.querySelector('.pnl-dot')).toBeNull()
   })
+
+  // On a slow machine the clearing effect landed after the first pointer
+  // move and wiped the reading it had just handed up. Nothing is cleared on
+  // the way in; a new line still starts unread.
+  it('clears the reading for a new line, and never on the way in', () => {
+    wide()
+    const onRead = vi.fn()
+    const { container, rerender } = render(<TimeChart line={line} zero onRead={onRead} label="pnl" />)
+    expect(onRead).not.toHaveBeenCalled()
+    fireEvent.mouseMove(container.querySelector('.tc-plot'), { clientX: 333 })
+    expect(onRead).toHaveBeenLastCalledWith(line[1])
+    rerender(<TimeChart line={line} zero onRead={onRead} label="pnl" />)
+    expect(onRead).toHaveBeenLastCalledWith(line[1])
+    rerender(<TimeChart line={line.slice(1)} zero onRead={onRead} label="pnl" />)
+    expect(onRead).toHaveBeenLastCalledWith(null)
+    expect(container.querySelector('.pnl-dot')).toBeNull()
+  })
 })
 
 describe('the profit card', () => {

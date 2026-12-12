@@ -65,8 +65,16 @@ export default function TimeChart({ line, zero = false, onRead, label }) {
     return () => ro.disconnect()
   }, [])
 
-  // A new line starts unread.
-  useEffect(() => { setAt(null); onRead?.(null) }, [line]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A new line starts unread. Not on the first: nothing has been read yet,
+  // and an effect that lands after the first pointer move would wipe what
+  // that move read, which a slow machine showed.
+  const shownLine = useRef(line)
+  useEffect(() => {
+    if (shownLine.current === line) return
+    shownLine.current = line
+    setAt(null)
+    onRead?.(null)
+  }, [line]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const a = line[0][0]
   const b = line[line.length - 1][0]
