@@ -8,12 +8,16 @@
 package server
 
 import (
+	"io/fs"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
-func (s *Server) Handler(staticDir string) http.Handler {
+// Handler is the daemon's whole HTTP surface. page is the built frontend to
+// serve, from a directory or from inside the binary; nil serves none, and
+// the Vite dev server draws the page instead.
+func (s *Server) Handler(page fs.FS) http.Handler {
 	// Release mode, and no trusted-proxy handling of gin's own. Both are about
 	// what this process says and does rather than preference: debug mode prints
 	// the whole route table to stdout at startup, and gin's ClientIP is not
@@ -131,11 +135,16 @@ func (s *Server) Handler(staticDir string) http.Handler {
 
 		// Propr, where this daemon serves it. See propr.go.
 		s.proprRoutes(read, write)
+
+		// The desktop app's way out to the user's browser. See desktop.go.
+		if s.openURL != nil {
+			write.POST("/api/desktop/open", s.handleOpenOutside)
+		}
 	}
 
 	// The built frontend, when this daemon serves it rather than Vite.
-	if staticDir != "" {
-		r.NoRoute(gin.WrapH(staticHandler(staticDir)))
+	if page != nil {
+		r.NoRoute(gin.WrapH(staticHandler(page)))
 	}
 
 	return r

@@ -173,7 +173,7 @@ func TestCSPRunsOnlyItsOwnScript(t *testing.T) {
 // sign-in went: proven red with withLocalHost taken out of the chain.
 func TestLocalHostRefusesRebinding(t *testing.T) {
 	s := quietServer(t, true)
-	h := s.Handler("")
+	h := s.Handler(nil)
 	for _, tc := range []struct {
 		host string
 		ok   bool

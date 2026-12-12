@@ -26,6 +26,7 @@ import {
   momentum as momentumOf, stdev as stdevOf, vortex as vortexOf,
   choppiness as choppinessOf, accDist as accDistOf, pvt as pvtOf,
   easeOfMovement as emvOf, volumeOsc as volumeOscOf, forceIndex as forceIndexOf,
+  relativeVolume as relativeVolumeOf,
   williamsR, roc as rocOf, obv as obvOf, mfi as mfiOf, cmf as cmfOf,
   aroon as aroonOf, ultimate as ultimateOf, cmo as cmoOf, ichimoku as ichimokuOf,
   settledFunding,
@@ -42,7 +43,7 @@ import { barTime } from '../../market/series.ts'
 export const OSCILLATORS = [
   'rsi', 'stoch', 'srsi', 'mfi', 'willr', 'uo', 'aroon', 'cmo', 'macd', 'roc',
   'cmf', 'obv', 'atr', 'adx', 'cci', 'ao', 'trix', 'mom', 'sd', 'vi', 'chop', 'ad', 'pvt',
-  'emv', 'vosc', 'fi', 'fund',
+  'emv', 'vosc', 'rvol', 'fi', 'fund',
 ]
 
 // A rate is read to the venue's own precision. The compact form every other
@@ -200,6 +201,28 @@ export function computeIndicators(bars, indicators, extra = {}) {
       label: `Vol Osc ${c.fast} ${c.slow}`,
       lines: [volumeOscOf(volume, n, c.fast, c.slow)],
       zero: true,
+    })
+  }
+  // Relative volume, as bars from nothing in the candles' own two colours, the
+  // way volume is drawn, with the usual (1) and twice it (2) ruled across.
+  //
+  // On a scale fixed at nothing to five times the usual. Fitted, one bar of
+  // ten times pressed the two rules into the bottom few pixels with their
+  // labels on top of each other, which is the part of the pane that is read.
+  // Anything past five reaches the top: a bar there is a spike, and the
+  // reading says how big.
+  if (indicators.rvol?.on) {
+    const c = indicators.rvol
+    const side = new Array(n)
+    for (let i = 0; i < n; i++) side[i] = candleUp(bars, i)
+    push('rvol', {
+      label: `RVOL ${c.period}`,
+      lines: [],
+      hist: relativeVolumeOf(volume, n, c.period),
+      histSide: side,
+      fixed: [0, 5],
+      guides: [1, 2],
+      format: (v) => `${v.toFixed(2)}x`,
     })
   }
   if (indicators.fi?.on) {

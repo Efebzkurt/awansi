@@ -1,6 +1,7 @@
-# The terminal's database: Postgres in Docker, on this machine only.
+# Postgres in Docker, on this machine only.
 #
-# deploy/setup.sh and deploy/start.sh start it for you; by hand it is
+# The development database: deploy/dev.sh and deploy/up.sh start it for you,
+# and the Windows app carries its own instead. By hand it is
 #
 #   docker compose up -d --wait db
 #

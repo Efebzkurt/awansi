@@ -265,7 +265,10 @@ export default function Blotter({
   const histVenue = venue ? 'all' : ''
   const orderHist = useHistory('orders', { venue: histVenue, range, symbol: market, active: tab === 'order-history', pulse })
   const tradeHist = useHistory('trades', { venue: histVenue, range, symbol: market, active: tab === 'trade-history', pulse })
-  const positionHist = useHistory('positions', { venue: histVenue, range, symbol: market, active: tab === 'position-history', pulse })
+  // Except the closed positions, which are the selected exchange's alone: the
+  // record of how the account being traded has done, read beside it, and a
+  // list mixing in another exchange's trades says nothing about this one.
+  const positionHist = useHistory('positions', { venue: venue || '', range, symbol: market, active: tab === 'position-history', pulse })
   const hist = tab === 'order-history' ? orderHist
     : tab === 'trade-history' ? tradeHist
     : tab === 'position-history' ? positionHist
@@ -416,7 +419,7 @@ export default function Blotter({
             funding={fundingFor?.(p.venue, p.symbol)}
             now={now}
             onVenue={onVenue}
-            onShare={(pos, pct) => setSharing(openCard(pos, pct, dpFor(pos.symbol)))}
+            onShare={(pos) => setSharing(openCard(pos, dpFor(pos.symbol)))}
             onFocus={onFocusPosition}
             focused={focus?.venue === p.venue && focus?.symbol === p.symbol}
             /* The editor is the orders tab's, and it reads an order: a side, a

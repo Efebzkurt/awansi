@@ -55,5 +55,5 @@ export {
 
 export {
   obv, mfi, cmf, accDist, pvt, easeOfMovement, volumeOsc, forceIndex,
-  settledFunding,
+  relativeVolume, settledFunding,
 } from './ta/volume.js'

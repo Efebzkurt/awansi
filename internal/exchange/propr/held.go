@@ -122,16 +122,24 @@ func (h heldStop) crossed(mark float64) bool {
 
 // heldBook is a trader's held stops, and the latest marks it has heard.
 type heldBook struct {
-	mu     sync.Mutex
-	stops  map[string]*heldStop
-	fired  map[string]domain.Order // by held id: what each one became
-	marks  map[string]float64
-	markAt time.Time
+	mu    sync.Mutex
+	stops map[string]*heldStop
+	fired map[string]domain.Order // by held id: what each one became
+	// Withdrawn, by held id. A held stop is spelled out whole in its id, so
+	// anything that asks about one can rebuild it, and asking is how one is
+	// re-armed after a restart. Asked after a cancel, by the reseat pass that
+	// noticed it missing from the listing or by a move of its line, it came
+	// back armed: a stop the person had cancelled, sending a market order at
+	// its level. One this trader withdrew stays withdrawn.
+	dropped map[string]bool
+	marks   map[string]float64
+	markAt  time.Time
 }
 
 func (b *heldBook) init() {
 	if b.stops == nil {
 		b.stops, b.fired, b.marks = map[string]*heldStop{}, map[string]domain.Order{}, map[string]float64{}
+		b.dropped = map[string]bool{}
 	}
 }
 
@@ -151,6 +159,9 @@ func (t *Trader) hold(sym domain.Symbol, coin string, in domain.Instrument, req 
 	return h.order(domain.StatusOpen)
 }
 
+// errWithdrawn is the answer about a held stop this trader has cancelled.
+var errWithdrawn = errors.New("propr: that breakout entry was cancelled")
+
 // rearm puts a held stop read back from its id under watch, after a restart.
 func (t *Trader) rearm(ctx context.Context, sym domain.Symbol, id string) (*heldStop, error) {
 	h, ok := parseHeld(id)
@@ -165,6 +176,9 @@ func (t *Trader) rearm(ctx context.Context, sym domain.Symbol, id string) (*held
 	t.held.mu.Lock()
 	defer t.held.mu.Unlock()
 	t.held.init()
+	if t.held.dropped[id] {
+		return nil, errWithdrawn
+	}
 	if cur, ok := t.held.stops[id]; ok {
 		return cur, nil
 	}
@@ -311,6 +325,7 @@ func (t *Trader) heldCancel(sym domain.Symbol, id string) (domain.Order, error) 
 		return domain.Order{}, errors.New("propr: cancelling: the level was reached and it is being sent now")
 	}
 	delete(t.held.stops, id)
+	t.held.dropped[id] = true
 	return h.order(domain.StatusCanceled), nil
 }
 
@@ -321,9 +336,15 @@ func (t *Trader) heldOrder(ctx context.Context, sym domain.Symbol, id string) (d
 	t.held.mu.Lock()
 	t.held.init()
 	d, fired := t.held.fired[id]
+	dropped := t.held.dropped[id]
 	t.held.mu.Unlock()
 	if fired {
 		return handover(d), nil
+	}
+	if dropped {
+		h, _ := parseHeld(id)
+		h.Symbol = sym
+		return h.order(domain.StatusCanceled), nil
 	}
 	h, err := t.rearm(ctx, sym, id)
 	if err != nil {

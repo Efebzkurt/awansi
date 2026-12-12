@@ -1,14 +1,14 @@
 package server
 
 import (
+	"io/fs"
 	"net/http"
-	"os"
 	"path"
-	"path/filepath"
 	"strings"
 )
 
-// staticHandler serves the built frontend.
+// staticHandler serves the built frontend from page: a directory on disk, or
+// the copy the desktop app carries inside its binary.
 //
 // Two things a bare http.FileServer does not do:
 //
@@ -19,9 +19,8 @@ import (
 //     does. Vite names bundles by content hash, so the only file that must be
 //     revalidated is the one that names them, and if index.html is cached, a
 //     new build is invisible until the browser's cache expires.
-func staticHandler(dir string) http.Handler {
-	root := http.Dir(dir)
-	fs := http.FileServer(root)
+func staticHandler(page fs.FS) http.Handler {
+	files := http.FileServerFS(page)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		clean := path.Clean("/" + r.URL.Path)
@@ -32,24 +31,24 @@ func staticHandler(dir string) http.Handler {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 		}
 
-		if clean == "/" || !fileExists(dir, clean) {
+		if clean == "/" || !fileExists(page, clean) {
 			// The single page, revalidated every time. It is two kilobytes and
 			// it names every other file in the build.
 			w.Header().Set("Cache-Control", "no-cache")
-			http.ServeFile(w, r, filepath.Join(dir, "index.html"))
+			http.ServeFileFS(w, r, page, "index.html")
 			return
 		}
-		fs.ServeHTTP(w, r)
+		files.ServeHTTP(w, r)
 	})
 }
 
-// fileExists reports whether one URL path names a real file under dir.
+// fileExists reports whether one URL path names a real file in page.
 //
-// filepath.Join cleans the result, and the path handed to it has already been
-// through path.Clean with a leading slash, so "../" cannot walk out of dir.
-// Directories answer false: a request for one should fall through to the page
-// rather than serve a listing.
-func fileExists(dir, urlPath string) bool {
-	st, err := os.Stat(filepath.Join(dir, filepath.FromSlash(urlPath)))
+// The path has already been through path.Clean with a leading slash, so with
+// the slash taken off it is a name fs.FS accepts, and one that cannot walk
+// out of page: fs.ValidPath refuses "..". Directories answer false: a request
+// for one should fall through to the page rather than serve a listing.
+func fileExists(page fs.FS, urlPath string) bool {
+	st, err := fs.Stat(page, strings.TrimPrefix(urlPath, "/"))
 	return err == nil && !st.IsDir()
 }

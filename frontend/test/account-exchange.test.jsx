@@ -56,16 +56,38 @@ describe('the account menu', () => {
     expect(onConnect).toHaveBeenCalledTimes(1)
   })
 
-  it('opens the profile page from the address and shuts the menu', () => {
+  // From the desk the profile opens in a tab of its own, so the charts are
+  // not torn down to look at the account. It used to replace the desk.
+  it('opens the profile in a new tab from the desk, and shuts the menu', () => {
     history.replaceState(null, '', '/')
-    // go() scrolls the new page to the top, which jsdom does not draw.
-    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     menu()
     const link = screen.getByRole('link', { name: '0x5a17\u2026b8d1' })
     expect(link.getAttribute('href')).toBe('/profile')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('opener')
+    fireEvent.click(link)
+    expect(location.pathname).toBe('/')
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('stays in this tab when the address is pressed on the profile itself', () => {
+    history.replaceState(null, '', '/profile')
+    menu()
+    const link = screen.getByRole('link', { name: '0x5a17\u2026b8d1' })
+    expect(link.getAttribute('target')).toBeNull()
     fireEvent.click(link)
     expect(location.pathname).toBe('/profile')
-    expect(screen.queryByRole('menu')).toBeNull()
+    history.replaceState(null, '', '/')
+  })
+
+  // On Propr the money is the firm's, and its account is on Propr's app. The
+  // menu sent a Propr desk to Hyperliquid's deposit page.
+  it('sends a desk on Propr to Propr, not to Hyperliquid', () => {
+    menu({ venue: 'propr' })
+    expect(screen.queryByRole('link', { name: 'Deposit & Withdraw' })).toBeNull()
+    const link = screen.getByRole('link', { name: 'Open Propr' })
+    expect(link.getAttribute('href')).toBe('https://app.propr.xyz')
+    expect(link.getAttribute('target')).toBe('_blank')
   })
 
   // Money moves with the account's own wallet on Hyperliquid: the key held

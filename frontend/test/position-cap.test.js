@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { positionCap } from '../src/features/ticket/Size.jsx'
+import { positionCap } from '../src/features/ticket/SizeLine.jsx'
 
 // A margin table's top rung has no ceiling, which the server sends as the
 // largest number a float holds. The leverage dialog printed it on XRP on

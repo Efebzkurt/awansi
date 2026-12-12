@@ -46,6 +46,10 @@
   overscroll-behavior: contain;
 }
 :root[data-device="phone"] .ph-mkt .tape-body { overflow: hidden; }
+/* The ladder at its own height here, in a pane that scrolls, rather than
+   fitted to a panel the way it is on the desk. */
+:root[data-device="phone"] .ph-mkt .dom,
+:root[data-device="phone"] .ph-mkt .dom-fit { flex: none; overflow: visible; }
 :root[data-device="phone"] .ph-mkt .tape-list {
   flex: 1 1 auto;
   min-height: 0;

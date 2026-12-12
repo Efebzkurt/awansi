@@ -185,7 +185,7 @@ export default function Watchlist({
     <WidgetFrame
       {...frame}
       title="Watchlist"
-      className={`watch${editing ? ' editing' : ''}${drag ? ' carrying' : ''}${narrow ? ' narrow' : ''}`}
+      className={`watch${editing ? ' editing reorder-editing' : ''}${drag ? ' reorder-carrying' : ''}${narrow ? ' narrow' : ''}`}
       width={width}
       onClose={editing ? null : close}
       closeLabel="hide the watchlist"
@@ -301,7 +301,7 @@ function Row({
   }
   return (
     <div
-      className={`watch-row${on ? ' on' : ''}${carried ? ' carried' : ''}`}
+      className={`watch-row${on ? ' on' : ''}${carried ? ' reorder-carried' : ''}`}
       data-reorder-row=""
       onPointerDown={editing ? onPress : undefined}
       style={offset ? { transform: `translateY(${offset}px)` } : undefined}
@@ -309,7 +309,7 @@ function Row({
       {/* What says the row can be carried, in the gutter edit mode opens on
           its left. The whole row carries, not only this. */}
       {editing && (
-        <span className="watch-grip" aria-hidden="true">
+        <span className="reorder-grip" aria-hidden="true">
           <Icon id="grip" size={14} />
         </span>
       )}

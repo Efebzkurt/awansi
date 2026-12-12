@@ -150,7 +150,7 @@ func TestWritesRefuseAnotherOrigin(t *testing.T) {
 func TestWithoutAccountsTheAccountRoutesDoNotExist(t *testing.T) {
 	s := quietServer(t, false)
 	s.auth = nil
-	h := s.Handler("")
+	h := s.Handler(nil)
 	for _, rt := range routes {
 		if rt.gate == open {
 			continue

@@ -31,7 +31,7 @@ import (
 func wired(t *testing.T) (*Server, http.Handler) {
 	t.Helper()
 	s := quietServer(t, true)
-	return s, s.Handler("")
+	return s, s.Handler(nil)
 }
 
 // asUser puts a signed-in user on a request, as withUser would have.

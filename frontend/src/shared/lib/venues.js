@@ -67,3 +67,18 @@ export function statusOf(venue, connections, streams) {
 // Where money goes in and out of a Hyperliquid account: the exchange's own
 // app, with the account's wallet. The API wallet this terminal holds cannot.
 export const HYPERLIQUID_APP = 'https://app.hyperliquid.xyz/portfolio'
+
+// Propr's own app, where its accounts, challenges and payouts are. A Propr
+// account's money is the firm's: nothing is deposited into it from here.
+export const PROPR_APP = 'https://app.propr.xyz'
+
+/**
+ * The account menu's way to an exchange's own app for the money, by the
+ * exchange the terminal is on: Hyperliquid's to deposit and withdraw, Propr's
+ * for its account. Null for an exchange with none.
+ */
+export function moneyLinkFor(venue) {
+  if (venue === 'hyperliquid') return { href: HYPERLIQUID_APP, label: 'Deposit & Withdraw', host: 'app.hyperliquid.xyz' }
+  if (venue === 'propr') return { href: PROPR_APP, label: 'Open Propr', host: 'app.propr.xyz' }
+  return null
+}

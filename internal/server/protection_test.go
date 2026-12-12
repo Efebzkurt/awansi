@@ -23,7 +23,7 @@ func TestStaticFallsBackToTheApp(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	h := staticHandler(dir)
+	h := staticHandler(os.DirFS(dir))
 
 	t.Run("a deep link gets the page", func(t *testing.T) {
 		rec := httptest.NewRecorder()

@@ -45,23 +45,24 @@ describe('openCard', () => {
     // 0.1 BTC from 91,240 at 10x is 912.40 of margin; 788 up on it is 86.37%,
     // not the 0.8% the price moved, which beside "10x" read as a mistake.
     const p = { symbol: 'BTCUSDC', side: 'buy', leverage: 10, qty: 0.1, entry: 91240, mark: 99120, upnl: 788 }
-    const c = openCard(p, 0.79, 0)
+    const c = openCard(p, 0)
     expect(c.roi).toBe(true)
     expect(c.pct).toBeCloseTo((788 / 912.4) * 100, 6)
   })
 
-  it('keeps the row percentage when the margin cannot be worked out', () => {
-    const c = openCard({ symbol: 'BTCUSDC', side: 'buy', leverage: 0, qty: 0.1, entry: 91240, upnl: 788 }, 0.79, 0)
+  it('shows the price move, as PNL, when the margin cannot be worked out', () => {
+    // 788 on 0.1 BTC at 91,240, with no leverage to divide by.
+    const c = openCard({ symbol: 'BTCUSDC', side: 'buy', leverage: 0, qty: 0.1, entry: 91240, upnl: 788 }, 0)
     expect(c.roi).toBe(false)
-    expect(c.pct).toBe(0.79)
+    expect(c.pct).toBeCloseTo((788 / 9124) * 100, 6)
   })
 
   it('measures to the mark and carries the leverage', () => {
-    const p = { symbol: 'BTCUSDC', side: 'buy', leverage: 10, entry: 91240, mark: 99120, upnl: 1284.6 }
-    const c = openCard(p, 8.64, 0)
+    const p = { symbol: 'BTCUSDC', side: 'buy', leverage: 10, qty: 0.1, entry: 91240, mark: 99120, upnl: 1284.6 }
+    const c = openCard(p, 0)
     expect(c.long).toBe(true)
     expect(c.lev).toBe(10)
-    expect(c.pct).toBe(8.64)
+    expect(c.pct).toBeCloseTo((1284.6 / 912.4) * 100, 6)
     expect(c.exitLabel).toBe('MARK PRICE')
     expect(c.chart).toBeUndefined()
   })

@@ -121,6 +121,41 @@ func TestBreakoutCancelAndMove(t *testing.T) {
 	}
 }
 
+// A cancelled stop stays cancelled. It is spelled out whole in its id, and
+// asking about a held stop is how one is re-armed after a restart, so the
+// reseat pass that asked about it once it left the listing put it back on
+// watch: on 2026-12-11 a breakout entry cancelled at 46,732 came back and sold
+// 0.23747 BTC at the market minutes later. Nor can a move bring one back.
+func TestACancelledBreakoutIsNeverReArmed(t *testing.T) {
+	f := newFake(t)
+	tr := testTrader(t, f)
+	ctx := context.Background()
+	held, _, _ := tr.Place(ctx, breakout(domain.Sell, 46732))
+	if _, err := tr.Cancel(ctx, "BTCUSDC", held.VenueOrderID, true); err != nil {
+		t.Fatal(err)
+	}
+
+	// The mark already past the level, as it was.
+	tr.noteMarks(map[string]string{"BTC": "46720"})
+	o, err := tr.Order(ctx, "BTCUSDC", held.VenueOrderID, held.ClientOrderID)
+	if err != nil || o.Status != domain.StatusCanceled {
+		t.Fatalf("asked after the cancel: %+v %v, want it cancelled", o, err)
+	}
+	if len(f.sent) != 0 {
+		t.Fatalf("sent %d orders for a cancelled stop", len(f.sent))
+	}
+	if open, _ := tr.AccountOpenOrders(ctx); len(open) != 0 {
+		t.Fatalf("listed after the cancel: %+v", open)
+	}
+	if _, err := tr.AmendOrder(ctx, domain.OrderAmend{Symbol: "BTCUSDC", VenueOrderID: held.VenueOrderID,
+		TriggerPrice: 46700}); err == nil {
+		t.Fatal("moved a cancelled stop, which re-armed it")
+	}
+	if due := tr.noteMarks(map[string]string{"BTC": "46600"}); len(due) != 0 || len(f.sent) != 0 {
+		t.Fatal("a cancelled stop fired")
+	}
+}
+
 // After a restart the ledger still has the row; asking about it re-arms it,
 // and one whose level has been passed meanwhile goes in at once.
 func TestBreakoutSurvivesARestart(t *testing.T) {

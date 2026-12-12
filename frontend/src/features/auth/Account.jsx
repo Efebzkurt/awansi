@@ -1,9 +1,10 @@
 import { useCallback, useRef, useState } from 'react'
 import FactRow from '../../shared/ui/FactRow.jsx'
 import { GlassButton } from '../../shared/ui/Glass.jsx'
-import { go, href, PAGES } from '../../app/router.js'
+import { go, linkTo, pageFor, PAGES, usePath } from '../../app/router.js'
 import Identicon from './Identicon.jsx'
-import { nameOf, HYPERLIQUID_APP } from '../../shared/lib/venues.js'
+import { moneyLinkFor, nameOf } from '../../shared/lib/venues.js'
+import { useIsPhone } from '../../shared/lib/phone.js'
 import { useEscape, useClickOutside } from '../../shared/lib/dismiss.js'
 import { shortAddress } from '../../shared/lib/format.js'
 
@@ -27,6 +28,11 @@ export default function Account({
 }) {
   const [open, setOpen] = useState(false)
   const wrap = useRef(null)
+  // From the desk the profile opens in a tab of its own, so the charts stay
+  // as they are. On the phone, and on the profile itself, it is this tab.
+  const phone = useIsPhone()
+  const page = pageFor(usePath())
+  const newTab = !phone && page !== PAGES.profile
 
   // Close on an outside click or Escape. Both, because a popover that only
   // closes on its own button is one the mouse has to travel back to.
@@ -38,6 +44,8 @@ export default function Account({
   if (!me.authed) return null
 
   const label = address ? shortAddress(address) : 'Not connected'
+  // The exchange's own app for the money, the one the terminal is on now.
+  const money = moneyLinkFor(venue || me.venue)
   // The mark is drawn from the address, so it changes with the account; with
   // none yet, from the terminal's own id.
   const seed = address ? address.toLowerCase() : me.user?.id || 'account'
@@ -65,12 +73,16 @@ export default function Account({
                   terminal. The whole address is its title, for copying. */}
               <a
                 className="acct-profile"
-                href={href(PAGES.profile)}
+                href={linkTo(PAGES.profile)}
                 title={address || undefined}
+                // rel="opener": the profile tab closes itself on the way back,
+                // see closeTab, and only a tab with its opener may.
+                {...(newTab ? { target: '_blank', rel: 'opener' } : {})}
                 onClick={(e) => {
                   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
-                  e.preventDefault()
                   setOpen(false)
+                  if (newTab) return
+                  e.preventDefault()
                   go(PAGES.profile)
                 }}
               >
@@ -108,18 +120,21 @@ export default function Account({
             )}
           </FactRow>
           {extra?.(() => setOpen(false))}
-          {/* Money is moved on Hyperliquid's own app, with the account's
-              wallet: the key held here cannot. */}
-          <a
-            className="acct-connect acct-wide"
-            href={HYPERLIQUID_APP}
-            target="_blank"
-            rel="noreferrer"
-            title="Opens app.hyperliquid.xyz"
-            onClick={() => setOpen(false)}
-          >
-            Deposit & Withdraw
-          </a>
+          {/* Money is moved on the exchange's own app, with the account's
+              wallet: the key held here cannot. Hyperliquid's on Hyperliquid,
+              Propr's on Propr; it used to be Hyperliquid's on both. */}
+          {money && (
+            <a
+              className="acct-connect acct-wide"
+              href={money.href}
+              target="_blank"
+              rel="noreferrer"
+              title={`Opens ${money.host}`}
+              onClick={() => setOpen(false)}
+            >
+              {money.label}
+            </a>
+          )}
         </div>
       )}
     </div>

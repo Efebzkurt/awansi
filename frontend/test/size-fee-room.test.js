@@ -7,7 +7,7 @@
  * level with "insufficient balance" four times over.
  */
 import { describe, expect, it } from 'vitest'
-import { affordableAt } from '../src/features/ticket/Size.jsx'
+import { affordableAt } from '../src/features/ticket/SizeLine.jsx'
 
 const TAKER = 0.0005
 

@@ -384,11 +384,15 @@ func TestAVenueRefusingAnAmendmentIsAGatewayFailure(t *testing.T) {
 // request being wrong rather than the venue failing. It answered 502 and was
 // logged as a server error on the live account, for a limit dragged through
 // the market, which is the terminal doing exactly what it should.
+//
+// Below the mark here, so the order stays a limit: the book's best ask can sit
+// under a mark that lags it, and a buy dragged between the two is through the
+// book while still under the price the server reads.
 func TestAnAmendmentTheTraderDeclinedIsTheRequestsFault(t *testing.T) {
 	_, h, acct, _, id := resting(t)
 	acct.trader.orderAmendErr = fmt.Errorf("hyperliquid: amending V-1: %w",
-		exchange.Declined{Msg: "50100 is through the market (50010)"})
-	says(t, amend(t, h, id.String(), map[string]any{"price": 50100.0}),
+		exchange.Declined{Msg: "49995 is through the market (49990)"})
+	says(t, amend(t, h, id.String(), map[string]any{"price": 49995.0}),
 		http.StatusBadRequest, "through the market")
 }
 
@@ -515,5 +519,29 @@ func TestAPositionAtZeroDoesNotSendASignedRequest(t *testing.T) {
 		http.StatusNotFound, "There is no open position in BTCUSDT.")
 	if len(acct.trader.placeSeen) != 0 {
 		t.Error("a position the snapshot says is flat was closed anyway")
+	}
+}
+
+// Moving a stop entry withdraws it and places a new one under a new client id.
+// The withdrawn one has to leave the account, not only the ledger: left there,
+// it stayed on the tab as a second entry line after the move, and on Propr,
+// where the daemon holds breakout entries itself, the reseat pass asked about
+// it and re-armed it. On 2026-12-11 one fired at the level it had been moved
+// away from.
+func TestMovingAStopEntrySettlesTheOneWithdrawn(t *testing.T) {
+	_, h, acct, led, id := restingOrder(t)
+	row := led.byID[id]
+	row.Type, row.Price, row.TriggerPrice = domain.Stop, 0, 52000
+	led.byID[id] = row
+	led.byCOID[row.ClientOrderID] = row
+	acct.trader.placed = domain.Order{VenueOrderID: "V-2", Status: domain.StatusOpen}
+
+	says(t, amend(t, h, id.String(), map[string]any{"trigger_price": 53000.0}), http.StatusOK, "")
+
+	if len(acct.settled) != 1 {
+		t.Fatalf("settled %+v, want the withdrawn stop", acct.settled)
+	}
+	if got := acct.settled[0]; got.VenueOrderID != "V-1" || got.Status != domain.StatusCanceled {
+		t.Errorf("settled %+v, want V-1 cancelled", got)
 	}
 }

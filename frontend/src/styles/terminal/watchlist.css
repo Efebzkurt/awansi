@@ -222,37 +222,13 @@
 .watch.editing .watch-cols { padding-left: 26px; padding-right: 30px; }
 .watch.narrow.editing .watch-cols { padding-left: 24px; padding-right: 26px; }
 
-/* A held finger selects the ticker under it, or opens the long press menu,
-   before the hold has become a carry. */
-.watch.editing .watch-row { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-
-.watch-grip {
-  position: absolute;
-  left: 4px;
-  display: flex;
-  align-items: center;
-  color: var(--dim);
-  opacity: 0.6;
-  pointer-events: none;
-}
-.watch.narrow .watch-grip { left: 3px; }
-.watch-row:hover .watch-grip { opacity: 1; }
-
-/* The rows a carried one passes step aside to show where it will land. The
-   carried row itself follows the pointer with no easing, which would leave it
-   trailing behind the hand. */
-.watch.carrying .watch-row { transition: transform 140ms ease; }
-.watch.carrying, .watch.carrying .watch-go { cursor: grabbing; }
-.watch.carrying .watch-row:not(.on):hover { background: none; }
-.watch-row.carried,
-.watch.carrying .watch-row.carried:hover {
-  z-index: 2;
-  transition: none;
-  background: var(--panel2);
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(0, 0, 0, 0.35);
-}
-.watch-row.carried .watch-grip { opacity: 1; color: var(--text); }
+/* The grip and the lifted row are widgets/reorder.css; this is where the grip
+   sits in the gutter, and the rows the pointer passes over while carrying are
+   not lit as if hovered. */
+.watch .reorder-grip { left: 4px; }
+.watch.narrow .reorder-grip { left: 3px; }
+.watch.reorder-carrying .watch-go { cursor: grabbing; }
+.watch.reorder-carrying .watch-row:not(.on):not(.reorder-carried):hover { background: none; }
 
 
 /* Opened from the header, see app/WatchlistButton. The frame fills the panel,

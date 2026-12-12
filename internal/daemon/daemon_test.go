@@ -1,7 +1,12 @@
-package main
+package daemon
 
 import (
+	"context"
+	"io"
+	"log/slog"
+	"net"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -17,15 +22,15 @@ func TestValidateBind(t *testing.T) {
 		auth string
 		ok   bool
 	}{
-		{"loopback with the account", "127.0.0.1:8787", authLocal, true},
-		{"localhost by name", "localhost:8787", authLocal, true},
-		{"ipv6 loopback", "[::1]:8787", authLocal, true},
-		{"market data only, loopback", "127.0.0.1:8787", authNone, true},
-		{"never every interface", ":8787", authLocal, false},
-		{"never every interface, spelled out", "0.0.0.0:8787", authLocal, false},
-		{"never a routable address", "192.0.2.10:8787", authLocal, false},
-		{"not even with market data only", "0.0.0.0:8787", authNone, false},
-		{"a bind it cannot parse is not a bind it trusts", "127.0.0.1", authLocal, false},
+		{"loopback with the account", "127.0.0.1:8787", AuthLocal, true},
+		{"localhost by name", "localhost:8787", AuthLocal, true},
+		{"ipv6 loopback", "[::1]:8787", AuthLocal, true},
+		{"market data only, loopback", "127.0.0.1:8787", AuthNone, true},
+		{"never every interface", ":8787", AuthLocal, false},
+		{"never every interface, spelled out", "0.0.0.0:8787", AuthLocal, false},
+		{"never a routable address", "192.0.2.10:8787", AuthLocal, false},
+		{"not even with market data only", "0.0.0.0:8787", AuthNone, false},
+		{"a bind it cannot parse is not a bind it trusts", "127.0.0.1", AuthLocal, false},
 		{"a mode it does not know is refused, not guessed", "127.0.0.1:8787", "loacl", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -68,5 +73,29 @@ func TestLocalOrigins(t *testing.T) {
 		if _, err := localOrigins("127.0.0.1:8787", bad); err == nil {
 			t.Errorf("--origin %q was accepted", bad)
 		}
+	}
+}
+
+// A second terminal on a port already in use is refused before it dials a
+// feed or opens the database, and says which port.
+func TestRunRefusesATakenPort(t *testing.T) {
+	held, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer held.Close()
+
+	ready := false
+	err = Run(context.Background(), Config{
+		Bind:  held.Addr().String(),
+		Auth:  AuthLocal,
+		Log:   slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Ready: func(string) { ready = true },
+	})
+	if err == nil || !strings.Contains(err.Error(), held.Addr().String()) {
+		t.Fatalf("Run on a taken port = %v, want an error naming %s", err, held.Addr())
+	}
+	if ready {
+		t.Fatal("Ready was called for a terminal that never listened")
 	}
 }

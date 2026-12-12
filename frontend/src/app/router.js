@@ -109,6 +109,37 @@ function keepPreview(to) {
   return `${path}${path.includes('?') ? '&' : '?'}as=${as}${hash ? `#${hash}` : ''}`
 }
 
+/** The address a link to a page carries: href, with the dev preview kept. */
+export function linkTo(page) {
+  const to = href(page)
+  return import.meta.env.DEV ? keepPreview(to) : to
+}
+
+/**
+ * Open a page in a tab of its own, leaving this one where it is. The profile
+ * opens this way from the desk, so the charts and the ticket are not torn down
+ * and built again to look at the account. With its opener kept, which is this
+ * same site: that is what lets the new tab close itself again, see closeTab.
+ */
+export function openTab(page) {
+  window.open(linkTo(page), '_blank')
+}
+
+/**
+ * Leave a page that was opened from the desk in a tab of its own by closing
+ * that tab, which puts the reader back on the desk that opened it rather than
+ * starting a second one. A tab arrived at any other way, typed or
+ * bookmarked, has no opener and is not closed: `fallback` runs instead.
+ */
+export function closeTab(fallback) {
+  const from = window.opener
+  if (from && !from.closed) {
+    window.close()
+    if (window.closed) return
+  }
+  fallback?.()
+}
+
 /**
  * Go to a page without reloading. Same-page navigations are dropped rather
  * than pushed, so the back button never takes two presses to do one thing.

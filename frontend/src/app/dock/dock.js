@@ -50,10 +50,14 @@ export const WIDGETS = {
     id: 'funding', title: 'Funding & open interest', brief: 'Funding & OI', icon: 'funding', removable: true,
     width: { key: 'tb.funding.width.v1', min: 232, max: 400, initial: 264 },
   },
+  wallets: {
+    id: 'wallets', title: 'Wallets', icon: 'wallet', removable: true,
+    width: { key: 'tb.wallets.width.v1', min: 260, max: 460, initial: 300 },
+  },
 }
 
 /** The kinds the add menu offers, in the order it offers them. */
-export const ADDABLE = ['book', 'trades', 'funding']
+export const ADDABLE = ['book', 'trades', 'funding', 'wallets']
 
 /** Whether widget `id` may share a column with others. See WIDGETS. */
 export const stackable = (id) => Boolean(WIDGETS[id]?.removable)
@@ -302,4 +306,32 @@ export function seamAt(rects, x, from, to) {
 /** Which way a widget's resize grip faces: toward the chart, which is what gives up the room. */
 export function gripEdge(dock, id) {
   return colIndex(dock, id) < colIndex(dock, 'chart') ? 'right' : 'left'
+}
+
+/**
+ * The dock as drawn with the ticket hidden: everything but the ticket. The
+ * ticket is hidden from the desk, not taken off it, so the dock that is kept
+ * still holds it, and a move made while it is hidden is put back into that
+ * dock with withTicketFrom.
+ */
+export const withoutTicket = (dock) => dock.filter((col) => col !== 'ticket')
+
+/**
+ * `next`, a dock arranged with the ticket hidden, with the ticket put back
+ * where it stood in `prev`: just right of the nearest column to its left that
+ * is still there, or first when none is. A widget dragged while the ticket was
+ * hidden leaves it beside the same neighbour, which for the default desk is
+ * the chart.
+ */
+export function withTicketFrom(next, prev) {
+  if (dockIds(next).includes('ticket')) return next
+  const at = colIndex(prev, 'ticket')
+  if (at < 0) return next
+  for (let j = at - 1; j >= 0; j--) {
+    for (const id of idsOf(prev[j])) {
+      const k = colIndex(next, id)
+      if (k >= 0) return [...next.slice(0, k + 1), 'ticket', ...next.slice(k + 1)]
+    }
+  }
+  return ['ticket', ...next]
 }

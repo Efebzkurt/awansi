@@ -366,13 +366,32 @@ describe('the header on the profile', () => {
   // The phone's account menu had a Profile row and the desk's had none: the
   // profile was only behind a press on the handle, which nothing said was a
   // way there.
-  it('has a Profile row in the account menu on the desk, and goes to the profile', () => {
+  // In a tab of its own, so the desk is left as it is.
+  it('has a Profile row in the account menu on the desk, opening the profile in a new tab', () => {
+    const opened = vi.spyOn(window, 'open').mockImplementation(() => null)
     header('terminal', undefined, true)
     fireEvent.click(screen.getByRole('button', { name: 'Account' }))
     fireEvent.click(screen.getByRole('button', { name: 'Profile' }))
-    expect(location.pathname).toBe('/profile')
+    expect(opened).toHaveBeenCalledWith('/profile', '_blank')
+    expect(location.pathname).toBe('/')
     expect(screen.queryByRole('menu')).toBeNull()
-    history.replaceState(null, '', '/')
+  })
+
+  // The profile tab opened from the desk closes itself on the way back,
+  // putting the reader on that desk rather than starting a second one.
+  it('closes a profile tab the desk opened, on the way back', () => {
+    const close = vi.spyOn(window, 'close').mockImplementation(() => {})
+    const was = window.opener
+    window.opener = { closed: false }
+    const onBack = vi.fn()
+    header('profile', onBack, true)
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Trading' }))
+    expect(close).toHaveBeenCalledTimes(1)
+    // jsdom's spy leaves the window open, as a browser that declines does,
+    // and the page goes back in this tab instead.
+    expect(onBack).toHaveBeenCalledTimes(1)
+    window.opener = was
   })
 
   it('has Back to Trading in its place on the profile', () => {
@@ -404,6 +423,14 @@ describe('the profile with two exchanges', () => {
     },
   }
 
+  // With Propr the only exchange there was no choice to make, the page read
+  // the venue as none, and offered Hyperliquid's deposit to a Propr account.
+  it('offers no deposit or withdrawal when Propr is the only exchange', () => {
+    open({ account: { ...both, connectedVenues: ['propr'], venue: 'propr' } })
+    expect(screen.queryByRole('link', { name: 'Deposit' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Withdraw' })).toBeNull()
+  })
+
   it('offers no choice with one exchange', () => {
     open()
     expect(screen.queryByRole('group', { name: 'Exchange' })).toBeNull()
@@ -419,8 +446,10 @@ describe('the profile with two exchanges', () => {
 
     fireEvent.click(within(pick).getByRole('button', { name: 'Propr' }))
     expect(balance()).toBe('$4,999.81')
-    // Propr's money is the firm's: nothing goes in or out from here.
-    expect(screen.queryByRole('button', { name: 'Deposit' })).toBeNull()
+    // Propr's money is the firm's: nothing goes in or out from here. Asked
+    // of the links they are; asked of a button, this passed with them there.
+    expect(screen.queryByRole('link', { name: 'Deposit' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Withdraw' })).toBeNull()
     await waitFor(() => expect(fetchPortfolio).toHaveBeenLastCalledWith('propr'))
     await waitFor(() => expect(fetchHistory).toHaveBeenLastCalledWith('positions', expect.objectContaining({ venue: 'propr' })))
   })

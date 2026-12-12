@@ -44,6 +44,10 @@ type Account interface {
 	// Observe asks the venue where one order stands and records it, see
 	// account.Observe.
 	Observe(ctx context.Context, row store.OrderRow) (domain.Order, error)
+	// Settle records an order this daemon ended itself, a cancel it sent, as
+	// the venue would have: the ledger, the account's orders and the tabs.
+	// See account.Settle.
+	Settle(o domain.Order)
 	// Touch says the account is about to change and somebody is watching, so
 	// the reconciler should look sooner than its idle interval.
 	Touch()

@@ -149,6 +149,35 @@ export function volumeOsc(volume, n, fast = 5, slow = 10) {
   return out
 }
 
+/**
+ * Relative volume: each bar's volume over the average of the `period` bars
+ * before it. 1 is an ordinary bar, 2 twice the usual, 0.5 half.
+ *
+ * Against the bars before it and not a window that includes it, so a spike is
+ * measured against what was normal until then rather than diluting its own
+ * yardstick: a bar of ten times the usual reads 10, not about 6.7 on a twenty
+ * bar window that counts it.
+ *
+ * This is the bar-by-bar form. TradingView's "Relative Volume at Time" compares
+ * a session's volume so far with the same hour on earlier days, which needs days
+ * of history at the chart's bar size and is not this. The forming bar reads low
+ * until it has traded its share: half a minute into a one-minute bar is half of
+ * that bar's volume.
+ */
+export function relativeVolume(volume, n, period = 20) {
+  const out = blank(n)
+  let sum = 0
+  for (let i = 0; i < n; i++) {
+    if (i >= period) {
+      const avg = sum / period
+      if (avg > 0) out[i] = volume[i] / avg
+      sum -= volume[i - period]
+    }
+    sum += volume[i]
+  }
+  return out
+}
+
 /** Elder's force index: the bar's move times its volume, EMA-smoothed. */
 export function forceIndex(close, volume, n, period = 13) {
   const raw = blank(n)

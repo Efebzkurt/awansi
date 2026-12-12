@@ -1,0 +1,176 @@
+/* ---------------------------------------------------------------------------
+   Wallets
+   ---------------------------------------------------------------------------
+   Other traders' Hyperliquid accounts, one card each: the name and what the
+   account is worth, its profit not yet taken, and its positions in two lines
+   apiece. The pane, the fields, the buttons and the empty state are the
+   shared widgets'; this is only what is the wallets' own.
+*/
+.wal-body { padding-top: 0; padding-bottom: 10px; }
+
+/* The form a wallet is added by, above the list. */
+.wal-add {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.wal-field { width: 100%; height: 30px; padding: 0 9px; font-size: 12px; }
+.wal-error { margin: 0; font-size: 11px; }
+.wal-add-row { display: flex; align-items: center; gap: 12px; }
+.wal-add-btn { padding: 7px 14px; font-size: 12px; }
+.wal-cancel { margin: 0; }
+
+.wal-empty {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+.wal-empty .empty-state { height: auto; flex: 0 0 auto; }
+.wal-empty-btn { padding: 7px 14px; font-size: 12px; }
+
+/* One wallet. */
+.wal-card {
+  padding: 13px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Putting the wallets in order, see Wallets.jsx and widgets/reorder.css. Edit
+   mode opens a gutter on the left for the grip, the way the watchlist's does,
+   and the name stops folding the card, so it stops looking like it would. */
+.wal-editing .wal-card { position: relative; padding-left: 20px; padding-right: 6px; cursor: grab; }
+.wal-editing .wal-name { cursor: inherit; }
+.wal-editing .reorder-grip { left: 2px; top: 14px; }
+.wal-editing .wal-caret { display: none; }
+.wal-editing .wal-card:hover { background: color-mix(in srgb, var(--panel2) 60%, transparent); }
+.wal-card:last-child { border-bottom: 0; }
+
+.wal-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.wal-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--bright);
+  font: 600 13px/1.3 var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+.wal-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wal-caret { flex: 0 0 auto; color: var(--dim); transition: transform 120ms ease; }
+.wal-caret.shut { transform: rotate(-90deg); }
+/* The label over the figure rather than beside it: beside, it took the room
+   the longer names were using, and they ran to an ellipsis. */
+.wal-equity {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-right: 2px;
+  font: 600 12px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  color: var(--bright);
+}
+.wal-equity-t {
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  font-weight: 400;
+  color: var(--dim);
+}
+.wal-btn.icon-btn { width: 22px; height: 22px; padding: 0; flex: 0 0 auto; opacity: 0.6; }
+.wal-btn.icon-btn:hover { opacity: 1; }
+
+/* Everything under a wallet's name is drawn in a grey between the text and
+   the labels: the name and its balance are the only white on a card, so the
+   wallets read as separate headings down the list rather than one long run
+   of white figures. Gains and losses keep their colours. */
+.wal-sub,
+.wal-pos-list { --wal-ink: color-mix(in srgb, var(--text) 50%, var(--dim)); }
+
+.wal-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 3px 0 0 17px;
+  color: var(--wal-ink);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.wal-sub .dim { color: var(--dim); }
+
+/* Its positions. */
+.wal-pos-list {
+  list-style: none;
+  margin: 7px 0 0;
+  padding: 0;
+}
+.wal-pos {
+  padding: 6px 0 6px 17px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.wal-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.wal-market {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--wal-ink);
+  font: 400 12px/1.2 var(--font);
+}
+button.wal-market { cursor: pointer; }
+button.wal-market:hover .wal-coin-name { text-decoration: underline; text-underline-offset: 2px; }
+.wal-coin-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wal-coin-logo { flex: 0 0 auto; border-radius: 50%; }
+.wal-coin-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--panel2);
+  color: var(--dim);
+  font-size: 8px;
+  font-weight: 600;
+}
+.wal-pos .ord-side { font-size: 10px; font-weight: 600; }
+.wal-pnl { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.wal-roe { font-weight: 400; opacity: 0.85; }
+
+.wal-facts {
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 3px;
+  color: var(--wal-ink);
+}
+.wal-facts .dim { color: var(--dim); }
+
+/* Where the equity is: perps and spot, under the name, ahead of the profit. */
+.wal-split { margin-top: 4px; }
+.wal-split + .wal-sub { margin-top: 2px; }

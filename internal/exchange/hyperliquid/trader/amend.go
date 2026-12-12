@@ -73,7 +73,7 @@ func (t *Trader) AmendOrder(ctx context.Context, a domain.OrderAmend) (domain.Or
 	// trigger order, and is not trusted with one here yet: stop entries are
 	// withdrawn and placed again, which is the path that has been driven
 	// against a real account. The caller takes the order off the book itself,
-	// which is what dragging one on the chart does, see reseatStop. This stays
+	// which is what dragging one on the chart does, see trading.reseat. This stays
 	// as the answer for anything that did not.
 	if a.Type == domain.Stop {
 		return domain.Order{}, fmt.Errorf(

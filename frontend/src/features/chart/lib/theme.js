@@ -689,11 +689,14 @@ export function paletteKey(p) {
   return [...FIELDS, ...MARKS].map((k) => p[k]).join('|')
 }
 
-// Colour a candle by its close against the *previous* close rather than against its
-// own open. This is TradingView's "bar colours based on previous close", which is on
-// in the user's settings, and it is a different chart: a bar that opens with a gap
-// down and then rallies is red here and green under the usual rule. The gap is part
-// of the move, so the colour follows the move.
+// Colour a candle by its close against its own open, the way TradingView draws
+// one by default: green at or above the open, red below it.
+//
+// It was coloured against the previous close, TradingView's "bar colours based on
+// previous close" option. That drew a candle green with the price under its own
+// open whenever the price was still above the last close, and the body then ran
+// from the price up to the open: a green candle whose bottom edge was the live
+// price and moved on every tick, where a green candle's bottom is read as its open.
 export function candleUp(bars, i) {
-  return i > 0 ? bars.close[i] >= bars.close[i - 1] : bars.close[i] >= bars.open[i]
+  return bars.close[i] >= bars.open[i]
 }

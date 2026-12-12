@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { fmt } from '../../../shared/lib/format.js'
-import { pnlPct } from '../../../shared/lib/money.js'
+import { roiOf } from '../../../shared/lib/money.js'
 import { shownSymbol, quoteOf } from '../../../shared/lib/symbol.js'
 import { atLiveMark } from '../../ticket/position.js'
 import { Icon } from '../../../shared/ui/Icons.jsx'
@@ -58,8 +58,9 @@ export function PositionRow({
   const up = p.upnl > 0
   const down = p.upnl < 0
   const notional = p.qty * (p.mark || p.entry)
-  // Against what the position is worth; see pnlPct for why.
-  const pct = pnlPct(p)
+  // The return on the margin, as Binance and MEXC print it beside the pnl, and
+  // the figure the share card carries; see roiOf.
+  const pct = roiOf(p).pct
   const isolated = p.margin_mode === 'isolated'
   // What is behind this position.
   //
@@ -229,7 +230,7 @@ export function PositionRow({
           symbol={p.symbol}
           busy={busy}
           tipFor={tipFor}
-          onClick={() => onShare(p, pct)}
+          onClick={() => onShare(p)}
         />
       </span>
       {/* What is protecting it, from wherever the venue keeps it.

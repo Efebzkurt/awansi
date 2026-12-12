@@ -28,7 +28,42 @@
   color: var(--bright);
 }
 
-.dom { border-bottom: 1px solid var(--line); }
+.dom {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  border-bottom: 1px solid var(--line);
+}
+/* The ladder's box: the rest of the panel, whatever its height. Dom counts how
+   many rows it holds and draws that many, so a taller panel is more of the
+   book rather than the same rows with space under them. It clips, so the count
+   can never make it taller. */
+.dom-fit {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+/* Shown while the ladder is scrolled away from the price, on the side the price
+   is on. */
+/* Centred by its margins, not by a transform: the shared button presses down
+   with a transform of its own, which replaced the centring and threw the
+   button half its width right under the pointer, so a release landed off it
+   and the press did nothing. */
+.dom-back {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin: 0 auto;
+  padding: 5px 12px;
+  font-size: 11px;
+  white-space: nowrap;
+  z-index: 1;
+}
+.dom-back.above { top: 8px; }
+.dom-back.below { bottom: 8px; }
 /* The book puts a spread strip between its two sides, its own padding, its own
    borders, and the ladder has an ordinary row there instead. That is six pixels, and
    without them the ticket below hops every time you switch views. */

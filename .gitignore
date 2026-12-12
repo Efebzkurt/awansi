@@ -31,3 +31,10 @@ docs/page/codebase.html
 # The vitest cache a run from the repo root leaves behind. The frontend keeps
 # its own node_modules under frontend/.
 /node_modules/
+
+# The Postgres the desktop app carries, from deploy/fetch-postgres.sh.
+/cmd/awansi-desktop/pgsql/
+# The Awansi.exe the setup carries, and the Windows resources (icon,
+# manifest, version) beside each program, from deploy/build-desktop.sh.
+/cmd/awansi-setup/payload/
+/cmd/*/rsrc_windows_amd64.syso

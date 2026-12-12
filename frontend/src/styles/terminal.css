@@ -35,4 +35,5 @@
 @import "./terminal/profile.css";
 @import "./terminal/tape.css";
 @import "./terminal/fstat.css";
+@import "./terminal/wallets.css";
 @import "./terminal/hub.css";

@@ -53,6 +53,9 @@ type Server struct {
 	// terminal. Set once at startup and read from every session afterwards, so
 	// it is written before the listener opens and never again.
 	version string
+	// openURL opens a page in the user's browser; set by the desktop app
+	// only. See desktop.go.
+	openURL func(string) error
 
 	// How many orders the account may send in a minute, and how hard the page
 	// may lean on the endpoints that reach an exchange, see limits.go. The

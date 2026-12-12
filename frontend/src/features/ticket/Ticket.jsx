@@ -3,7 +3,8 @@
 //
 // It lived under the depth in one column, then on the chart's right edge. It
 // is a widget of the desk now, see TicketWidget.jsx: every entry is aimed on
-// the chart and sized here, so it cannot be closed and is always on screen,
+// the chart and sized here, so it cannot be closed (only hidden, by the eye on
+// its tab, with the header drawing its size line meanwhile),
 // but it can stand on either side of the chart.
 //
 // One form, an exchange's own: a limit or a market, a price, a size, and Buy

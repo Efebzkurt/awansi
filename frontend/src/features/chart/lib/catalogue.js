@@ -90,6 +90,8 @@ export const DEFAULT_INDICATORS = {
   pvt: { on: false, colour: '#4db6ac', width: 1.5 },
   emv: { on: false, period: 14, colour: '#c792ea', width: 1.5 },
   vosc: { on: false, fast: 5, slow: 10, colour: '#f0b90b', width: 1.5 },
+  // Bars in the candles' colours, like volume; the colour is the reading's.
+  rvol: { on: false, period: 20, colour: '#787b86' },
   fi: { on: false, period: 13, colour: '#ef5350', width: 1.5 },
   aroon: { on: false, period: 14, colour: '#26a69a', width: 1.5 },
   uo: { on: false, fast: 7, mid: 14, slow: 28, colour: '#f06292', width: 1.5 },
@@ -148,12 +150,12 @@ export function activeIndicators(v) {
     out.push({ key: 'ichi', field: 'colourLag', label: 'Ichimoku Lagging', colour: v.ichi.colourLag })
   }
   for (const c of CATALOGUE) {
-    // Volume is drawn in the candles' own two colours, so that a bar and the
+    // Volume and relative volume are drawn in the candles' own two colours, so that a bar and the
     // candle above it can never disagree about which way it went. There is
     // nothing here for a swatch to set, and a swatch that sets nothing is worse
     // than no swatch: it was grey in this list while the bars on screen were
     // green and red.
-    if (c.key === 'vol') continue
+    if (c.key === 'vol' || c.key === 'rvol') continue
     if (c.pane && v[c.key]?.on) {
       // The name, then what it is set to: "RSI 14" rather than "14", which is
       // what this row said when the arguments were the whole of it.
@@ -445,6 +447,13 @@ export const CATALOGUE = [
     ],
   },
   {
+    key: 'rvol',
+    name: 'Relative Volume',
+    terms: 'relative volume rvol unusual spike average volume ratio',
+    pane: true,
+    nums: [{ field: 'period', min: 2, max: 400 }],
+  },
+  {
     key: 'fi',
     name: 'Force Index',
     terms: 'force index elder volume move',
@@ -525,7 +534,7 @@ const PANE_SHORT = {
   macd: 'MACD', roc: 'ROC', cmf: 'CMF', obv: 'OBV', vol: 'Volume',
   atr: 'ATR', adx: 'ADX', cci: 'CCI', srsi: 'Stoch RSI', ao: 'AO',
   trix: 'TRIX', mom: 'Momentum', sd: 'StdDev', vi: 'Vortex', chop: 'Chop',
-  ad: 'A/D', pvt: 'PVT', emv: 'EMV', vosc: 'Vol Osc', fi: 'Force',
+  ad: 'A/D', pvt: 'PVT', emv: 'EMV', vosc: 'Vol Osc', rvol: 'RVOL', fi: 'Force',
   aroon: 'Aroon', uo: 'UO', cmo: 'CMO', fund: 'Funding',
 }
 

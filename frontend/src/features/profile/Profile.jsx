@@ -121,6 +121,7 @@ export default function Profile({ me, loading = false, account, challenge, tipFo
         <BalanceCard
           account={account}
           venue={venues.length > 1 ? venue : ''}
+          cashVenue={venue}
           challenge={venue === 'propr' ? challenge : null}
           port={port}
           portError={portError}
@@ -194,15 +195,17 @@ function ProfileSkeleton() {
  * move money at its foot, which is Hyperliquid's own app. The one part of the profile that reads the live
  * account, so the one part a tick of it draws again; see Profile.
  */
-function BalanceCard({ account, venue, challenge, port, portError }) {
+function BalanceCard({ account, venue, cashVenue, challenge, port, portError }) {
   const connected = account.connectedVenues.length > 0
   // With more than one exchange, the one picked; with one, everything, which
   // is the same account.
   const own = venue ? account.balances?.[venue] : null
   const worth = own ? venueWorth(own) : account.total
   const available = availableToTrade(own ? { [venue]: own } : account.balances)
-  // Money moves in and out of Hyperliquid here. Propr's is the firm's.
-  const cash = !venue || venue === 'hyperliquid'
+  // Money moves in and out of Hyperliquid here. Propr's is the firm's. Asked
+  // of the exchange on the page, which `venue` leaves out when there is only
+  // one: a desk on Propr alone was offered Hyperliquid's deposit.
+  const cash = !cashVenue || cashVenue === 'hyperliquid'
   const day = port ? periodChange(port.day) : null
   return (
     <section className="prof-card prof-port" aria-labelledby="prof-port-h">

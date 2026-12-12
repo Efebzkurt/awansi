@@ -4,8 +4,9 @@
 
 A trading terminal for Hyperliquid perpetuals that runs on your own computer:
 live charts, an order book ladder, and **take-profit and stop-loss levels you
-drag on the chart** rather than type into a form. A Go daemon and a React page,
-started with one command, answering only on `127.0.0.1`.
+drag on the chart** rather than type into a form. A Windows app: a Go daemon,
+a React page in its window, and its own Postgres, answering only on
+`127.0.0.1`.
 
 There is no sign-up, no server in between and no fee. Your browser wallet
 approves an API wallet for your Hyperliquid account, the terminal keeps its key
@@ -16,28 +17,39 @@ straight to Hyperliquid. An API wallet can trade but can never withdraw.
 holding, every level on it is an order Hyperliquid has accepted, and anything
 else is drawn as what it is: a plan, dashed, labelled *not sent*.
 
-## Quick start
+## Install
 
-You need [Git](https://git-scm.com/), [Go](https://go.dev/dl/) 1.25 or newer,
-[Node.js](https://nodejs.org/) 20 or newer and
-[Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker
-Engine on Linux). On Windows, run the commands below in Git Bash, which comes
-with Git.
+Awansi runs on Windows 10 and 11, 64-bit. It carries its own database, so
+there is nothing else to install: no Docker, no Postgres.
+
+There is no signed download yet, so the setup is built from this repository,
+once. You need [Git](https://git-scm.com/), [Go](https://go.dev/dl/) 1.26 or
+newer and [Node.js](https://nodejs.org/) 20 or newer. In Git Bash, which comes
+with Git:
 
 ```sh
 git clone <this repository's URL> awansi
 cd awansi
-./deploy/setup.sh      # once: writes .env.local, builds the page and the daemon
-./deploy/start.sh      # then open http://127.0.0.1:8787
+./deploy/build-desktop.sh release    # bin/Awansi-setup.exe, a few minutes the first time
+./bin/Awansi-setup.exe
 ```
 
-`setup.sh` checks the tools, writes `.env.local` with a newly generated master
-key, installs the frontend's packages, builds the page and builds the two
-binaries into `bin/`. The first run takes a few minutes; Go compiles every
-dependency once.
+The setup asks once, installs Awansi for your Windows user in
+`%LOCALAPPDATA%\Programs\Awansi` (no administrator), adds it to the Start menu
+and the desktop, and starts it. The first start takes about 15 seconds while
+the database is made; later ones take a second or two.
 
-`start.sh` starts Postgres in Docker, then the terminal. Ctrl+C stops the
-terminal; the database keeps running in Docker until `docker compose stop`.
+Every push's CI run also keeps `Awansi-setup.exe` among its artifacts. A copy
+downloaded that way is unsigned, so Windows SmartScreen stops it the first
+time: press **More info**, then **Run anyway**.
+
+**Closing the window does not stop Awansi.** It keeps running in the tray,
+because it holds entries waiting to fill and places their target and stop
+when they do. Quit it from the tray icon's menu. The same menu has **Start
+with Windows**, off until you switch it on.
+
+To remove it, use Windows' Installed apps. It asks whether to delete your
+ledger and settings too; the answer that keeps them is the default.
 
 ## Connecting your Hyperliquid account
 
@@ -46,7 +58,8 @@ The terminal opens on live market data and offers to connect. Two ways:
 - **Connect with Wallet.** MetaMask, Rabby or any browser wallet. You sign one
   message that approves an API wallet named *Awansi* on your account, and the
   terminal stores that API wallet's key. Your wallet's own key never leaves the
-  wallet.
+  wallet. The app's window has no wallet, so this opens Awansi in your
+  browser, where the wallet is.
 - **Paste an API wallet key.** Make an API wallet yourself on
   [app.hyperliquid.xyz](https://app.hyperliquid.xyz) under More, API, then
   paste your account's address and the API wallet's private key.
@@ -64,37 +77,44 @@ Everything lives on your machine:
 
 | What | Where |
 | --- | --- |
-| API wallet keys, orders, fills, your desk layout | Postgres, in the Docker volume `awansi-local_awansi-local-db` |
-| The master key that encrypts the API wallet keys | `.env.local`, in the repository folder (never committed) |
-| Logs, when started through `deploy/up.sh` | `var/log/` |
+| API wallet keys, orders, fills, your desk layout | the database Awansi runs, in `%LOCALAPPDATA%\Awansi\db` |
+| The master key that encrypts the API wallet keys | `%APPDATA%\Awansi\.env.local` |
+| The log | `%APPDATA%\Awansi\awansi.log` |
 
 **Back up `.env.local`.** If the master key is lost, the stored API wallet keys
 cannot be read, and you connect again; nothing on Hyperliquid is lost, since
-your funds and positions are held there. `docker compose down -v` deletes the
-database volume, and with it the stored keys and the order history.
+your funds and positions are held there.
+
+Coming from a terminal run from this repository with Docker? With Docker
+running and before connecting an exchange in the app, move its ledger and
+settings across once:
+
+```sh
+"$LOCALAPPDATA/Programs/Awansi/Awansi.exe" --import ./.env.local
+```
 
 ## Updating
 
 ```sh
 git pull
-./deploy/setup.sh      # rebuilds the page and the daemon; .env.local is kept
-./deploy/start.sh
+./deploy/build-desktop.sh release
+./bin/Awansi-setup.exe
 ```
 
-The daemon brings the database schema up to date by itself when it starts.
+Run over an installed Awansi, the setup is the update: it quits the running
+one, replaces it and starts it again. The ledger and settings stay, and the
+database schema is brought up to date when it starts.
 
 ## Settings
 
-`.env.local` holds a few optional settings; `.env.local.example` explains each.
+`%APPDATA%\Awansi\.env.local` holds a few optional settings. Quit Awansi from
+the tray and start it again after changing one.
 
 | Variable | Default | |
 | --- | --- | --- |
-| `AWANSI_BIND` | `127.0.0.1:8787` | where the terminal answers; loopback only |
 | `AWANSI_HL_AGENT_NAME` | `Awansi` | the name of the API wallet on your account. Hyperliquid keeps one per name, so two terminals on one account need different names |
-| `AWANSI_DB_PORT` | `5433` | set it in the shell before `setup.sh` if 5433 is taken; setup writes the matching database URL |
-
-`./bin/awansid.exe -h` lists the daemon's flags. `./deploy/start.sh --auth=none`
-runs the terminal with market data only, without an account.
+| `AWANSI_DESKTOP_BIND` | `127.0.0.1:8787` | where the terminal answers; loopback only |
+| `AWANSI_DESKTOP_DB_PORT` | `5434` | the port of the database Awansi runs |
 
 ## What it does
 
@@ -155,11 +175,15 @@ terminal disagree, and for its per-IP request limits.
 
 ## Troubleshooting
 
-- **"Docker is not running."** Start Docker Desktop, wait for it to say it is
-  running, and run `./deploy/start.sh` again.
-- **Port 5433 or 8787 is taken.** Set `AWANSI_DB_PORT` before `setup.sh` (on an
-  existing install, change the port in `.env.local`'s database URL too), or
-  `AWANSI_BIND` in `.env.local`.
+- **"Awansi could not start" because 8787 is taken.** Something else is on
+  the port, often the development daemon from `deploy/up.sh`. Stop it, or set
+  `AWANSI_DESKTOP_BIND` in `.env.local`.
+- **The setup says WebView2 is missing.** An older Windows 10 may not have
+  the browser engine the window draws with. Install it from the page the
+  setup opens, then run the setup again.
+- **Connect with Wallet opens your browser.** The window has no wallet
+  extensions, so Awansi opens itself in your browser, on the same address,
+  where MetaMask or Rabby is. Connect there and come back to the window.
 - **"Hyperliquid does not list this key as an API wallet."** The key was not
   approved for that address, has expired, or was replaced by a newer one under
   the same name. Make a new one and connect again.
@@ -168,18 +192,25 @@ terminal disagree, and for its per-IP request limits.
 
 ## Working on it
 
+Development runs in a browser, against Postgres in Docker, so changes can be
+seen and driven before they ship in the app. You need
+[Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker
+Engine on Linux) as well as Go and Node.js.
+
 ```sh
+./deploy/setup.sh                    # once: writes the repo's .env.local, builds the page and the daemon
 ./deploy/up.sh                       # the daemon and the Vite dev server: http://localhost:5175
 go test ./...                        # the daemon
 cd frontend && npm test              # the page (vitest)
 cd frontend && npm run lint          # eslint
 ```
 
-Tests that need Postgres run against `AWANSI_TEST_DATABASE_URL` and skip
-without it; point it at a database you can throw away, for example one more
-database in the Docker container. CI (`.github/workflows/ci.yml`) runs all of
-these on every push, and installs and starts the terminal the way Quick start
-says, on Linux.
+The development daemon uses port 8787, as the app does: quit the app from the
+tray first. Tests that need Postgres run against `AWANSI_TEST_DATABASE_URL`
+and skip without it; point it at a database you can throw away, for example
+one more database in the Docker container. CI (`.github/workflows/ci.yml`)
+runs all of these on every push, runs `setup.sh` on Linux, and builds the
+Windows app and its setup on Windows.
 
 `?as=demo` on the dev server shows the terminal with a made-up account, for
 working on how positions and orders look without opening a trade.
@@ -189,14 +220,18 @@ are what they are, traces one order from the button to Hyperliquid, and lists
 the files to read first.
 
 ```
-cmd/awansid           the daemon, and the one place it is wired together
+cmd/awansid           the daemon's command: its flags, then internal/daemon,
+                      the one place the server is wired together
+cmd/awansi-desktop    the terminal as a Windows app: the daemon in a window
+cmd/awansi-setup      its installer, which carries it
 cmd/awansictl         a developer CLI: probe Hyperliquid's streams, inspect a
                       stored key's status, count what the database holds
 internal/             the daemon's packages: market data, the account, the
                       order path, the store, the HTTP server
 frontend/             React and Vite; the chart is a hand-written canvas
-deploy/               setup.sh, start.sh, and dev.sh and up.sh for development
-docker-compose.yml    the database
+deploy/               build-desktop.sh for the app, and setup.sh, dev.sh and up.sh
+                      for development
+docker-compose.yml    the development database
 docs/                 the codebase guide, the venue's risks, the roadmap
 ```
 

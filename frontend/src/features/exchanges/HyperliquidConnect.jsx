@@ -3,6 +3,7 @@ import Button from '../../shared/ui/Button.jsx'
 import TextField from '../../shared/ui/TextField.jsx'
 import { DATE_LOCALE, shortAddress } from '../../shared/lib/format.js'
 import { connectError, connectHyperliquid } from './connect.js'
+import { inApp, openOutside } from '../../shared/lib/desktop.js'
 
 /**
  * Connecting the API wallet this terminal trades with.
@@ -46,8 +47,29 @@ export default function HyperliquidConnect({ account, renew = false, held, onDon
     setSwitching(null)
   }
 
+  // In Awansi's window there is no wallet: it lives in the reader's browser,
+  // so the terminal opens there, on this same address, to approve the API
+  // wallet. Coming back to the window reads the connections again.
+  const [outside, setOutside] = useState(false)
+  const walletOutside = inApp() && !window.ethereum
+  useEffect(() => {
+    if (!outside) return undefined
+    const again = () => account.refreshConnections?.()
+    window.addEventListener('focus', again)
+    return () => window.removeEventListener('focus', again)
+  }, [outside, account])
+
   const viaWallet = async () => {
     setError('')
+    if (walletOutside) {
+      try {
+        await openOutside(`${location.origin}/`)
+        setOutside(true)
+      } catch (e) {
+        setError(e.message)
+      }
+      return
+    }
     try {
       await connectHyperliquid({ connectWith: account.connectWith, onStep: setStep, held, confirmSwitch })
       onDone?.()
@@ -139,6 +161,12 @@ export default function HyperliquidConnect({ account, renew = false, held, onDon
       )}
 
       {step && !switching && <p className="hint dim">{step}</p>}
+      {outside && !pasting && (
+        <p className="hint dim">
+          Your wallet is in your browser, so Awansi has opened there. {renew ? 'Renew' : 'Connect'} from
+          its account menu, then come back to this window.
+        </p>
+      )}
       {error && <p className="form-error">{error}</p>}
 
       <button type="button" className="link-btn" onClick={() => { setPasting((v) => !v); setError('') }}>

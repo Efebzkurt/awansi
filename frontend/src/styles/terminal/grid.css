@@ -60,6 +60,21 @@
 }
 .grid.layout-one-two > .pane:first-child { grid-row: 1 / span 2; }
 
+/* Four with its two row borders at different heights. Each column has a row
+   border of its own, and the grid divides at both, three row tracks over the
+   class's two (see rowTracksFor in features/chart/lib/panesplit.js). Each
+   chart spans the tracks on its side of its own column's border, placed
+   outright because the spans differ by column and auto placement would put
+   them back in order. `l` is the left border higher, `r` the right one. */
+.grid.rows-step-l > .pane:nth-child(1) { grid-area: 1 / 1 / 2 / 2; }
+.grid.rows-step-l > .pane:nth-child(2) { grid-area: 1 / 2 / 3 / 3; }
+.grid.rows-step-l > .pane:nth-child(3) { grid-area: 2 / 1 / 4 / 2; }
+.grid.rows-step-l > .pane:nth-child(4) { grid-area: 3 / 2 / 4 / 3; }
+.grid.rows-step-r > .pane:nth-child(1) { grid-area: 1 / 1 / 3 / 2; }
+.grid.rows-step-r > .pane:nth-child(2) { grid-area: 1 / 2 / 2 / 3; }
+.grid.rows-step-r > .pane:nth-child(3) { grid-area: 3 / 1 / 4 / 2; }
+.grid.rows-step-r > .pane:nth-child(4) { grid-area: 2 / 2 / 4 / 3; }
+
 /* One chart of the layout given a full screen chart widget to itself, see
    features/chart/lib/solo.js. The others are put away, not closed: the grid
    wears the single class while it lasts and the layout is back on the next
@@ -86,8 +101,8 @@
   cursor: row-resize;
 }
 .pane-grip:hover,
-.grid.splitting-x > .pane-grip-x,
-.grid.splitting-y > .pane-grip-y { background: var(--accentSoft); }
+.pane-grip.held,
+.grid.splitting-x > .pane-grip-x { background: var(--accentSoft); }
 
 /* While a border is held the charts under the pointer are not hovered, so no
    crosshair follows the drag and letting go over a chart is not a click on it.

@@ -32,7 +32,9 @@ brackets on the entry, but it is a real window and worth stating to a user.
 ### 3. A stop entry is withdrawn and placed again rather than amended
 
 **We do:** take a resting stop entry off the book and place a new one at the new
-trigger (`reseatStop`), and refuse an amendment of one in words.
+trigger (`reseat` in `trading/amend.go`), and refuse an amendment of one in words.
+An entry dragged across the market changes kind the same way, a limit
+withdrawn and a stop placed or the reverse, since no modify does that.
 
 **The venue does:** its modify would take a trigger order, and has not been
 driven against a real account with one, so it is not trusted with one yet.

@@ -1,4 +1,4 @@
-# Sourced by deploy/start.sh and deploy/dev.sh: reads .env.local, checks it,
+# Sourced by deploy/dev.sh, and so by up.sh: reads .env.local, checks it,
 # and starts the database. Not run on its own.
 #
 # Expects to be sourced from the repository root.
@@ -40,14 +40,14 @@ docker compose up -d --wait db
 daemon_bin=./bin/awansid.exe
 
 # build_daemon builds ./bin/awansid.exe. Given "release", a checkout with no
-# local changes is stamped with the number in cmd/awansid/VERSION, which the
+# local changes is stamped with the number in internal/version/VERSION, which the
 # terminal shows in its corner; anything else shows that number with -dev
 # after it, so a changed build is never mistaken for the release it started
 # from.
 build_daemon() {
   local flags=()
   if [ "${1:-}" = "release" ] && [ -z "$(git status --porcelain 2> /dev/null || echo changed)" ]; then
-    flags=(-ldflags "-X main.release=$(tr -d '[:space:]' < cmd/awansid/VERSION)")
+    flags=(-ldflags "-X github.com/efebzkurt/awansi/internal/version.release=$(tr -d '[:space:]' < internal/version/VERSION)")
   fi
   # The +-expansion because bash 3.2, macOS's, calls an empty array unset.
   go build ${flags[@]+"${flags[@]}"} -o "$daemon_bin" ./cmd/awansid

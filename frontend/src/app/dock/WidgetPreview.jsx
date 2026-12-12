@@ -72,7 +72,41 @@ function Funding() {
   )
 }
 
-const DRAWN = { book: Book, trades: Trades, funding: Funding }
+// Two followed wallets: a name and what it is worth, its open profit, and a
+// position or two under it, long or short with its own profit.
+function Wallets() {
+  const wallets = [
+    { name: 'Trader A', value: '$4.21M', pnl: '+$47.1K', up: true, pos: [['BTC', 'Long 20x', '+$31.8K', true], ['ETH', 'Short 10x', '+$15.3K', true]] },
+    { name: 'Trader B', value: '$812K', pnl: '-$6.2K', up: false, pos: [['SOL', 'Long 5x', '-$6.2K', false]] },
+  ]
+  let y = 4
+  const out = []
+  for (const w of wallets) {
+    out.push(
+      <g key={w.name} transform={`translate(0 ${y})`}>
+        <text className="pv-text" x="8" y="10" fontWeight="600">{w.name}</text>
+        <text className="pv-text" x={W - 8} y="10" textAnchor="end" fontWeight="600">{w.value}</text>
+        <text className={`pv-sm ${w.up ? 'pv-bid' : 'pv-ask'}`} x="8" y="22">{w.pnl}</text>
+      </g>,
+    )
+    y += 28
+    for (const [coin, side, pnl, up] of w.pos) {
+      out.push(
+        <g key={`${w.name}${coin}`} transform={`translate(0 ${y})`}>
+          <circle className="pv-coin" cx="18" cy="6" r="5" />
+          <text className="pv-text pv-sm" x="28" y="9">{coin}</text>
+          <text className={`pv-sm ${side.startsWith('Long') ? 'pv-bid' : 'pv-ask'}`} x="58" y="9">{side}</text>
+          <text className={`pv-sm ${up ? 'pv-bid' : 'pv-ask'}`} x={W - 8} y="9" textAnchor="end">{pnl}</text>
+        </g>,
+      )
+      y += 15
+    }
+    y += 5
+  }
+  return out
+}
+
+const DRAWN = { book: Book, trades: Trades, funding: Funding, wallets: Wallets }
 
 /** The picture of widget `id`, or nothing for a widget without one. */
 export default function WidgetPreview({ id }) {

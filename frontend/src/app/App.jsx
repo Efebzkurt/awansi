@@ -29,10 +29,12 @@ import ChartWidget from '../features/chart/ChartWidget.jsx'
 import { MAX_CUSTOMS } from '../features/chart/ChartTheme.jsx'
 import { readShelf } from '../features/chart/lib/theme.js'
 import TicketWidget from '../features/ticket/TicketWidget.jsx'
+import Wallets from '../features/wallets/Wallets.jsx'
+import { readWallets } from '../features/wallets/wallets.js'
 import { MAX_LINES, MIN_LINES, SIDES, SIZE_UNITS } from '../features/market/tape.js'
 import {
   DEFAULT_DOCK, WIDGETS, colFloor, colIndex, dockFromLegacy, dockIds, gripEdge, idsOf, normalizeDock,
-  removeWidget, setSizes, sizesOf,
+  removeWidget, setSizes, sizesOf, withTicketFrom, withoutTicket,
 } from './dock/dock.js'
 import { useDock } from './dock/useDock.js'
 import { useDockPlacement } from './dock/useDockPlacement.js'
@@ -82,6 +84,11 @@ const TAPE_MIN_KEY = 'tb.trades.min.v1'
 const TAPE_MAX_KEY = 'tb.trades.max.v1'
 const TAPE_UNIT_KEY = 'tb.trades.unit.v1'
 const TAPE_SIDE_KEY = 'tb.trades.side.v1'
+// The wallets widget's list of followed addresses. See features/wallets.
+const WALLETS_KEY = 'tb.wallets.v1'
+const readWalletList = (s) => {
+  try { return readWallets(JSON.parse(s)) } catch { return [] }
+}
 const readSymbol = (s) => (s && /^[A-Z0-9:._-]+$/i.test(s) ? s : DEFAULT_SYMBOLS[0])
 const readMin = (s) => (s !== null && s !== '' && MIN_LINES.includes(Number(s)) ? Number(s) : 0)
 const readMax = (s) => (s !== null && s !== '' && MAX_LINES.includes(Number(s)) ? Number(s) : 0)
@@ -102,6 +109,9 @@ const readCustoms = (s) => {
 const RAIL_KEY = 'tb.chart.rail.v1'
 const onOff = (s) => s !== '0'
 const asOnOff = (v) => (v ? '1' : '0')
+// Whether the ticket is hidden from the desk. Off unless it was turned on.
+const TICKET_HIDDEN_KEY = 'tb.ticket.hidden.v1'
+const isOn = (s) => s === '1'
 
 
 export default function App({ view = 'terminal', phone = false }) {
@@ -293,17 +303,37 @@ export default function App({ view = 'terminal', phone = false }) {
   // See dock/dock.js.
   const [dock, setDock] = useDock()
   const dockRef = useRef(null)
+
+  // One widget on the whole screen. See useFullscreen.
+  const { full, frameRef, toggleWidget } = useFullscreen()
+
+  // The ticket hidden from the desk, by the eye on its tab, for somebody who
+  // aims every order on the chart and sizes it on the line alone: the header
+  // draws that line while the ticket is away, see HeaderSize. Hidden, not
+  // taken off: the dock that is kept still holds it, where it stood. And
+  // never on the chart's full screen, which has no header and takes the
+  // ticket with it so an order can still be sized there.
+  const [ticketHidden, setTicketHidden] = useStored(TICKET_HIDDEN_KEY, isOn, asOnOff)
+  const ticketOff = ticketHidden && full !== 'chart' && !phone
+  // The row as arranged on screen. With the ticket hidden a drag is measured
+  // on a row without it, so what it changes is put back into the kept dock
+  // with the ticket beside the neighbour it had. See withTicketFrom.
+  const deskDock = ticketOff ? withoutTicket(dock) : dock
+  const setDeskDock = useCallback((f) => {
+    if (!ticketOff) return setDock(f)
+    return setDock((d) => withTicketFrom(typeof f === 'function' ? f(withoutTicket(d)) : f, d))
+  }, [ticketOff, setDock])
   // Signed out, the desk is the default one and cannot be rearranged, the way
   // a position cannot be opened: what is kept is the account's. While the
   // account is still being read the saved row stands, so a signed-in reader
   // does not watch their desk swap out and back on every load.
   const canArrange = me.authed
-  const shownDock = me.authed || meLoading ? dock : DEFAULT_DOCK
+  const shownDock = me.authed || meLoading ? deskDock : (ticketOff ? withoutTicket(DEFAULT_DOCK) : DEFAULT_DOCK)
   const arrangeLocked = useCallback(() => account.gate({ to: 'arrange your desk' }), [account])
   // What happens when a widget is put on the desk, filled in below where the
   // widgets' pairs are declared. See widgetAdded.
   const widgetAddedRef = useRef(null)
-  const placement = useDockPlacement({ dockRef, dock, setDock, locked: !canArrange, onLocked: arrangeLocked,
+  const placement = useDockPlacement({ dockRef, dock: deskDock, setDock: setDeskDock, locked: !canArrange, onLocked: arrangeLocked,
     onAdded: (id) => widgetAddedRef.current?.(id) })
   // Whether the row has run out of room, and whether a new widget would fit.
   // See dock/useDockRoom.js.
@@ -315,9 +345,6 @@ export default function App({ view = 'terminal', phone = false }) {
   // do, rather than falling back to the browser's tooltip for the one control
   // that is not a word.
   const [tip, tipFor] = useTips()
-
-  // One widget on the whole screen. See useFullscreen.
-  const { full, frameRef, toggleWidget } = useFullscreen()
 
 
   // The drawing rail. The tool and the switches are one mode for the whole
@@ -362,6 +389,9 @@ export default function App({ view = 'terminal', phone = false }) {
   const [bookLinked, setBookLinked] = useStored(LINK_KEYS.book, readLinked, asOnOff)
   const [tapeLinked, setTapeLinked] = useStored(LINK_KEYS.trades, readLinked, asOnOff)
   const [fundingLinked, setFundingLinked] = useStored(LINK_KEYS.funding, readLinked, asOnOff)
+  // The wallets the wallets widget follows, kept whether or not the widget is
+  // on the desk, and with the account like the watchlist.
+  const [wallets, setWallets] = useStored(WALLETS_KEY, readWalletList, JSON.stringify)
 
   // A widget just put on the desk reads the biggest chart's market rather
   // than whichever pair it last read: a gold tape beside a HYPE chart and a
@@ -572,14 +602,16 @@ export default function App({ view = 'terminal', phone = false }) {
     tapeUnit,
     tapeSide,
     showRail,
+    hideTicket: ticketHidden,
     customThemes,
     themeShelf,
     dock,
     drawScope,
+    wallets,
   }), [layoutId, panes, colours, coloursByPane, indByPane, hiddenByPane, watch, depth, groupIdx,
        bookSymbol, tapeSymbol, fundingSymbol, ticketPick, bookLinked, tapeLinked, fundingLinked,
        tapeMin, tapeMax, tapeUnit, tapeSide,
-       showRail, customThemes, themeShelf, dock, drawScope])
+       showRail, ticketHidden, customThemes, themeShelf, dock, drawScope, wallets])
 
   // Applied once, on the way in, over a screen nobody has touched yet.
   //
@@ -615,6 +647,7 @@ export default function App({ view = 'terminal', phone = false }) {
     if (SIZE_UNITS.includes(doc.tapeUnit)) setTapeUnit(doc.tapeUnit)
     if (SIDES.includes(doc.tapeSide)) setTapeSide(doc.tapeSide)
     if (typeof doc.showRail === 'boolean') setShowRail(doc.showRail)
+    if (typeof doc.hideTicket === 'boolean') setTicketHidden(doc.hideTicket)
     // An older document's showTicket is let go: the ticket is a widget that
     // cannot be closed now, and a dock without it gets it back, see
     // normalizeDock.
@@ -627,6 +660,7 @@ export default function App({ view = 'terminal', phone = false }) {
     if (Array.isArray(doc.dock)) setDock(normalizeDock(doc.dock))
     else if (typeof doc.showWatch === 'boolean') setDock(dockFromLegacy(doc.showWatch))
     if (doc.drawScope === 'all' || doc.drawScope === 'own') setDrawScope(doc.drawScope)
+    if (Array.isArray(doc.wallets)) setWallets(readWallets(doc.wallets))
     // The three setters this uses are usePanePrefs's own, and that hook is
     // called below this callback, so naming them here is a temporal dead
     // zone rather than a stale closure, which is what a dependency array
@@ -635,14 +669,16 @@ export default function App({ view = 'terminal', phone = false }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Coming back to this window, the account's watchlist as the server has it
-  // now: a coin added on the phone is on the desk's list by the time anybody
-  // looks, and the desk's next save carries it rather than writing the list
-  // it loaded an hour ago over it. Only the watchlist, which is the account's
-  // on every machine; the rest of the arrangement stays as this screen has it.
+  // Coming back to this window, the account's watchlist and followed wallets
+  // as the server has them now: a coin added on the phone is on the desk's
+  // list by the time anybody looks, and the desk's next save carries it
+  // rather than writing the list it loaded an hour ago over it. Only those
+  // two, which are the account's on every machine; the rest of the
+  // arrangement stays as this screen has it.
   const refreshWorkspace = useCallback((doc) => {
     if (Array.isArray(doc?.watch) && doc.watch.length) setWatch(doc.watch)
-  }, [setWatch])
+    if (Array.isArray(doc?.wallets)) setWallets(readWallets(doc.wallets))
+  }, [setWatch, setWallets])
 
   useWorkspace(me, workspace, applyWorkspace, refreshWorkspace)
 
@@ -712,6 +748,9 @@ export default function App({ view = 'terminal', phone = false }) {
   })
   const [fundingWidth, onFundingGrip] = useColumnWidth({
     ...WIDGETS.funding.width, edge: gripEdge(shownDock, 'funding'),
+  })
+  const [walletsWidth, onWalletsGrip] = useColumnWidth({
+    ...WIDGETS.wallets.width, edge: gripEdge(shownDock, 'wallets'),
   })
 
   const sessionBySym = useSessionLevels(useMemo(
@@ -1035,6 +1074,7 @@ export default function App({ view = 'terminal', phone = false }) {
     book: [bookWidth, onBookGrip],
     trades: [tapeWidth, onTapeGrip],
     funding: [fundingWidth, onFundingGrip],
+    wallets: [walletsWidth, onWalletsGrip],
   }
   const frameFor = (id) => {
     const w = WIDGETS[id]
@@ -1107,6 +1147,7 @@ export default function App({ view = 'terminal', phone = false }) {
           key="ticket"
           frame={{ ...frameFor('ticket'), onFull: null }}
           ticketProps={sideProps}
+          onHide={full === 'chart' ? null : () => setTicketHidden(true)}
         />
       )
     }
@@ -1147,6 +1188,19 @@ export default function App({ view = 'terminal', phone = false }) {
           venue={account.venue}
           watch={watchShown}
           inst={instBySym[fundingSymbol]}
+        />
+      )
+    }
+    if (id === 'wallets') {
+      return (
+        <Wallets
+          key="wallets"
+          frame={frameFor('wallets')}
+          wallets={wallets}
+          setWallets={setWallets}
+          // Their markets are Hyperliquid's; charted only where the desk is.
+          onChart={account.venue === 'hyperliquid' && active ? (s) => updatePane(active.id, { symbol: s }) : null}
+          tipFor={tipFor}
         />
       )
     }
@@ -1200,6 +1254,12 @@ export default function App({ view = 'terminal', phone = false }) {
         view={view}
         watchProps={watchProps}
         onBack={() => go(PAGES.terminal)}
+        sizeProps={ticketOff ? {
+          instrument: activeInstrument, balance: sizingBalance,
+          leverage, onLeverage: setLeverage, onLeverageDone: saveLeverage,
+          qty: sizeUsd, onQty: setSizeUsd, disabled: !canTrade,
+          onShow: () => setTicketHidden(false),
+        } : null}
       />
       )}
 

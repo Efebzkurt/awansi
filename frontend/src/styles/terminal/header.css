@@ -65,3 +65,36 @@
    thing on an otherwise dimmed panel and it is what the reader came to do. */
 .tk-veil-cta { pointer-events: auto; }
 
+
+/* The ticket's size line, in the middle of the header while the ticket is
+   hidden, see app/HeaderSize.jsx. The line is the ticket's own small one; the
+   header only gives it a width and pulls its values up under it, so the strip
+   stays the height of its buttons. */
+.hd-size {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hd-size-line { width: 220px; }
+.hd-size-line .stop-scale { margin-top: 3px; height: 14px; }
+.hd-size-fig {
+  min-width: 96px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--bright);
+  white-space: nowrap;
+}
+/* The multiplier beside it, a button that opens the leverage dialog. Drawn
+   the header's way rather than the ticket's: an outline the height of the
+   icon buttons around it. */
+.hd-size .hd-lev {
+  min-width: 40px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--bright);
+  font: 600 12px/1 var(--font);
+  align-items: center;
+}
+.hd-size .hd-lev:hover:not(:disabled) { background: rgba(234, 236, 239, 0.06); }

@@ -14,7 +14,7 @@
 import ChartPane from './ChartPane.jsx'
 import { mkey } from '../market/keys.js'
 import { paletteKey } from './lib/theme.js'
-import { bordersOf, tracksFor, usePaneSplit } from './lib/panesplit.js'
+import { bordersOf, rowGripTop, rowTracksFor, tracksFor, usePaneSplit } from './lib/panesplit.js'
 import { chartKind } from './lib/useDrawings.js'
 import { TOOLS } from './lib/drawings.js'
 import { useSoloPane } from './lib/solo.js'
@@ -72,11 +72,22 @@ export default function ChartGrid({
   // stylesheet, because they arrive as an inline style and a rule cannot
   // outrank one. The split itself is untouched and comes back with the rest.
   const solo = useSoloPane(fullScreen, panes)
-  const borders = solo.id ? {} : bordersOf(layout)
+  const borders = solo.id ? { x: false, rows: [] } : bordersOf(layout)
   const split = usePaneSplit(layoutId)
   const tracks = {}
   if (borders.x) tracks.gridTemplateColumns = tracksFor(split.x)
-  if (borders.y) tracks.gridTemplateRows = tracksFor(split.y)
+  const rowTracks = rowTracksFor(borders.rows, split)
+  if (rowTracks.tracks) tracks.gridTemplateRows = rowTracks.tracks
+  // The other column's row border, where there is one: a grip let go near it
+  // is put level with it.
+  const otherRow = (key) => (borders.rows.length > 1 ? split[key === 'y' ? 'yl' : 'y'] : null)
+  // Where a grip on a run of columns starts and stops across the grid. The
+  // column border sits (100% - 1px) times its fraction in.
+  const colEdge = `(100% - 1px) * ${split.x}`
+  const rowGripSpan = ({ from, to }) => ({
+    left: from === 0 ? 0 : `calc(${colEdge} + 1px)`,
+    right: to === 2 ? 0 : `calc(100% - ${colEdge})`,
+  })
 
   // Asked, not done: a horizontal made thick is usually every horizontal
   // wanted thick, and sometimes the one line that matters. A toast rather than
@@ -99,7 +110,7 @@ export default function ChartGrid({
   return (
       <div
         ref={split.gridRef}
-        className={`grid layout-${solo.id ? 'single' : layoutId}${solo.id ? ' soloing' : ''}${split.dragging ? ` splitting splitting-${split.dragging}` : ''}`}
+        className={`grid layout-${solo.id ? 'single' : layoutId}${solo.id ? ' soloing' : ''}${rowTracks.step ? ` rows-step-${rowTracks.step}` : ''}${split.dragging ? ` splitting splitting-${split.dragging === 'x' ? 'x' : 'y'}` : ''}`}
         style={tracks}
       >
         {panes.map((p, i) => (
@@ -310,19 +321,27 @@ export default function ChartGrid({
             aria-orientation="vertical"
           />
         )}
-        {borders.y && (
-          <div
-            className="pane-grip pane-grip-y"
-            style={{
-              top: `calc((100% - 1px) * ${split.y} - 3px)`,
-              left: borders.yFrom ? `calc((100% - 1px) * ${split.x} + 1px)` : 0,
-            }}
-            onMouseDown={(e) => split.onGrip('y', e)}
-            onDoubleClick={() => split.onReset('y')}
-            role="separator"
-            aria-orientation="horizontal"
-          />
-        )}
+        {/* One per run of columns a row border crosses: the whole width in
+            Two Down, each column on its own in Four, so the bottom right
+            chart is made taller without the bottom left one. */}
+        {borders.rows.map((row) => {
+          const frac = split[row.key]
+          const other = otherRow(row.key)
+          return (
+            <div
+              key={row.key}
+              className={`pane-grip pane-grip-y${split.dragging === row.key ? ' held' : ''}`}
+              style={{
+                top: rowGripTop(frac, rowTracks.step, other != null && frac > other),
+                ...rowGripSpan(row),
+              }}
+              onMouseDown={(e) => split.onGrip(row.key, e, other)}
+              onDoubleClick={() => split.onReset(row.key)}
+              role="separator"
+              aria-orientation="horizontal"
+            />
+          )
+        })}
       </div>
   )
 }

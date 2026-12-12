@@ -1,8 +1,11 @@
-# Runs on every push and pull request. Three jobs:
+# Runs on every push and pull request. Four jobs:
 #
 #   test     the daemon's and the page's suites, against a throwaway Postgres
-#   install  what the README tells a new user to do, on Linux: setup.sh, then
-#            start.sh, then asks the running terminal for its page
+#   setup    what the README tells a contributor to do, on Linux: setup.sh,
+#            then the daemon it built, serving the page it built, is asked
+#            for that page and refuses another site's name
+#   windows  the Windows app and its setup, built as deploy/build-desktop.sh
+#            builds them for a release, and the tests only Windows runs
 #   macos    setup.sh under macOS's own bash 3.2, with a stand-in for Docker,
 #            which macOS runners do not have
 name: ci
@@ -63,7 +66,7 @@ jobs:
       - name: build the page
         run: npm --prefix frontend run build
 
-  install:
+  setup:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -80,11 +83,12 @@ jobs:
       - name: setup.sh
         run: ./deploy/setup.sh
 
-      - name: start.sh, and the terminal answers
+      - name: the daemon setup.sh built answers
         run: |
-          # Logs go outside the checkout: a stray file in it would make start.sh
-          # see local changes and build a -dev daemon.
-          ./deploy/start.sh > "$RUNNER_TEMP/start.log" 2>&1 &
+          # env.sh reads setup.sh's .env.local and starts the database, as
+          # it does for dev.sh. The log goes outside the checkout.
+          bash -c '. deploy/env.sh; exec ./bin/awansid.exe --auth=local --static ./frontend/dist' \
+            > "$RUNNER_TEMP/daemon.log" 2>&1 &
           base=http://127.0.0.1:8787
           for _ in $(seq 90); do
             curl -fsS "$base/api/health" > "$RUNNER_TEMP/health.json" 2> /dev/null && break
@@ -93,10 +97,6 @@ jobs:
           cat "$RUNNER_TEMP/health.json"
           echo
 
-          # A clean checkout is stamped with the release number, not -dev.
-          want="$(tr -d '[:space:]' < cmd/awansid/VERSION)"
-          grep -q "\"version\":\"$want\"" "$RUNNER_TEMP/health.json"
-
           code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
           test "$(code "$base/")" = 200
           test "$(code "$base/profile")" = 200
@@ -104,11 +104,49 @@ jobs:
           # Another site's name on this address is refused, so a page
           # elsewhere cannot reach the terminal through DNS rebinding.
           test "$(code -H 'Host: rebind.example' "$base/api/health")" = 403
+          # Only the desktop app opens pages in a browser.
+          test "$(code -X POST -H 'Content-Type: application/json' -d '{"url":"https://example.com"}' "$base/api/desktop/open")" = 404
           echo "the terminal is up and answering"
 
       - name: the daemon's log
         if: always()
-        run: cat "$RUNNER_TEMP/start.log" || true
+        run: cat "$RUNNER_TEMP/daemon.log" || true
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: npm ci
+        run: npm --prefix frontend ci --no-audit --no-fund
+      - name: build Awansi.exe and Awansi-setup.exe
+        run: ./deploy/build-desktop.sh release
+
+      # The install, Start with Windows, the bundled Postgres from start to
+      # stop, the resources, and the page inside the binary.
+      - name: the Windows tests
+        run: |
+          go vet -tags desktop ./cmd/awansi-desktop ./cmd/awansi-setup
+          go test ./internal/desktop ./internal/winres ./internal/localdb
+          go test -tags desktop ./frontend
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Awansi-setup
+          path: bin/Awansi-setup.exe
+          if-no-files-found: error
 
   macos:
     runs-on: macos-latest

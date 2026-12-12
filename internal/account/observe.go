@@ -48,3 +48,17 @@ func (h *Hub) Observe(ctx context.Context, k Key, row store.OrderRow) (domain.Or
 	defer release()
 	return acct.Observe(ctx, row)
 }
+
+// Settle records an order's end that this daemon brought about itself, a
+// cancel it sent, as though the venue had said it on a socket: the ledger row
+// follows, the order leaves what this account holds, and the tabs are told.
+//
+// A cancel at a venue is also reported by the venue, on the browser's socket
+// or the next listing, so for most orders this only says it sooner. A Propr
+// breakout entry is held by this daemon and never reaches Propr, so nothing
+// else ever reports its cancel: without this the stop stayed in this
+// account's orders, and on every tab as a line, after "Order Cancelled".
+func (a *Account) Settle(o domain.Order) {
+	a.handle(domain.AccountEvent{Kind: domain.AccountOrder, Venue: a.key.Venue, Order: &o,
+		AtMS: time.Now().UnixMilli()})
+}

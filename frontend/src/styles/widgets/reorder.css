@@ -1,0 +1,41 @@
+/* A list put in order by carrying its rows, see shared/lib/reorder.js: the
+   watchlist's symbols and the wallets widget's wallets.
+
+   The list's own element takes `reorder-editing` while it can be carried and
+   `reorder-carrying` while a row is held; each row carries `data-reorder-row`,
+   and the held one `reorder-carried`. Where the grip sits, and the gutter
+   that makes room for it, is the list's own business. */
+
+/* What says a row can be carried. The whole row carries, not only this. */
+.reorder-grip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  color: var(--dim);
+  opacity: 0.6;
+  pointer-events: none;
+}
+[data-reorder-row]:hover .reorder-grip { opacity: 1; }
+
+/* A held finger selects the text under it, or opens the long press menu,
+   before the hold has become a carry. */
+.reorder-editing [data-reorder-row] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The rows a carried one passes step aside to show where it will land. The
+   carried row itself follows the pointer with no easing, which would leave it
+   trailing behind the hand. */
+.reorder-carrying [data-reorder-row] { transition: transform 140ms ease; }
+.reorder-carrying { cursor: grabbing; }
+[data-reorder-row].reorder-carried {
+  position: relative;
+  z-index: 2;
+  transition: none;
+  background: var(--panel2);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.reorder-carried .reorder-grip { opacity: 1; color: var(--text); }

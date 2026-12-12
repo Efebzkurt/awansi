@@ -53,6 +53,21 @@ describe('the position history tab', () => {
     expect(screen.queryByText('Entry Price')).toBeNull()
   })
 
+  // The selected exchange's closed positions alone. It asked for every
+  // exchange's, as the order and trade tabs do, so a Propr desk listed the
+  // Hyperliquid account's positions beside its own.
+  it("lists the selected exchange's positions only, and follows a switch", async () => {
+    fetchHistory.mockReset()
+    fetchHistory.mockResolvedValue({ rows: [], notices: [], covered: { from_ms: 0, to_ms: Date.now() }, symbols: [] })
+    const view = render(<Blotter orders={{}} positions={[]} venue="propr" dpFor={() => 1} />)
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Position History' })) })
+    const asked = () => fetchHistory.mock.calls.filter((c) => c[0] === 'positions').map((c) => c[1].venue)
+    expect(asked().at(-1)).toBe('propr')
+    await act(async () => { view.rerender(<Blotter orders={{}} positions={[]} venue="hyperliquid" dpFor={() => 1} />) })
+    expect(asked().at(-1)).toBe('hyperliquid')
+    expect(asked()).not.toContain('all')
+  })
+
   it('opens the rest of the position under its row, and shuts it again', async () => {
     fetchHistory.mockReset()
     fetchHistory.mockResolvedValue({ rows: [CLOSED], notices: [], covered: { from_ms: 0, to_ms: Date.now() }, symbols: ['DOGEUSDC'] })

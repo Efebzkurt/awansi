@@ -10,7 +10,8 @@
 #   3. installs the frontend's packages and builds the page
 #   4. builds the daemon and awansictl into ./bin
 #
-# Then ./deploy/start.sh starts the terminal.
+# Then ./deploy/up.sh starts it for development. To use the terminal, install
+# the Windows app instead: ./deploy/build-desktop.sh, then bin/Awansi-setup.exe.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -76,6 +77,6 @@ go build -o ./bin/awansid.exe ./cmd/awansid
 go build -o ./bin/awansictl.exe ./cmd/awansictl
 echo
 
-echo "Ready. Start the terminal with:"
+echo "Ready. Start the daemon and the Vite dev server with:"
 echo
-echo "  ./deploy/start.sh"
+echo "  ./deploy/up.sh"

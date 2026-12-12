@@ -29,7 +29,25 @@ func (s *Service) Cancel(ctx context.Context, userID uuid.UUID, ref OrderRef) (d
 	if err != nil {
 		return domain.Order{}, refuse(refusal.Upstream, err.Error())
 	}
-	if ref.Known {
+	// What was asked about, where the venue's answer left it out: the ledger
+	// matches on the venue, and the account holds the order by its id.
+	if out.Venue == "" {
+		out.Venue = ref.Venue
+	}
+	if out.Symbol == "" {
+		out.Symbol = ref.Symbol
+	}
+	if out.VenueOrderID == "" {
+		out.VenueOrderID = ref.VenueID
+	}
+	// An ended order goes through the account, which writes the ledger and
+	// also takes it off the account's orders and tells the tabs. A cancel the
+	// venue only accepted for now is written down and left for the venue to
+	// finish: its frame may carry nothing but a status, and the account's copy
+	// of the order should not be replaced by that.
+	if out.Status.Done() {
+		acct.Settle(out)
+	} else if ref.Known {
 		if err := s.Ledger.ApplyOrderUpdate(ctx, userID, out, nil); err != nil {
 			s.Log.Warn("recording a cancel", "err", err)
 		}

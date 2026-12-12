@@ -4,7 +4,7 @@
 // price from `priceView` or from the visible slice. Everything that draws or
 // hit-tests reads these.
 
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 
 export function useScales({ bars, view, live, priceView, plot, priceDp }) {
   const autoRange = useCallback(() => {
@@ -37,7 +37,11 @@ export function useScales({ bars, view, live, priceView, plot, priceDp }) {
     return { lo: lo - pad, hi: hi + pad }
   }, [bars, view, live])
 
-  const range = priceView || autoRange()
+  // The same object for as long as the two numbers are the same, so the paint
+  // can list the range as a reason to redraw without redrawing on every render:
+  // autoRange builds a new one each time it is called.
+  const raw = priceView || autoRange()
+  const range = useMemo(() => ({ lo: raw.lo, hi: raw.hi }), [raw.lo, raw.hi])
   const span = range.hi - range.lo || 1
 
   const toY = useCallback(

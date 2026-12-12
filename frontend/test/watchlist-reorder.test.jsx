@@ -72,7 +72,7 @@ describe('carrying a watchlist row', () => {
     act(() => { fireEvent.pointerMove(window, { pointerType: 'mouse', clientX: 50, clientY: y - 10 }) })
     // Carried up three rows: its middle is now above the second row's.
     act(() => { fireEvent.pointerMove(window, { pointerType: 'mouse', clientX: 50, clientY: y - 3 * ROW_H }) })
-    expect(rowEls[4]).toHaveClass('carried')
+    expect(rowEls[4]).toHaveClass('reorder-carried')
     act(() => { fireEvent.pointerUp(window, { pointerType: 'mouse', clientX: 50, clientY: y - 3 * ROW_H }) })
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(onChange.mock.calls[0][0].map((r) => r.symbol)).toEqual(['BTC', 'DOGE', 'ETH', 'SOL', 'XRP', 'ADA'])
@@ -86,7 +86,7 @@ describe('carrying a watchlist row', () => {
     act(() => { fireEvent.keyDown(window, { key: 'Escape' }) })
     act(() => { fireEvent.pointerUp(window, { pointerType: 'mouse', clientX: 50, clientY: 40 }) })
     expect(onChange).not.toHaveBeenCalled()
-    expect(rowEls[4]).not.toHaveClass('carried')
+    expect(rowEls[4]).not.toHaveClass('reorder-carried')
   })
 
   it('leaves a finger that moves straight away to scroll the list', () => {
@@ -106,7 +106,7 @@ describe('carrying a watchlist row', () => {
     const rowEls = open(onChange)
     fireEvent.pointerDown(rowEls[1], { pointerType: 'touch', clientX: 50, clientY: 40 })
     act(() => { vi.advanceTimersByTime(350) })
-    expect(rowEls[1]).toHaveClass('carried')
+    expect(rowEls[1]).toHaveClass('reorder-carried')
     act(() => { fireEvent.pointerMove(window, { pointerType: 'touch', clientX: 50, clientY: 40 + 2 * ROW_H + 2 }) })
     act(() => { fireEvent.pointerUp(window, { pointerType: 'touch', clientX: 50, clientY: 40 + 2 * ROW_H + 2 }) })
     expect(onChange.mock.calls[0][0].map((r) => r.symbol)).toEqual(['BTC', 'SOL', 'XRP', 'ETH', 'DOGE', 'ADA'])
@@ -123,7 +123,7 @@ describe('carrying a watchlist row', () => {
     act(() => { fireEvent.pointerMove(window, { pointerType: 'mouse', clientX: 50, clientY: 40 }) })
     act(() => { fireEvent.pointerUp(window, { pointerType: 'mouse', clientX: 50, clientY: 40 }) })
     expect(onChange).not.toHaveBeenCalled()
-    expect(c.querySelector('.carried')).toBeNull()
+    expect(c.querySelector('.reorder-carried')).toBeNull()
   })
 
   it('moves a row one place with Alt and an arrow', () => {

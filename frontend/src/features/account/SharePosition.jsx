@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Scrim from '../../shared/ui/Scrim.jsx'
 import { fmt } from '../../shared/lib/format.js'
 import { exact } from '../../shared/lib/decimal.js'
+import { roiOf } from '../../shared/lib/money.js'
 import { baseOf, dexOf, quoteOf, settleOf } from '../../shared/lib/symbol.js'
 import { fetchPositionChart } from '../../shared/api/history.js'
 import { Icon } from '../../shared/ui/Icons.jsx'
@@ -54,20 +55,18 @@ const H = 675
 /**
  * The card for a position that is still open: measured to the mark.
  *
- * The card names the leverage, so its figure is the return on the margin put
- * up (the entry value over the leverage), as every venue's card shows it: a
- * 38% move at 5x printed as 38% beside "5x" reads as a mistake. The row's own
- * percentage (pnlPct, against the notional) stands in when the margin cannot
- * be worked out.
+ * Its figure is the positions row's (roiOf): the return on the margin put up,
+ * as Binance and MEXC print it, so a 2% move at 10x reads 20% beside "10x".
+ * Where the margin cannot be worked out it is the price move, and the card
+ * says PNL rather than ROI.
  */
-export function openCard(p, pct, dp) {
-  const margin = p.leverage > 0 ? (p.qty * p.entry) / p.leverage : 0
-  const roi = margin > 0
+export function openCard(p, dp) {
+  const { pct, roi } = roiOf(p)
   return {
     symbol: p.symbol,
     long: p.side === 'buy',
     lev: p.leverage || 0,
-    pct: roi ? (p.upnl / margin) * 100 : pct,
+    pct,
     roi,
     pnl: p.upnl,
     quote: quoteOf(p.symbol) || settleOf(),

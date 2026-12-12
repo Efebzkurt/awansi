@@ -39,22 +39,78 @@ export const MIN_PANE_H = 140
  * Which borders a layout has to drag, read off the cells it is drawn from so a
  * layout added to the picker gets its borders without being listed here too.
  *
- * `x` is the border between the two columns, `y` the one between the two rows.
- * `yFrom` is the column the row border starts at: the width of the grid in
- * Four, and only the right-hand column in One and Two, where the chart on the
- * left runs the full height and has no row border to drag.
+ * `x` is the border between the two columns. `rows` are the borders between
+ * the two rows, one for each run of columns a top cell covers: the whole width
+ * in Two Down, only the right-hand column in One and Two, where the chart on
+ * the left runs the full height, and one per column in Four.
+ *
+ * Four had one border the width of the grid, so making the bottom right chart
+ * taller made the bottom left one taller with it. Each column's border is its
+ * own now, and the two are dragged apart.
+ *
+ * Each row border carries the key its fraction is kept under: `y` for the one
+ * that reaches the right-hand edge, which is the key the single border was
+ * always kept under, and `yl` for one that stops at the column border.
  *
  * @param {{cells: number[][]}} layout
+ * @returns {{x: boolean, rows: {key: 'y' | 'yl', from: number, to: number}[]}}
  */
 export function bordersOf(layout) {
   const cells = layout?.cells || []
-  const halfWide = cells.filter(([, , w]) => w === 1)
-  const halfHigh = cells.filter(([, , , h]) => h === 1)
-  return {
-    x: halfWide.length > 0,
-    y: halfHigh.length > 0,
-    yFrom: halfHigh.length ? Math.min(...halfHigh.map(([c]) => c)) : 0,
+  const rows = cells
+    .filter(([, r, , h]) => r === 0 && h === 1)
+    .map(([c, , w]) => ({ key: c + w === 2 ? 'y' : 'yl', from: c, to: c + w }))
+    .sort((a, b) => a.from - b.from)
+  return { x: cells.some(([, , w]) => w === 1), rows }
+}
+
+/**
+ * The row tracks for a layout's row borders, and which way they step.
+ *
+ * One border, or two at the same height, is two tracks. Two at different
+ * heights are three: the grid divides at both, and each column's charts span
+ * the tracks on their side of their own border, see `.rows-step-l` in
+ * grid.css. `step` says which column's border is the higher one.
+ *
+ * @param {{key: string}[]} rows
+ * @param {{y: number, yl: number}} split
+ * @returns {{tracks: string | null, step: 'l' | 'r' | null}}
+ */
+export function rowTracksFor(rows, split) {
+  if (!rows.length) return { tracks: null, step: null }
+  if (rows.length === 1 || split.yl === split.y) {
+    return { tracks: tracksFor(split[rows[rows.length - 1].key]), step: null }
   }
+  const a = Math.round(Math.min(split.yl, split.y) * 10000)
+  const b = Math.round(Math.max(split.yl, split.y) * 10000)
+  return {
+    tracks: `minmax(0, ${a}fr) minmax(0, ${b - a}fr) minmax(0, ${10000 - b}fr)`,
+    step: split.yl < split.y ? 'l' : 'r',
+  }
+}
+
+/**
+ * Where a row border's grip sits, from the top of the grid. With two tracks
+ * there is one pixel of gap; with three there are two, and the lower border
+ * is the second of them.
+ */
+export function rowGripTop(frac, step, lower) {
+  if (!step) return `calc((100% - 1px) * ${frac} - 3px)`
+  return `calc((100% - 2px) * ${frac} - ${lower ? 2 : 3}px)`
+}
+
+// How close a row border has to be let go to the other column's, in pixels,
+// before it is put level with it. Two borders a pixel apart read as a mistake,
+// and level is the one place a hand cannot put one exactly.
+export const SNAP_PX = 6
+
+/**
+ * A row border's fraction, put level with the other column's when it is
+ * within SNAP_PX of it.
+ */
+export function snapSplit(frac, other, size) {
+  if (other == null || !(size > 0)) return frac
+  return Math.abs(frac - other) * size <= SNAP_PX ? other : frac
 }
 
 /**
@@ -78,19 +134,24 @@ export function tracksFor(frac) {
   return `minmax(0, ${a}fr) minmax(0, ${10000 - a}fr)`
 }
 
-function readSplits() {
+export function readSplits() {
   try {
     const doc = JSON.parse(localStorage.getItem(KEY) || '{}')
     if (!doc || typeof doc !== 'object') return {}
     const out = {}
     for (const [id, s] of Object.entries(doc)) {
       const ok = (n) => Number.isFinite(n) && n > 0 && n < 1
-      if (s && (ok(s.x) || ok(s.y))) {
+      if (s && (ok(s.x) || ok(s.y) || ok(s.yl))) {
         out[id] = {}
         if (ok(s.x)) out[id].x = s.x
         if (ok(s.y)) out[id].y = s.y
+        if (ok(s.yl)) out[id].yl = s.yl
       }
     }
+    // Four kept one row border under `y` before each column had its own. The
+    // left column's starts where that border was, so nothing moves on the
+    // first load after.
+    if (out.quad?.y && !out.quad.yl) out.quad.yl = out.quad.y
     return out
   } catch {
     // Private mode, or a value some older build wrote: an even split is fine.
@@ -106,10 +167,10 @@ function writeSplits(splits) {
  * @param {string} layoutId
  * @returns {{
  *   gridRef: import('react').RefObject<HTMLElement>,
- *   x: number, y: number,
- *   dragging: 'x' | 'y' | null,
- *   onGrip: (axis: 'x' | 'y', e: MouseEvent) => void,
- *   onReset: (axis: 'x' | 'y') => void,
+ *   x: number, y: number, yl: number,
+ *   dragging: 'x' | 'y' | 'yl' | null,
+ *   onGrip: (axis: 'x' | 'y' | 'yl', e: MouseEvent, snapTo?: number) => void,
+ *   onReset: (axis: 'x' | 'y' | 'yl') => void,
  * }}
  */
 export function usePaneSplit(layoutId) {
@@ -118,11 +179,12 @@ export function usePaneSplit(layoutId) {
   const gridRef = useRef(null)
   const drag = useRef(null)
 
-  const onGrip = useCallback((axis, e) => {
+  // `snapTo` is the other column's row border, for a row border that has one.
+  const onGrip = useCallback((axis, e, snapTo = null) => {
     if (e.button !== 0) return
     // No text selected across the panes on the way past.
     e.preventDefault()
-    drag.current = { axis, layoutId }
+    drag.current = { axis, layoutId, snapTo }
     setDragging(axis)
   }, [layoutId])
 
@@ -149,7 +211,7 @@ export function usePaneSplit(layoutId) {
       const r = el.getBoundingClientRect()
       const frac = d.axis === 'x'
         ? clampSplit((e.clientX - r.left) / r.width, r.width, MIN_PANE_W)
-        : clampSplit((e.clientY - r.top) / r.height, r.height, MIN_PANE_H)
+        : snapSplit(clampSplit((e.clientY - r.top) / r.height, r.height, MIN_PANE_H), d.snapTo, r.height)
       setSplits((prev) => ({
         ...prev,
         [d.layoutId]: { ...prev[d.layoutId], [d.axis]: frac },
@@ -177,6 +239,9 @@ export function usePaneSplit(layoutId) {
     gridRef,
     x: splits[layoutId]?.x ?? 0.5,
     y: splits[layoutId]?.y ?? 0.5,
+    // Not the right-hand border's when it is unset: the point of a border per
+    // column is that dragging one leaves the other where it is.
+    yl: splits[layoutId]?.yl ?? 0.5,
     dragging,
     onGrip,
     onReset,

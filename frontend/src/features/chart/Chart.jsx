@@ -606,13 +606,14 @@ export default function Chart({ bars, view, setView, priceView, setPriceView, li
     //
     // repaint is the same trick for the canvas being emptied under us rather
     // than the picture changing: see the effect that moves it.
-  }, [repaint, palette, bars, view, size, cursor, magnet, range.lo, range.hi, span, plot, toY, toX, toPrice,
+  }, [repaint, palette, bars, view, size, cursor, magnet, range, span, plot, toY, toX, toPrice,
       bw, live, priceView, vwap, firstVisible, lastVisible, drawnPosition,
       pickedLevel, entryDrag, levelDrag, positionQty, quoteAsset, lossRoom,
       trades, dp, map, drawings, showDrawings, pending, aimedAvwap, pickedId, themeKey,
       vwapBands, vwapColour, pickedInd, subRects, axisDp,
       sessionRows, pdHover, pdPinned, livePinned, hiddenLevels, levelPills,
-      ind, indicators, levelCrosses, gearZones, aiming, priceW, onPaint])
+      ind, indicators, levelCrosses, gearZones, aiming, priceW, onPaint,
+      resting, highlightID, closeIn])
 
   // ---- interaction ----------------------------------------------------------
 

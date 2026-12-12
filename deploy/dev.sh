@@ -6,7 +6,7 @@
 #
 # Pair it with `npm --prefix frontend run dev` (http://localhost:5175), or run
 # ./deploy/up.sh for both. To use the terminal rather than change it,
-# ./deploy/start.sh is the one: one process, the built page, no Vite.
+# install the Windows app: ./deploy/build-desktop.sh, then bin/Awansi-setup.exe.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

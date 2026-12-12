@@ -84,7 +84,9 @@ go build ./cmd/awansid      ->  produces a binary called awansid
 go build ./cmd/awansictl    ->  produces a binary called awansictl
 ```
 
-You can see both being built in `deploy/setup.sh`, step 4.
+You can see both being built in `deploy/setup.sh`, step 4. A third,
+`cmd/awansi-desktop`, is the terminal as a Windows app, and a fourth,
+`cmd/awansi-setup`, installs it; they are described after these two.
 
 ### 0.5 Why there are two: `awansid` and `awansictl`
 
@@ -98,15 +100,55 @@ The names follow an old Unix naming habit:
 **`cmd/awansid` is the product.** It is the server that runs on the user's own
 machine while they trade: it serves the HTTP API, the websockets and the built
 frontend on `127.0.0.1`, and talks to Hyperliquid. When you open the
-terminal in a browser, you are talking to `awansid`. Files:
+terminal in a browser, you are talking to `awansid`. It is thin: the
+server itself is the package `internal/daemon`, so that the desktop app can
+run the same server inside its own process. Files:
 
-- `cmd/awansid/main.go`: flag parsing, wiring every part together, starting
-  the HTTP server, graceful shutdown.
-- `cmd/awansid/auth.go`: the extra wiring for the account (database,
+- `cmd/awansid/main.go`: flag parsing, the version, Ctrl+C, then
+  `daemon.Run`.
+- `internal/daemon/daemon.go`: `Run(ctx, Config)`, wiring every part
+  together, starting the HTTP server, graceful shutdown.
+- `internal/daemon/auth.go`: the extra wiring for the account (database,
   encryption keyring, the account hub, the origins a write may come from).
   Reads `AWANSI_*` environment variables.
-- `cmd/awansid/VERSION`: the version number, embedded into the binary.
-- `cmd/awansid/main_test.go`: tests for the startup refusals.
+- `internal/daemon/daemon_test.go`: tests for the startup refusals.
+- `internal/version/VERSION`: the version number, embedded into every
+  binary that runs the terminal, read by `internal/version`.
+
+**`cmd/awansi-desktop` is the same server as a Windows app.** It calls
+`daemon.Run` inside its own process, with the page built into the binary
+(`frontend.Page`), on a Postgres it carries and runs itself
+(`internal/localdb`), and opens a window on it with Wails. No Docker. Its
+files build on Windows only (`//go:build windows`), and it carries the page
+and the database only when built with `-tags desktop`, after
+`deploy/fetch-postgres.sh` has fetched the Postgres binaries. What it keeps
+on disk (`%APPDATA%\Awansi` for its settings file, log and window position,
+`%LOCALAPPDATA%\Awansi` for the database) is `internal/desktop`, which has
+no window code and is tested on every OS. `Awansi.exe --import <.env.local>`
+moves a repo terminal's ledger and settings into the app once
+(`localdb.Import`).
+Closing the window hides it to the tray and the daemon keeps running;
+the tray's Quit, or `Awansi.exe --quit`, stops it. A second launch brings
+the first window forward (Wails' single instance lock), and `--hidden`
+starts in the tray, as the tray's Start with Windows does.
+The window is a WebView2 with no wallet extensions, and a link it opened
+itself would land in a bare popup, so the app gives the daemon
+`Config.OpenURL`, and with it the route `POST /api/desktop/open`
+(`server/desktop.go`, registered only then): in the window, the page
+(`shared/lib/desktop.js`) sends Connect with Wallet and every link to
+another site to the user's own browser through it.
+
+**`cmd/awansi-setup` installs it.** `Awansi-setup.exe` carries
+`Awansi.exe` and puts it in `%LOCALAPPDATA%\Programs\Awansi` for the
+Windows user who runs it, with no administrator: Start menu and desktop
+shortcuts, and an entry in Installed apps whose uninstaller is
+`Awansi.exe --uninstall`. Run over an older version, it is the update: it
+stops the running one with `--quit` and replaces the file. The steps
+themselves are `desktop.Install`, tested in folders and a registry key of
+the test's own. `deploy/build-desktop.sh` builds both programs, after
+`go run ./deploy/winres` has written each one's icon, manifest and version
+details beside its `main.go` as a `.syso` (`internal/winres`), which
+`go build` links in.
 
 **`cmd/awansictl` is a developer and operator tool.** It does not serve
 anything. You run it once, it prints an answer, it exits. Commands
@@ -230,7 +272,8 @@ one, never the reverse.
 
 ```
 RING 4: wiring (outermost)
-  cmd/awansid  cmd/awansictl
+  cmd/awansid  cmd/awansictl  cmd/awansi-desktop  cmd/awansi-setup
+  internal/daemon
       builds every object, connects them, starts things. No logic.
 
 RING 3: edges, one per outside world
@@ -293,7 +336,7 @@ those words anywhere; it just follows the rule.
 ### 2.3 Two separate data flows: public and private
 
 The second big idea. Market data and account data are kept in **different
-folders on purpose**, and they never mix. `cmd/awansid/main.go` says so:
+folders on purpose**, and they never mix. `internal/daemon/daemon.go` says so:
 "Market data is public, so one set of adapters is shared by every feed and
 every user; the private half lives in internal/account, keyed by user id, and
 the two never mix."
@@ -349,7 +392,14 @@ to see the full reason.
 
 | Folder | The question it answers | Why it is its own package |
 |---|---|---|
-| `cmd/awansid` | how is the server assembled and started? | Go convention: one folder per binary; keeps wiring out of logic |
+| `cmd/awansid` | how is the server started from a terminal? | Go convention: one folder per binary; flags and Ctrl+C only |
+| `cmd/awansi-desktop` | how does the server run as a Windows app? | the only package that imports Wails; Windows only |
+| `cmd/awansi-setup` | how does the app get onto a computer? | the installer is its own small program that carries the app |
+| `daemon` | how is the server assembled and run? | two programs run it: `awansid`, and the desktop app inside its own process |
+| `desktop` | what does the desktop app keep on disk, and where is it installed? | no window code, so it builds and is tested on every OS; its Windows parts (Start with Windows, the install) behind build tags |
+| `winres` | what icon and manifest does a Windows program carry? | a build step, not part of any program; tested by reading its output back |
+| `localdb` | how does the desktop app run its own Postgres? | the stock server driven through initdb and pg_ctl, so the store meets it exactly as it meets Docker's |
+| `version` | what version is this? | every binary that runs the terminal says the same number |
 | `cmd/awansictl` | how does a developer probe or repair things? | risky one-off actions must not be HTTP routes |
 | `server` | how does the browser talk to us? | the only package that knows Gin; it reads a request, calls a use case, writes the answer |
 | `trading` | what happens to an order? | lifted out of HTTP handlers so the rules read top to bottom and are testable |
@@ -485,10 +535,17 @@ under "Working on it".
 
 ```
 cmd/
-  awansid/        THE SERVER. main.go wires everything and starts HTTP.
+  awansid/        THE SERVER's command: flags, version, Ctrl+C, then daemon.Run.
   awansictl/      developer CLI: probe streams, probe feeds, cred, counts.
+  awansi-desktop/ the terminal as a Windows app: daemon.Run in a Wails window.
+  awansi-setup/   its installer: Awansi.exe inside, put in place for this user.
 
 internal/
+  daemon/         the server assembled: Run wires everything and starts HTTP
+  desktop/        the desktop app's folder, settings file, log, window position
+  localdb/        the Postgres the desktop app carries: unpack, initdb, start, stop, import
+  winres/         a Windows program's icon, manifest and version, as a .syso
+  version/        the version number every binary answers with
   server/         Gin layer: routes, middleware, handlers, websocket sessions (62 files)
   trading/        the order path with no HTTP: place, close, amend, cancel, protect
   trade/          pure validation rules for a ticket (no IO at all)
@@ -512,19 +569,26 @@ internal/
   refusal/        typed errors: what kind of "no" (Invalid, Conflict, Upstream ...)
   ratelimit/  backoff/  httpx/  iconstore/  candles/  book/
 
-deploy/           setup.sh and start.sh (using it), dev.sh and up.sh (working on it),
-                  env.sh (what they share)
-docker-compose.yml  the Postgres the daemon keeps its record in
+deploy/           build-desktop.sh (the Windows app and its setup, which is how
+                  Awansi is used), fetch-postgres.sh (the database it carries),
+                  winres/ (go run: their icons); setup.sh, dev.sh and up.sh
+                  (working on it), env.sh (what those share)
+docker-compose.yml  the development Postgres, in Docker
 docs/             roadmap.md, venue-risks.md, this file
-frontend/         React + Vite UI (not Go)
+frontend/         React + Vite UI; its one Go package, page.go, carries the
+                  built page inside the desktop binary (-tags desktop)
 .github/workflows/ci.yml  on every push: both suites against a throwaway Postgres,
-                  setup.sh then start.sh on Linux, setup.sh under macOS's bash 3.2
+                  setup.sh and its daemon on Linux, the Windows app and its
+                  setup on Windows, setup.sh under macOS's bash 3.2
 ```
 
 How the layers depend on each other (arrows point at what is imported):
 
 ```
 cmd/awansid
+   |
+   v
+internal/daemon
    |
    v
 internal/server  (the only package that imports gin)
@@ -559,16 +623,32 @@ understand every line. Read the comments: in this codebase they explain
    - `vmihailenco/msgpack/v5`: packing a Hyperliquid action before it is
      hashed and signed
    - `google/uuid`: ids
+   - `wailsapp/wails/v3`: the desktop app's window, only in
+     `cmd/awansi-desktop`
+   - `ulikunitz/xz`: unpacking the Postgres binaries the desktop app
+     carries, in `internal/localdb`
+   - `golang.org/x/sys`: Windows' registry, known folders and message
+     boxes, in `internal/desktop` and the two Windows programs
 
 ### Stage 1: the server's entry point
 
-4. `cmd/awansid/main.go`. Read all of it (211 lines). Look for:
+4. `cmd/awansid/main.go` (62 lines), then `internal/daemon/daemon.go`
+   (214 lines). Read all of both. In `main.go` look for:
    - `flag.String`, `flag.Bool`, `flag.Duration`, `flag.Parse()`: stdlib flags.
    - `slog.New(slog.NewTextHandler(...))`: structured logging, stdlib since Go 1.21.
-   - `//go:embed VERSION` and `var release = ""` set by `-ldflags "-X main.release=..."`
-     (see `build_daemon` in `deploy/env.sh`): two ways to bake data into a binary.
    - `signal.NotifyContext(context.Background(), os.Interrupt)`: one root
      `ctx` that is cancelled on Ctrl+C. Every goroutine below watches it.
+   - `version.String()`, from `internal/version/version.go`: its
+     `//go:embed VERSION` and `var release = ""`, set by
+     `-ldflags "-X github.com/efebzkurt/awansi/internal/version.release=..."`
+     (see `build_daemon` in `deploy/env.sh`), are two ways to bake data into
+     a binary.
+   - `daemon.Run(ctx, daemon.Config{...})`: everything else is behind this
+     one call, which returns an error rather than exiting.
+
+   In `daemon.go` look for:
+   - `net.Listen` before anything else is built: a taken port is refused
+     before a feed is dialled or the database opened.
    - `go func(...) { b.Run(ctx) }(venue, b)`: background goroutines per venue.
    - `server.New(...)` then `SetMarkBoards`, `SetVersion`, `SetAuth`: build
      the object, then inject optional parts.
@@ -576,7 +656,7 @@ understand every line. Read the comments: in this codebase they explain
      graceful shutdown. Gin is only the `Handler`; the server is stdlib.
    - `validateBind`: refusing to start on anything but loopback, in either
      mode. Note the closed `switch` on `--auth`.
-5. `cmd/awansid/auth.go`: what `setupAuth` builds for the account:
+5. `internal/daemon/auth.go`: what `setupAuth` builds for the account:
    database (`store.Open`), master key (`secrets`), the account hub
    (`account.NewHub`), and the exact origins a write may come from
    (`localOrigins`). Environment variables are constants at the top.
@@ -601,8 +681,11 @@ understand every line. Read the comments: in this codebase they explain
    - `gin.WrapH(...)`: wrap a plain `http.Handler` (the built frontend,
      `server/static.go`) so `r.NoRoute` serves it for every unknown path:
      the page itself for `/` and `/profile`, the hashed files under
-     `/assets/`.
-   - Propr is on with the account (`EnablePropr`, called from main): it is
+     `/assets/`. `Handler` takes the page as an `fs.FS`, so one handler
+     serves `awansid --static` (`os.DirFS`) and the desktop app's copy
+     inside the binary (`frontend.Page`, a `go:embed` behind the `desktop`
+     build tag).
+   - Propr is on with the account (`EnablePropr`, called from `daemon.Run`): it is
      offered in `/api/exchanges`, and `/api/propr/challenge`,
      `/api/propr/accounts`, `/api/propr/account` and
      `/api/portfolio?venue=propr` answer. A daemon with it off answers those
@@ -706,7 +789,7 @@ The one route that spends money. Five layers, each a different Go lesson.
 browser   frontend/src/shared/api/orders.js:63    post('/api/orders', {..., coid})
    |
    v
-Gin middleware      server/routes.go:48, :72
+Gin middleware      server/routes.go:52, :76
    |   withRecover -> withLocalHost -> withSecurityHeaders -> withPublicRate -> withUser -> withLog
    |   then the group gates: requireUser -> requireSameOrigin
    v
@@ -727,7 +810,7 @@ afterwards          account/settle.go       the reconciler settles anything "unk
 
 ### Hop 1: the gates, before any handler code runs
 
-`server/routes.go:72` and `:112`:
+`server/routes.go:76` and `:116`:
 
 ```go
 write := r.Group("", s.requireUser, s.requireSameOrigin)
@@ -789,7 +872,7 @@ if err != nil { return Placed{}, err }
 defer release()
 ```
 
-`s.Acquire` is `HubAcquire(hub)` in the daemon (`deps.go:162`): a refcounted
+`s.Acquire` is `HubAcquire(hub)` in the daemon (`deps.go:166`): a refcounted
 pool, one private connection per (user, venue) shared by every tab.
 `release` is a no-op on error, so `defer release()` is always safe.
 
@@ -993,7 +1076,7 @@ one caller place the bracket (`orders.protected_at`, migration 0023).
   signature drifts, this line stops compiling.
 - **Func-typed dependencies:** `AcquireFunc`, `MarkFunc`. A test assigns a
   closure; no mock library.
-- **No covariant returns in Go** (`deps.go:103`). The real account's
+- **No covariant returns in Go** (`deps.go:107`). The real account's
   `Trader()` returns the whole `exchange.Trader`, so it does not satisfy an
   interface whose `Trader()` returns this package's narrower `Trader`, even
   though one contains the other. Fix: embed and restate one method.
@@ -1008,8 +1091,9 @@ one caller place the bracket (`orders.protected_at`, migration 0023).
 
 ## 5. The database
 
-One Postgres database, in the Docker container `docker-compose.yml`
-describes, which `deploy/start.sh` and `deploy/dev.sh` start. Only
+One Postgres database: the one the desktop app runs itself
+(`internal/localdb`), or in development the Docker container
+`docker-compose.yml` describes, which `deploy/dev.sh` starts. Only
 `--auth=local` uses it: `--auth=none` runs with no database at all.
 
 Every query is hand-written SQL in `internal/store/`, one file per area, and
@@ -1108,12 +1192,13 @@ go run ./cmd/awansictl counts
 |---|---|
 | `cmd/` per binary, thin `main` | `cmd/awansid/main.go`, `cmd/awansictl/main.go` |
 | Subcommands with `flag.NewFlagSet` | `cmd/awansictl/cred.go` |
-| `go:embed`, `-ldflags -X` | `cmd/awansid/main.go:38`, `build_daemon` in `deploy/env.sh` |
-| Root context and graceful shutdown | `cmd/awansid/main.go:84`, `:168` |
+| `go:embed`, `-ldflags -X` | `internal/version/version.go:17`, `build_daemon` in `deploy/env.sh` |
+| Build tags, `go:embed` of a directory | `frontend/page.go`, `frontend/page_none.go` |
+| Root context and graceful shutdown | `cmd/awansid/main.go:46`, `internal/daemon/daemon.go:167` |
 | Structured logging with `slog` | everywhere |
-| Gin groups as auth gates | `internal/server/routes.go:71` |
+| Gin groups as auth gates | `internal/server/routes.go:75` |
 | Gin middleware and `c.Abort()` | `internal/server/middleware.go`, `auth.go:132` |
-| Wrapping stdlib handlers in Gin | `routes.go:138`, `gin.WrapH` |
+| Wrapping stdlib handlers in Gin | `routes.go:147`, `gin.WrapH` |
 | Context values with a typed key | `internal/server/auth.go:87` |
 | Request-scoped timeouts | `internal/server/httpio.go` `timeoutCtx` |
 | Capped JSON decoding | `internal/server/httpio.go` `decodeJSON` |

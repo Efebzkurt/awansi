@@ -24,10 +24,14 @@ import '../styles/ticket-surface.css'
 import '../styles/phone.css'
 import { loadPalette } from '../features/chart/lib/theme.js'
 import ErrorBoundary from './ErrorBoundary.jsx'
+import { inApp, sendLinksOutside } from '../shared/lib/desktop.js'
 
 // Before the first render, because the chart reads T directly and a repaint is not
 // what should be fixing the colours.
 loadPalette()
+
+// In Awansi's own window, another site's page opens in the reader's browser.
+if (inApp()) sendLinksOutside()
 
 /**
  * Which page this is: the terminal, or the profile, which is a view of the

@@ -19,7 +19,8 @@ import Balance from '../features/account/Balance.jsx'
 import logo from '../assets/awansi-logo.png'
 import AddWidget from './dock/AddWidget.jsx'
 import WatchlistButton from './WatchlistButton.jsx'
-import { href, go, PAGES } from './router.js'
+import HeaderSize from './HeaderSize.jsx'
+import { closeTab, href, openTab, PAGES } from './router.js'
 
 export default function TerminalHeader({
   me,
@@ -35,6 +36,9 @@ export default function TerminalHeader({
   // The watchlist's rows and handlers; it opens from a button here. See
   // WatchlistButton.
   watchProps,
+  // The ticket's size line, while the ticket is hidden; null while it is on
+  // the desk. See HeaderSize.
+  sizeProps = null,
 }) {
   return (
     <header className="bar head">
@@ -53,7 +57,10 @@ export default function TerminalHeader({
           onClick={(e) => {
             if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
             e.preventDefault()
-            onBack?.()
+            // The profile opens in a tab of its own; leaving it closes that
+            // tab, back onto the desk that opened it.
+            if (view === 'profile') closeTab(onBack)
+            else onBack?.()
           }}
         >
           <img className="brand" src={logo} alt="Awansi" />
@@ -67,6 +74,9 @@ export default function TerminalHeader({
       </div>
 
       <div className="hd-mid">
+        {/* Beside what the next click on the chart does, because that click
+            sends this size. */}
+        {sizeProps && view !== 'profile' && <HeaderSize {...sizeProps} tipFor={tipFor} />}
         {arm ? (
           <span className="arm-hint">
             {arm.mode === 'market' ? 'MARKET' : 'ENTRY'} armed on {activeSymbol}
@@ -146,11 +156,11 @@ export default function TerminalHeader({
              rather than only behind a press on the handle; on the profile
              page, the way back. */
           extra={(close) => (view === 'profile' ? (
-            <button type="button" className="acct-connect acct-wide" onClick={() => { close(); onBack?.() }}>
+            <button type="button" className="acct-connect acct-wide" onClick={() => { close(); closeTab(onBack) }}>
               Back to Trading
             </button>
           ) : (
-            <button type="button" className="acct-connect acct-wide" onClick={() => { close(); go(PAGES.profile) }}>
+            <button type="button" className="acct-connect acct-wide" onClick={() => { close(); openTab(PAGES.profile) }}>
               Profile
             </button>
           ))}

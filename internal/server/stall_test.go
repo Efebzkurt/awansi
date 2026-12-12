@@ -97,7 +97,7 @@ func (l *logSink) waitFor(t *testing.T, want string) string {
 func TestATabsReportOfWhatItSawIsLogged(t *testing.T) {
 	sink := &logSink{}
 	s := New(nil, nil, slog.New(slog.NewTextHandler(sink, nil)))
-	srv := httptest.NewServer(s.Handler(""))
+	srv := httptest.NewServer(s.Handler(nil))
 	defer srv.Close()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -125,7 +125,7 @@ func TestATabsReportOfWhatItSawIsLogged(t *testing.T) {
 func TestATabsReportIsCutToALineBeforeItIsLogged(t *testing.T) {
 	sink := &logSink{}
 	s := New(nil, nil, slog.New(slog.NewTextHandler(sink, nil)))
-	srv := httptest.NewServer(s.Handler(""))
+	srv := httptest.NewServer(s.Handler(nil))
 	defer srv.Close()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

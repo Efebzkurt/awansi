@@ -18,7 +18,7 @@
 }
 
 
-.hd-mid { display: flex; justify-content: center; }
+.hd-mid { display: flex; justify-content: center; align-items: center; gap: 18px; }
 .tiny { font-size: 10px; }
 
 

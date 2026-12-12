@@ -15,7 +15,7 @@ func proprServer(t *testing.T) (*Server, http.Handler) {
 	t.Helper()
 	s := quietServer(t, true)
 	s.EnablePropr()
-	return s, s.Handler("")
+	return s, s.Handler(nil)
 }
 
 // Propr is offered beside Hyperliquid on a daemon that serves it, and not at
@@ -44,7 +44,7 @@ func TestProprServedWhenEnabled(t *testing.T) {
 // list never learnt Propr's name.
 func TestProprConnectRefusedWhenOff(t *testing.T) {
 	s := quietServer(t, true)
-	h := s.Handler("")
+	h := s.Handler(nil)
 	r := localRequest("POST", "/api/exchanges",
 		strings.NewReader(`{"venue":"propr","api_key":"pk_live_x","api_secret":"pk_live_x"}`))
 	r.Host = "127.0.0.1:8787"

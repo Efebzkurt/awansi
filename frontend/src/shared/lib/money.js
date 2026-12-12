@@ -27,16 +27,29 @@ export function exceedsFree(margin, free) {
 /**
  * A position's unrealised profit or loss as a percentage of what the position
  * is worth, at the mark (the entry before there is one). NaN when it is worth
- * nothing.
- *
- * Against the notional rather than the margin, which is the honest denominator
- * for a leveraged position: 2% on the notional is 20% of the margin at 10x,
- * and only one of those two numbers is the market having moved. The positions
- * row, the share card and the profile all show this one, so they never disagree.
+ * nothing. The price move, leverage left out: what roiOf falls back to when it
+ * cannot work out the margin.
  */
 export function pnlPct(p) {
   const notional = p.qty * (p.mark || p.entry)
   return notional > 0 ? (p.upnl / notional) * 100 : NaN
+}
+
+/**
+ * An open position's return the way Binance and MEXC print it beside the pnl:
+ * the unrealised profit over the initial margin, which is the entry value over
+ * the leverage. 2% on the price at 10x is 20%.
+ *
+ * `{ pct, roi }`: `roi` is false when the leverage is not known, and `pct` is
+ * then the price move (pnlPct) rather than a return on a margin nobody can
+ * state. The positions row and the share card both read this, so the figure
+ * posted is the figure on the row.
+ */
+export function roiOf(p) {
+  const margin = p.leverage > 0 ? (p.qty * p.entry) / p.leverage : 0
+  return margin > 0
+    ? { pct: (p.upnl / margin) * 100, roi: true }
+    : { pct: pnlPct(p), roi: false }
 }
 
 /**

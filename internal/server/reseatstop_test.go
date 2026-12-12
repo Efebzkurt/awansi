@@ -114,13 +114,14 @@ func TestTheReplacementCarriesTheLevelsTheEntryWasHolding(t *testing.T) {
 	}
 }
 
-// Nothing comes off the book for an amendment that was never going to work. A
-// buy stop triggers above the market, and the desk marks this one at 50,000.
+// Nothing comes off the book for an amendment that was never going to work.
+// The desk marks BTCUSDT at 50,000, and a level a tenth of that is a decimal
+// point in the wrong place, refused whatever kind of entry it would make.
 func TestAStopIsNotWithdrawnForALevelTheVenueWouldRefuse(t *testing.T) {
 	_, h, acct, _, id := restingStop(t)
 
-	says(t, amend(t, h, id.String(), map[string]any{"trigger_price": 49000.0}),
-		http.StatusBadRequest, "")
+	says(t, amend(t, h, id.String(), map[string]any{"trigger_price": 5100.0}),
+		http.StatusBadRequest, "check the decimal point")
 
 	if len(acct.trader.canceled) != 0 {
 		t.Error("the resting order was withdrawn for an amendment that was then refused")

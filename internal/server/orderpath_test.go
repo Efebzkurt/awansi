@@ -203,6 +203,8 @@ type fakeAccount struct {
 	protected []store.OrderRow
 	// Orders a tab's report asked the account to look at.
 	observed []store.OrderRow
+	// Orders the order path said it ended, a cancel it sent.
+	settled []domain.Order
 }
 
 // Observe asks the venue, as account.Observe does, and records what was asked.
@@ -210,6 +212,9 @@ func (f *fakeAccount) Observe(ctx context.Context, row store.OrderRow) (domain.O
 	f.observed = append(f.observed, row)
 	return f.trader.Order(ctx, row.Symbol, row.VenueOrderID, row.ClientOrderID)
 }
+
+// Settle records what the order path said it ended.
+func (f *fakeAccount) Settle(o domain.Order) { f.settled = append(f.settled, o) }
 
 func (f *fakeAccount) Trader() trading.Trader     { return f.trader }
 func (f *fakeAccount) Snapshot() account.Snapshot { return f.snap }
